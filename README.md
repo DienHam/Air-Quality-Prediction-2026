@@ -30,6 +30,10 @@ Ba mô hình so sánh:
 
 Metric: MAE và RMSE (µg/m³).
 
+## MongoDB (serving / web)
+
+Thiết kế lưu lịch sử giờ, crawl định kỳ và dự báo mô hình cho visualize nằm ở branch `feature/mongodb-data-pipeline`, xem [docs/mongodb-pipeline.md](docs/mongodb-pipeline.md).
+
 ## Trạng thái
 
-Đang trong giai đoạn lên kế hoạch, chưa có code.
+Đang phát triển theo nhánh. Branch dữ liệu/mô hình và MongoDB serving tách khỏi `main` cho đến khi review.
