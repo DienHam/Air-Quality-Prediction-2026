@@ -834,3 +834,13 @@ h1, h2, h3, p {
     bottom: auto;
   }
 }
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #071a13;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+}

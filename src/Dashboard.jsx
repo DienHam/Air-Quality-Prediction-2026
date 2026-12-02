@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -10,8 +10,11 @@ import {
 } from "recharts";
 import "./index.css";
 import "./module/views/views.css";
-import StationMap from "./module/StationMap";
+// Both maps are heavy (MapLibre, Leaflet): load them only when the Map page opens.
+const GlobeMap = lazy(() => import("./module/map/GlobeMap"));
+const StationMap = lazy(() => import("./module/StationMap"));
 import Chat from "./module/Chat/Chat";
+import { useUserLocation } from "./module/location";
 import Overview from "./module/views/Overview";
 import Stations from "./module/views/Stations";
 import AirQuality from "./module/views/AirQuality";
@@ -46,6 +49,16 @@ const stations = [
   { id: 12, name: "Ha Dong", lat: 20.9714, lng: 105.7772 }
 ];
 
+// The globe map needs WebGL; without it the dashboard falls back to the Leaflet map.
+const HAS_WEBGL = (() => {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+})();
+
 const MODULES = [
   { key: "Overview", label: "Overview", Icon: IconPulse, title: "Overview", subtitle: "Hà Nội hôm nay trong một cái nhìn" },
   { key: "Map", label: "Map", Icon: IconMap, title: "Air Quality Map", subtitle: "PM2.5 và PM10 theo mô hình · 12 khu vực" },
@@ -67,6 +80,7 @@ function Dashboard({ user, onLogout, onHome }) {
   const [showLive, setShowLive] = useState(true);
   const [showHeat, setShowHeat] = useState(true);
   const [mapExpanded, setMapExpanded] = useState(false);
+  const location = useUserLocation(stations);
   const [activeModule, setActiveModule] = useState("Overview");
   const [period, setPeriod] = useState("24H");
 
@@ -268,7 +282,35 @@ function Dashboard({ user, onLogout, onHome }) {
 
           {isMap ? (
             <div className="stage">
-              <StationMap stations={stationValues} selectedId={selectedStationId} onSelect={setSelectedStationId} heat={showHeat} onToggleHeat={() => setShowHeat((v) => !v)} expanded={mapExpanded} onToggleExpand={() => setMapExpanded((v) => !v)} />
+              <Suspense fallback={<div className="map-loading">Đang tải bản đồ…</div>}>
+              {HAS_WEBGL ? (
+                <GlobeMap
+                  stations={stationValues}
+                  selectedId={selectedStationId}
+                  onSelect={setSelectedStationId}
+                  heat={showHeat}
+                  onToggleHeat={() => setShowHeat((v) => !v)}
+                  userLocation={location.inHanoi ? location.coords : null}
+                  nearestId={location.nearest?.station.id ?? null}
+                  locationStatus={location.status}
+                  onRequestLocation={location.request}
+                  insetRight={showLive && window.innerWidth > 720 ? (viewAll ? 362 : 332) : 0}
+                  expanded={mapExpanded}
+                  onToggleExpand={() => setMapExpanded((v) => !v)}
+                />
+              ) : (
+                <StationMap
+                  stations={stationValues}
+                  selectedId={selectedStationId}
+                  onSelect={setSelectedStationId}
+                  heat={showHeat}
+                  onToggleHeat={() => setShowHeat((v) => !v)}
+                  userLocation={location.inHanoi ? location.coords : null}
+                  expanded={mapExpanded}
+                  onToggleExpand={() => setMapExpanded((v) => !v)}
+                />
+              )}
+              </Suspense>
 
               <div className="map-legend">
                 <strong>PM2.5</strong>
@@ -384,7 +426,17 @@ function Dashboard({ user, onLogout, onHome }) {
         </div>
       </div>
 
-      <Chat stations={stationValues} selected={selectedStation} />
+      <Chat
+        stations={stationValues}
+        selected={selectedStation}
+        city={city}
+        cityAvg={cityAvg}
+        lastUpdate={lastUpdate}
+        view={activeModule}
+        location={location}
+        onNavigate={setActiveModule}
+        onSelectStation={setSelectedStationId}
+      />
     </div>
   );
 }
