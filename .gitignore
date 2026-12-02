@@ -17,6 +17,12 @@ data/raw/
 .env
 .envrc
 
+# Python ML environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+catboost_info/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -27,3 +33,6 @@ data/raw/
 *.njsproj
 *.sln
 *.sw?
+
+# Trained binary model weights (reproducible via scripts/run_all.py)
+models/
