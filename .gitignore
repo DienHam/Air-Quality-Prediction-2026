@@ -35,4 +35,4 @@ catboost_info/
 *.sw?
 
 # Trained binary model weights (reproducible via scripts/run_all.py)
-models/
+/models/
