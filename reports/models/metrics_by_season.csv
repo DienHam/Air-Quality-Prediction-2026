@@ -1,0 +1,37 @@
+scope,split,season,model,n,mae,rmse,skill_vs_b0
+main3,valid,mua (5-10),B0 Persistence,3530,7.2991,9.6600,0.0000
+main3,valid,mua (5-10),B1 Seasonal (t-23),3530,13.0844,18.2850,-0.7926
+main3,valid,mua (5-10),B2 MA 3h,3530,10.2692,13.2413,-0.4069
+main3,valid,mua (5-10),B2 MA 24h,3530,11.8236,15.4056,-0.6199
+main3,test,kho (11-4),B0 Persistence,1125,6.2766,9.2159,0.0000
+main3,test,kho (11-4),B1 Seasonal (t-23),1125,16.0105,21.6238,-1.5508
+main3,test,kho (11-4),B2 MA 3h,1125,8.6426,12.1898,-0.3770
+main3,test,kho (11-4),B2 MA 24h,1125,11.4119,15.2762,-0.8182
+main3,test,mua (5-10),B0 Persistence,2305,8.1232,11.4291,0.0000
+main3,test,mua (5-10),B1 Seasonal (t-23),2305,14.8209,20.3733,-0.8245
+main3,test,mua (5-10),B2 MA 3h,2305,11.7712,15.9715,-0.4491
+main3,test,mua (5-10),B2 MA 24h,2305,13.9946,18.4975,-0.7228
+main6,valid,mua (5-10),B0 Persistence,3530,7.2991,9.6600,0.0000
+main6,valid,mua (5-10),B1 Seasonal (t-23),3530,13.0844,18.2850,-0.7926
+main6,valid,mua (5-10),B2 MA 3h,3530,10.2692,13.2413,-0.4069
+main6,valid,mua (5-10),B2 MA 24h,3530,11.8236,15.4056,-0.6199
+main6,test,kho (11-4),B0 Persistence,1125,6.2766,9.2159,0.0000
+main6,test,kho (11-4),B1 Seasonal (t-23),1125,16.0105,21.6238,-1.5508
+main6,test,kho (11-4),B2 MA 3h,1125,8.6426,12.1898,-0.3770
+main6,test,kho (11-4),B2 MA 24h,1125,11.4119,15.2762,-0.8182
+main6,test,mua (5-10),B0 Persistence,2305,8.1232,11.4291,0.0000
+main6,test,mua (5-10),B1 Seasonal (t-23),2305,14.8209,20.3733,-0.8245
+main6,test,mua (5-10),B2 MA 3h,2305,11.7712,15.9715,-0.4491
+main6,test,mua (5-10),B2 MA 24h,2305,13.9946,18.4975,-0.7228
+mixed,valid,mua (5-10),B0 Persistence,9090,5.3416,8.7074,0.0000
+mixed,valid,mua (5-10),B1 Seasonal (t-23),9090,13.4419,19.4391,-1.5165
+mixed,valid,mua (5-10),B2 MA 3h,9090,7.7039,11.4328,-0.4422
+mixed,valid,mua (5-10),B2 MA 24h,9090,10.7671,15.0069,-1.0157
+mixed,test,kho (11-4),B0 Persistence,3600,4.2012,7.6669,0.0000
+mixed,test,kho (11-4),B1 Seasonal (t-23),3600,14.1628,18.6943,-2.3711
+mixed,test,kho (11-4),B2 MA 3h,3600,6.0387,10.0200,-0.4374
+mixed,test,kho (11-4),B2 MA 24h,3600,9.6353,12.9376,-1.2935
+mixed,test,mua (5-10),B0 Persistence,5496,5.4874,9.4367,0.0000
+mixed,test,mua (5-10),B1 Seasonal (t-23),5496,15.2738,21.2726,-1.7834
+mixed,test,mua (5-10),B2 MA 3h,5496,8.0735,12.7405,-0.4713
+mixed,test,mua (5-10),B2 MA 24h,5496,11.9561,16.4768,-1.1788

@@ -1,0 +1,25 @@
+scope,split,mask,model,n,mae,rmse,b0_mae,b0_rmse,skill_vs_b0
+main3,valid,common,B0 Persistence,3530,7.2991,9.6600,7.2991,9.6600,0.0000
+main3,valid,common,B1 Seasonal (t-23),3530,13.0844,18.2850,7.2991,9.6600,-0.7926
+main3,valid,common,B2 MA 3h,3530,10.2692,13.2413,7.2991,9.6600,-0.4069
+main3,valid,common,B2 MA 24h,3530,11.8236,15.4056,7.2991,9.6600,-0.6199
+main3,valid,own,B0 Persistence,4276,7.7903,10.2224,7.7903,10.2224,0.0000
+main3,valid,own,B1 Seasonal (t-23),4167,12.8058,17.8344,7.7607,10.2105,-0.6501
+main3,valid,own,B2 MA 3h,4170,10.8720,13.8812,7.6836,10.1026,-0.4150
+main3,valid,own,B2 MA 24h,3530,11.8236,15.4056,7.2991,9.6600,-0.6199
+main6,valid,common,B0 Persistence,3530,7.2991,9.6600,7.2991,9.6600,0.0000
+main6,valid,common,B1 Seasonal (t-23),3530,13.0844,18.2850,7.2991,9.6600,-0.7926
+main6,valid,common,B2 MA 3h,3530,10.2692,13.2413,7.2991,9.6600,-0.4069
+main6,valid,common,B2 MA 24h,3530,11.8236,15.4056,7.2991,9.6600,-0.6199
+main6,valid,own,B0 Persistence,4872,7.3701,9.7722,7.3701,9.7722,0.0000
+main6,valid,own,B1 Seasonal (t-23),4409,12.7727,17.8292,7.5824,10.0176,-0.6845
+main6,valid,own,B2 MA 3h,4660,10.2521,13.2942,7.3217,9.7124,-0.4002
+main6,valid,own,B2 MA 24h,3530,11.8236,15.4056,7.2991,9.6600,-0.6199
+mixed,valid,common,B0 Persistence,9090,5.3416,8.7074,5.3416,8.7074,0.0000
+mixed,valid,common,B1 Seasonal (t-23),9090,13.4419,19.4391,5.3416,8.7074,-1.5165
+mixed,valid,common,B2 MA 3h,9090,7.7039,11.4328,5.3416,8.7074,-0.4422
+mixed,valid,common,B2 MA 24h,9090,10.7671,15.0069,5.3416,8.7074,-1.0157
+mixed,valid,own,B0 Persistence,9090,5.3416,8.7074,5.3416,8.7074,0.0000
+mixed,valid,own,B1 Seasonal (t-23),9090,13.4419,19.4391,5.3416,8.7074,-1.5165
+mixed,valid,own,B2 MA 3h,9090,7.7039,11.4328,5.3416,8.7074,-0.4422
+mixed,valid,own,B2 MA 24h,9090,10.7671,15.0069,5.3416,8.7074,-1.0157
