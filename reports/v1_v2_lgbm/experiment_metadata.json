@@ -1,0 +1,271 @@
+{
+  "git_commit": "04f86fe",
+  "seed": 42,
+  "versions": {
+    "python": "3.12.10",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "shap": "0.54.1"
+  },
+  "data_info": {
+    "data_dir": "C:\\Users\\Admin\\Downloads\\Air-Quality-Prediction-2026-main\\Air-Quality-Prediction-2026-main\\data\\interim\\splits",
+    "cleaned_negative_pm25_now": 57,
+    "cleaned_negative_pm25_next": 57,
+    "rows": {
+      "train": 42205,
+      "valid": 9090,
+      "test": 9096
+    },
+    "openaq_strict_rows": {
+      "train": 29074,
+      "valid": 4872,
+      "test": 4424
+    },
+    "time_ranges": {
+      "train": [
+        "2025-10-02 00:00:00+07:00",
+        "2026-07-22 15:00:00+07:00"
+      ],
+      "valid": [
+        "2026-07-22 16:00:00+07:00",
+        "2026-09-23 18:00:00+07:00"
+      ],
+      "test": [
+        "2026-09-23 19:00:00+07:00",
+        "2026-11-25 22:00:00+07:00"
+      ]
+    }
+  },
+  "source_ratios_percent": {
+    "train": {
+      "openaq": 70.04,
+      "openweather": 29.2,
+      "cams_openmeteo": 0.76
+    },
+    "valid": {
+      "openaq": 54.77,
+      "openweather": 42.54,
+      "cams_openmeteo": 2.68
+    },
+    "test": {
+      "openaq": 49.64,
+      "openweather": 49.52,
+      "cams_openmeteo": 0.85
+    }
+  },
+  "v1_models": {
+    "V1_Linear_Doc": {
+      "model_path": "models\\v1_linear_doc.joblib",
+      "feature_set": "V1_doc",
+      "features": [
+        "pm25_lag1_clean",
+        "pm25_lag24_clean",
+        "wind_speed_10m"
+      ],
+      "estimator": "LinearRegression",
+      "alpha": null,
+      "target_mode": "direct",
+      "train_regime": "all_uniform",
+      "valid_openaq_mae": 11.481631137693215,
+      "valid_openaq_rmse": 14.841583294233928,
+      "valid_openaq_r2": 0.36629621957466085,
+      "valid_skill_vs_b0": -0.5578691431748848,
+      "notes": "V1_doc|LinearRegression|direct|all_uniform"
+    },
+    "V1_Linear": {
+      "model_path": "models\\v1_linear.joblib",
+      "feature_set": "V1",
+      "features": [
+        "pm25_now",
+        "pm25_lag1_clean",
+        "pm25_lag24_clean",
+        "wind_speed_10m"
+      ],
+      "estimator": "LinearRegression",
+      "alpha": null,
+      "target_mode": "direct",
+      "train_regime": "openaq_strict_only",
+      "valid_openaq_mae": 7.0486590848226855,
+      "valid_openaq_rmse": 9.28031840517445,
+      "valid_openaq_r2": 0.7522283662946012,
+      "valid_skill_vs_b0": 0.04361250093157365,
+      "notes": "V1|LinearRegression|direct|openaq_strict_only"
+    },
+    "V1_Ridge": {
+      "model_path": "models\\v1_ridge.joblib",
+      "feature_set": "V1",
+      "features": [
+        "pm25_now",
+        "pm25_lag1_clean",
+        "pm25_lag24_clean",
+        "wind_speed_10m"
+      ],
+      "estimator": "Ridge",
+      "alpha": 0.01,
+      "target_mode": "residual",
+      "train_regime": "openaq_strict_only",
+      "valid_openaq_mae": 7.048659916947166,
+      "valid_openaq_rmse": 9.280319239597734,
+      "valid_openaq_r2": 0.7522283217387098,
+      "valid_skill_vs_b0": 0.04361238802592149,
+      "notes": "V1|Ridge|alpha=0.01|residual|openaq_strict_only"
+    }
+  },
+  "lgbm_models": {
+    "LightGBM_V1": {
+      "model_path": "models\\lgbm_v1.txt",
+      "feature_set": "V1",
+      "features": [
+        "pm25_now",
+        "pm25_lag1_clean",
+        "pm25_lag24_clean",
+        "wind_speed_10m"
+      ],
+      "station_categories": [
+        "DHBK",
+        "Luu Quang Vu",
+        "Minh Khai",
+        "Nguyen Van Cu",
+        "Nhan Chinh",
+        "OceanPark"
+      ],
+      "target_mode": "residual",
+      "objective": "regression_l1",
+      "train_regime": "openaq_strict_only",
+      "best_iteration": 440,
+      "valid_openaq_mae": 6.831916830370412,
+      "valid_openaq_rmse": 9.100870268098715,
+      "valid_openaq_r2": 0.761717758075872,
+      "valid_skill_vs_b0": 0.07302087211020003,
+      "params": {
+        "n_estimators": 3000,
+        "learning_rate": 0.03,
+        "num_leaves": 31,
+        "max_depth": 6,
+        "min_child_samples": 30,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_alpha": 0.5,
+        "reg_lambda": 5.0,
+        "objective": "regression_l1",
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": -1
+      }
+    },
+    "LightGBM_V2": {
+      "model_path": "models\\lgbm_v2.txt",
+      "feature_set": "V2",
+      "features": [
+        "pm25_now",
+        "pm25_lag1_clean",
+        "pm25_lag2_clean",
+        "pm25_lag3_clean",
+        "pm25_lag6_clean",
+        "pm25_lag12_clean",
+        "pm25_lag24_clean",
+        "pm25_lag48_clean",
+        "pm25_lag168_clean",
+        "roll_mean_3h",
+        "roll_mean_6h",
+        "roll_mean_12h",
+        "roll_mean_24h",
+        "roll_mean_168h",
+        "roll_std_6h",
+        "roll_std_24h",
+        "roll_min_24h",
+        "roll_max_24h",
+        "ewm_3h",
+        "ewm_12h",
+        "ewm_24h",
+        "diff_1h",
+        "diff_2h",
+        "diff_3h",
+        "diff_24h",
+        "accel_1h",
+        "dev_from_6h",
+        "dev_from_24h",
+        "dev_from_168h",
+        "ratio_24h",
+        "zscore_24h",
+        "temperature_2m",
+        "relative_humidity_2m",
+        "surface_pressure",
+        "wind_speed_10m",
+        "wind_u",
+        "wind_v",
+        "precipitation",
+        "boundary_layer_height",
+        "ventilation_index",
+        "temp_diff_1h",
+        "rh_diff_1h",
+        "wind_diff_1h",
+        "blh_diff_1h",
+        "press_diff_3h",
+        "precip_roll_3h",
+        "precip_roll_6h",
+        "cams_pm25",
+        "cams_no2",
+        "cams_o3",
+        "cams_dust",
+        "cams_aod",
+        "cams_pm25_diff_1h",
+        "cams_pm25_diff_3h",
+        "pm25_minus_cams",
+        "hour_of_day",
+        "day_of_week",
+        "month",
+        "is_dry_season",
+        "is_weekend",
+        "hour_sin",
+        "hour_cos",
+        "hour_12h_sin",
+        "hour_12h_cos",
+        "hour_6h_sin",
+        "hour_6h_cos",
+        "dow_sin",
+        "dow_cos",
+        "station_name",
+        "lat",
+        "lon",
+        "is_monitor_int",
+        "is_openaq_now"
+      ],
+      "station_categories": [
+        "DHBK",
+        "Luu Quang Vu",
+        "Minh Khai",
+        "Nguyen Van Cu",
+        "Nhan Chinh",
+        "OceanPark"
+      ],
+      "target_mode": "residual",
+      "objective": "regression_l1",
+      "train_regime": "openaq_strict_only",
+      "best_iteration": 2467,
+      "valid_openaq_mae": 5.525464756842645,
+      "valid_openaq_rmse": 7.547340179086085,
+      "valid_openaq_r2": 0.8361246316318414,
+      "valid_skill_vs_b0": 0.2502850036589047,
+      "params": {
+        "n_estimators": 3000,
+        "learning_rate": 0.02,
+        "num_leaves": 31,
+        "max_depth": -1,
+        "min_child_samples": 40,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.7,
+        "reg_alpha": 1.0,
+        "reg_lambda": 12.0,
+        "objective": "regression_l1",
+        "random_state": 42,
+        "n_jobs": -1,
+        "verbose": -1
+      }
+    }
+  }
+}
