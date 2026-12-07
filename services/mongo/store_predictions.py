@@ -21,18 +21,20 @@ def upsert_model(doc: dict) -> None:
 
 
 def upsert_predictions(frame: pd.DataFrame, model_id: str, run_id: str | None = None) -> int:
-    """Expect columns: location_id, hour, target_hour, y_hat; optional y_true."""
+    """Expect columns: location_id, hour, target_hour, y_hat; optional y_true, horizon_h."""
     db = get_db()
     ops = []
     now = datetime.now(timezone.utc)
     for row in frame.itertuples(index=False):
         hour = pd.Timestamp(row.hour)
         target = pd.Timestamp(row.target_hour)
+        horizon = int(getattr(row, "horizon_h", 1) or 1)
         doc = {
             "model_id": model_id,
             "location_id": int(row.location_id),
             "hour": hour.to_pydatetime(),
             "target_hour": target.to_pydatetime(),
+            "horizon_h": horizon,
             "y_hat": float(row.y_hat),
             "y_true": None if pd.isna(getattr(row, "y_true", None)) else float(row.y_true),
             "run_id": run_id,

@@ -15,8 +15,22 @@ from .config import ROOT, SENTINEL_MAX
 from .schema import OBSERVATIONS, STATIONS
 
 DEFAULT_SOURCE = ROOT / "data" / "interim" / "hourly_train_six_split_v2.parquet"
+SPLITS_V2 = ROOT / "data" / "interim" / "splits_v2"
 STATIONS_CSV = ROOT / "data" / "interim" / "stations_train_six.csv"
 BATCH = 1000
+
+
+def _load_frame(path: Path) -> pd.DataFrame:
+    if path.is_dir():
+        parts = []
+        for name in ("train.parquet", "valid.parquet", "test.parquet"):
+            piece = path / name
+            if piece.exists():
+                parts.append(pd.read_parquet(piece))
+        if not parts:
+            raise SystemExit(f"no split parquet under {path}")
+        return pd.concat(parts, ignore_index=True)
+    return pd.read_parquet(path)
 
 
 def _clean(value):
@@ -123,12 +137,14 @@ def main() -> None:
     args = parser.parse_args()
 
     path = Path(args.source)
+    if not path.exists() and SPLITS_V2.exists():
+        path = SPLITS_V2
     if not path.exists():
         raise SystemExit(f"missing source parquet: {path}")
 
     ping()
     db = get_db()
-    frame = pd.read_parquet(path)
+    frame = _load_frame(path)
     if args.limit:
         frame = frame.head(args.limit)
 

@@ -29,6 +29,7 @@ INDEXES: dict[str, list[list[tuple[str, int] | dict[str, Any]]]] = {
     MODEL_REGISTRY: [
         ([("model_id", 1)], {"unique": True, "name": "uid_model"}),
         ([("family", 1), ("created_at", -1)], {"name": "family_time"}),
+        ([("is_active", 1), ("family", 1)], {"name": "active_family"}),
     ],
     PREDICTIONS: [
         (
@@ -37,6 +38,7 @@ INDEXES: dict[str, list[list[tuple[str, int] | dict[str, Any]]]] = {
         ),
         ([("target_hour", 1), ("model_id", 1)], {"name": "viz_by_target"}),
         ([("location_id", 1), ("target_hour", -1)], {"name": "station_forecasts"}),
+        ([("model_id", 1), ("location_id", 1), ("hour", 1)], {"name": "by_issue_hour"}),
     ],
     VIZ_SNAPSHOTS: [
         ([("kind", 1), ("key", 1)], {"unique": True, "name": "uid_snapshot"}),
@@ -63,7 +65,7 @@ EXAMPLE_STATION = {
 EXAMPLE_OBSERVATION = {
     "location_id": 4946812,
     "hour": "2026-11-25T10:00:00+07:00",
-    "pollutants": {"pm25": 42.1, "pm10": None, "no2": None},
+    "pollutants": {"pm25": 42.1, "pm10": None, "no2": None, "o3": None, "so2": None, "co": None},
     "weather": {"temperature_2m": 24.0, "wind_speed_10m": 2.1},
     "cams": {"pm25": 38.0, "no2": 20.0},
     "pm25_train": 42.1,
@@ -72,12 +74,34 @@ EXAMPLE_OBSERVATION = {
     "crawl_run_id": None,
 }
 
+EXAMPLE_MODEL = {
+    "model_id": "timesfm3",
+    "display_name": "TimesFM-3",
+    "family": "foundation",  # baseline | tree | foundation
+    "is_active": True,
+    "created_at": "2026-12-07T00:00:00+00:00",
+    "metrics": {
+        "test_openaq_strict": {"mae": 5.71, "rmse": 8.28, "skill_vs_b0": 0.275, "n": 4424},
+        "mae": 5.71,
+        "rmse": 8.28,
+        "skill_vs_b0": 0.275,
+    },
+}
+
 EXAMPLE_PREDICTION = {
-    "model_id": "timesfm3-zeroshot",
+    "model_id": "timesfm3",
     "location_id": 4946812,
     "hour": "2026-11-25T10:00:00+07:00",
     "target_hour": "2026-11-25T11:00:00+07:00",
+    "horizon_h": 1,
     "y_hat": 40.2,
     "y_true": 41.0,
     "metrics_context": {"horizon": 1},
+}
+
+EXAMPLE_VIZ_SNAPSHOT = {
+    "kind": "model_compare",  # city_latest | station_timeseries | model_compare
+    "key": "2026-12-07",
+    "payload": {"metrics": []},
+    "generated_at": "2026-12-07T00:00:00+00:00",
 }

@@ -1,6 +1,6 @@
 # MongoDB pipeline — lịch sử, crawl định kỳ, dữ liệu mô hình cho web
 
-Branch: `feature/mongodb-data-pipeline`  
+Branch: `feature/web-aq-dashboard` (từ `feature/mongodb-data-pipeline`)  
 Không merge `main` trong bước này.
 
 ## Mục tiêu
@@ -70,6 +70,20 @@ Sau mỗi lần train/infer:
 
 Frontend chỉ đọc snapshot + query có index; không quét toàn bộ parquet.
 
+## FastAPI + Vite dashboard
+
+| Endpoint | Mục đích |
+| --- | --- |
+| `GET /api/stations` | 6 trạm OpenAQ |
+| `GET /api/observations` | Chuỗi PM thực tế |
+| `GET /api/predictions` | Chuỗi `y_hat` theo model |
+| `GET /api/models` | Registry + metric test |
+| `GET /api/dashboard/latest` | PM hiện tại + t+1 theo model |
+| `GET /api/dashboard/compare` | Bảng so sánh model |
+| `GET /api/dashboard/timeseries` | Observed + predicted ghép cho chart |
+
+Frontend nằm ở `web/` (port từ `dashboard_test`), proxy `/api/*` → FastAPI `:8000`.
+
 ## Chạy local
 
 ```bash
@@ -80,17 +94,34 @@ docker compose -f docker-compose.mongo.yml up -d
 # MONGO_URI=mongodb://localhost:27017
 # MONGO_DB=hanoi_aq
 
-# 3) Index + import lịch sử (từ splits_v2 hoặc hourly parquet)
+# 3) Index + import lịch sử + seed predictions
 pip install -r requirements-mongo.txt
 python -m services.mongo.ensure_indexes
 python -m services.mongo.import_history --source data/interim/hourly_train_six_split_v2.parquet
+python -m services.mongo.seed_predictions
 
-# 4) Crawl định kỳ
-python -m services.mongo.crawl_scheduler
+# 4) API
+uvicorn services.api.main:app --reload --port 8000
+
+# 5) Web
+cd web && npm install && npm run dev
+# mở http://127.0.0.1:5173/ → #/app
+
+# 6) Crawl quan sát + ghi dự đoán định kỳ (mặc định mỗi 60 phút)
+#    Một vòng rồi thoát:
+python -m services.mongo.pipeline_scheduler --once
+#    Chạy nền liên tục:
+python -m services.mongo.pipeline_scheduler
+#    Chỉ crawl / chỉ predict:
+python -m services.mongo.crawl_scheduler --once
+python -m services.mongo.predict_live --models b0,b1
 ```
+
+Biến môi trường liên quan: `CRAWL_INTERVAL_MINUTES`, `CRAWL_LOOKBACK_HOURS`, `PREDICT_MODELS`, `PREDICT_HEAVY`.
 
 ## Bảo mật / git
 
 - `.env` và Mongo volume không commit.
 - Không lưu API key trong document.
 - Raw CSV.gz vẫn có thể nằm `data/raw/` local; Mongo chỉ giữ bản đã chuẩn hóa.
+- `web/node_modules/` không commit.

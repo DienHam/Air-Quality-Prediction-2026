@@ -93,17 +93,33 @@ def load_stations(db) -> list[dict]:
 
 
 def fetch_weather(lat: float, lon: float, start: datetime, end: datetime) -> pd.DataFrame:
+    """Prefer forecast API for recent hours (archive lags); fall back to archive."""
     params = {
         "latitude": lat,
         "longitude": lon,
         "hourly": ",".join(WEATHER_FIELDS),
         "timezone": "Asia/Ho_Chi_Minh",
-        "start_date": start.astimezone(TZ).date().isoformat(),
-        "end_date": end.astimezone(TZ).date().isoformat(),
+        "past_days": max(1, (end.astimezone(TZ).date() - start.astimezone(TZ).date()).days + 1),
+        "forecast_days": 1,
     }
-    data = requests.get("https://archive-api.open-meteo.com/v1/archive", params=params, timeout=120).json()
-    hourly = data.get("hourly") or {}
-    frame = pd.DataFrame(hourly)
+    try:
+        data = requests.get("https://api.open-meteo.com/v1/forecast", params=params, timeout=120).json()
+        hourly = data.get("hourly") or {}
+        frame = pd.DataFrame(hourly)
+    except Exception:
+        frame = pd.DataFrame()
+    if frame.empty:
+        params = {
+            "latitude": lat,
+            "longitude": lon,
+            "hourly": ",".join(WEATHER_FIELDS),
+            "timezone": "Asia/Ho_Chi_Minh",
+            "start_date": start.astimezone(TZ).date().isoformat(),
+            "end_date": end.astimezone(TZ).date().isoformat(),
+        }
+        data = requests.get("https://archive-api.open-meteo.com/v1/archive", params=params, timeout=120).json()
+        hourly = data.get("hourly") or {}
+        frame = pd.DataFrame(hourly)
     if frame.empty:
         return frame
     frame["hour"] = pd.to_datetime(frame["time"]).dt.tz_localize(TZ)
@@ -211,15 +227,18 @@ def upsert_station_window(db, station: dict, start: datetime, end: datetime, run
             "updated_at": now,
             "crawl_run_id": run_id,
         }
-        set_doc = {**doc}
-        # Only set pm25_train/source when OpenAQ is absent in DB (avoid overwriting labels).
+        # Always refresh weather/CAMS/OWM. Only insert PM labels when the hour is new
+        # so historical OpenAQ values are never overwritten by model fill.
         ops.append(
             UpdateOne(
                 {"location_id": doc["location_id"], "hour": doc["hour"]},
                 {
-                    "$set": set_doc,
+                    "$set": doc,
                     "$setOnInsert": {
-                        "pollutants": {"pm25": None},
+                        "pollutants": {
+                            "pm25": owm_pm25 if owm_pm25 is not None else cams_pm25,
+                            "pm10": _clean(getattr(row, "pm10", None)),
+                        },
                         "pm25_train": pm25_train,
                         "pm25_source": source,
                         "quality": {"openaq_sentinel": False},

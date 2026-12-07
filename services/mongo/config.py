@@ -36,4 +36,13 @@ CRAWL_STATION_IDS = [
     ).split(",")
     if x.strip()
 ]
+# After each crawl, write t+1 predictions for these model_ids into predictions_hourly.
+PREDICT_MODELS = [
+    x.strip()
+    for x in os.environ.get("PREDICT_MODELS", "b0,b1").split(",")
+    if x.strip()
+]
+PREDICT_CONTEXT_HOURS = int(os.environ.get("PREDICT_CONTEXT_HOURS", "168"))
+# 1 = also run heavy zero-shot models (timesfm3/chronos2) when listed in PREDICT_MODELS
+PREDICT_HEAVY = os.environ.get("PREDICT_HEAVY", "0").strip() in {"1", "true", "True", "yes"}
 SENTINEL_MAX = -900.0
