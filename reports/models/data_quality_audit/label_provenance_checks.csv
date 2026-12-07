@@ -1,0 +1,5 @@
+check,rows_checked,mismatches,max_abs_difference
+openaq_target_matches_source_column,39144,0,0.0
+openweather_target_matches_source_column,20781,0,0.0
+cams_openmeteo_target_matches_source_column,642,0,0.0
+pm25_next_source_matches_exact_next_hour,60558,0,

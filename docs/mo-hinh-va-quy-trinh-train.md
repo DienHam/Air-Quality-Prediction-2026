@@ -280,6 +280,45 @@ Làm **theo từng trạm** cùng mốc cắt ngày (cùng `split_date`) để s
 
 Ví dụ: nếu hết dữ liệu 2026-11-22, có thể cắt test = từ 2026-09-01 hoặc 2026-10-01 trở đi — **chọn một lần và giữ cố định**.
 
+#### Split dùng cho V4 hiện tại
+
+Khi train V4 với split đã chuẩn bị, dùng trực tiếp `data_test_v2/train.parquet`, `valid.parquet`, `test.parquet` và mốc trong `split_summary.json`. Loader ghép các split theo thời gian chỉ để tạo cửa sổ lịch sử liên tục; mỗi mẫu vẫn được gán train/valid/test theo giờ mục tiêu và scaler chỉ fit trên train.
+
+```powershell
+python scripts\train_sequence.py --dataset mixed_six --split-dir data_test_v2
+```
+
+Đây là thí nghiệm nhãn mixed (`pm25_train`); báo cáo cần tách metric OpenAQ khỏi metric trên toàn bộ nhãn mixed.
+
+Để tránh gộp số OpenAQ với giá trị OWM/CAMS trong chuỗi đầu vào, dùng `--pm25-input-source openaq` cùng `--window-mode causal_ffill`; chuỗi chỉ forward-fill tối đa số giờ chỉ định và đưa cờ quan sát vào từng bước. Các nhóm đặc trưng hỗ trợ ablation: `pm_only`, `pm_era5`, `pm_cams`, `all`.
+
+Chạy từng feature set vào thư mục riêng để không ghi đè báo cáo của lần chạy chính:
+
+```powershell
+foreach ($feature in @('pm_only', 'pm_era5', 'pm_cams', 'all')) {
+  python scripts\train_sequence.py --dataset mixed_six --split-dir data_test_v2 --models nbeats --pm25-input-source openaq --window-mode causal_ffill --max-ffill-gap 2 --feature-set $feature --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --models-dir "models\ablation_pm25_signal\$feature" --out-dir "reports\models\ablation_pm25_signal\$feature"
+  if ($LASTEXITCODE -ne 0) { throw "Ablation failed: $feature" }
+}
+```
+
+Bảng so sánh trên cùng các giờ test có nhãn OpenAQ được lưu tại `reports/models/pm25_source_feature_ablation.csv`.
+
+#### Cấu hình chuỗi tối ưu thử nghiệm trên `data_test_v2`
+
+Thí nghiệm so sánh N-BEATS seq24 và seq48 với input PM2.5 chỉ từ OpenAQ (`pm_only`, causal forward-fill tối đa 2 giờ), cùng split và đánh giá trên 3.741 target OpenAQ chung. Seq48 giảm MAE trung bình khoảng 1,7% qua ba seed nhưng giảm độ phủ test 139 target; một seed có khoảng bootstrap bao gồm không cải thiện. Huber loss ở seq24 không cải thiện MAE. Vì vậy seq48 là ứng viên cho lần đánh giá tiếp theo, chưa thay mặc định hoặc được xem là đã xác nhận trên dữ liệu tương lai.
+
+Kết quả, khoảng bootstrap, giới hạn và lệnh tái lập: [`optimization_report.md`](../reports/models/sequence_optimization/data_test_v2/optimization_report.md). Checkpoint seed 123 là ứng viên được chọn theo validation MAE thấp nhất.
+
+#### Train bổ sung trên `data_test`
+
+`data_test` là split khác với `data_test_v2`. Trong `train.parquet` có 57 giá trị PM2.5 `-9999` (cùng sentinel xuất hiện ở một số cột PM2.5 suy diễn); không dùng chúng làm target hoặc input. Loader đổi PM2.5 âm thành missing và loại các cửa sổ phụ thuộc vào giá trị thiếu. Các feature đầu vào được chọn cũng được kiểm tra để sentinel `<= -900` và giá trị vô hạn bị loại khỏi cửa sổ; giá trị âm hợp lệ như thành phần gió và feature lịch vẫn được giữ.
+
+Lệnh dưới đây train cả ba kiến trúc và ghi checkpoint/report tách biệt, không ghi đè V4 trước đó:
+
+```powershell
+python scripts\train_sequence.py --dataset mixed_six --split-dir data_test --models lstm nbeats tft --feature-set all --pm25-input-source mixed --window-mode strict --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --models-dir models\data_test_v4 --out-dir reports\models\data_test_v4
+```
+
 ### 4.3 Bước 3 — Train từng mô hình
 
 1. **B0:** trên test, `ŷ = pm25` (tại t); không fit.

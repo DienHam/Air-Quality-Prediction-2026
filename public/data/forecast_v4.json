@@ -1,0 +1,1957 @@
+{
+  "generatedAt": "2026-12-01T18:11:55.632285+00:00",
+  "source": "data/interim/hourly_hanoi.parquet",
+  "bestModel": "V4_NBEATS",
+  "seqLen": 24,
+  "nFeatures": 19,
+  "benchmark": [
+    {
+      "model": "V4_NBEATS",
+      "n": 3433,
+      "mae": 5.927,
+      "rmse": 8.284,
+      "skillVsB0": 0.2118
+    },
+    {
+      "model": "V2_HistGBDT_MAE",
+      "n": 3433,
+      "mae": 6.159,
+      "rmse": 8.93,
+      "skillVsB0": 0.1809
+    },
+    {
+      "model": "V4_LSTM",
+      "n": 3433,
+      "mae": 6.186,
+      "rmse": 8.893,
+      "skillVsB0": 0.1774
+    },
+    {
+      "model": "V4_TFT",
+      "n": 3433,
+      "mae": 6.192,
+      "rmse": 8.898,
+      "skillVsB0": 0.1765
+    },
+    {
+      "model": "V1_Ridge",
+      "n": 3433,
+      "mae": 6.811,
+      "rmse": 9.754,
+      "skillVsB0": 0.0942
+    },
+    {
+      "model": "B0_persistence",
+      "n": 3433,
+      "mae": 7.519,
+      "rmse": 10.755,
+      "skillVsB0": 0.0
+    }
+  ],
+  "ablations": [
+    {
+      "experiment": "openaq_strict_seq48 (matched_n=3104)",
+      "model": "V4_NBEATS",
+      "n": 3104,
+      "mae": 5.83,
+      "rmse": 8.21,
+      "skillVsB0": 0.1861
+    },
+    {
+      "experiment": "mixed_six_strict_seq24 (matched_n=3433)",
+      "model": "V4_NBEATS",
+      "n": 3433,
+      "mae": 5.896,
+      "rmse": 8.296,
+      "skillVsB0": 0.2159
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "V4_Ens_NB_LSTM",
+      "n": 3433,
+      "mae": 5.903,
+      "rmse": 8.346,
+      "skillVsB0": 0.2149
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "V4_NBEATS",
+      "n": 3433,
+      "mae": 5.927,
+      "rmse": 8.284,
+      "skillVsB0": 0.2118
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "V4_Ensemble_3",
+      "n": 3433,
+      "mae": 5.942,
+      "rmse": 8.482,
+      "skillVsB0": 0.2098
+    },
+    {
+      "experiment": "openaq_causal_ffill_seq24 (matched_n=3433)",
+      "model": "V4_NBEATS",
+      "n": 3433,
+      "mae": 5.955,
+      "rmse": 8.396,
+      "skillVsB0": 0.208
+    },
+    {
+      "experiment": "openaq_strict_seq48 (matched_n=3104)",
+      "model": "V4_LSTM",
+      "n": 3104,
+      "mae": 5.98,
+      "rmse": 8.752,
+      "skillVsB0": 0.1652
+    },
+    {
+      "experiment": "mixed_six_strict_seq24 (matched_n=3433)",
+      "model": "V4_LSTM",
+      "n": 3433,
+      "mae": 6.128,
+      "rmse": 8.862,
+      "skillVsB0": 0.1851
+    },
+    {
+      "experiment": "openaq_causal_ffill_seq24 (matched_n=3433)",
+      "model": "V4_LSTM",
+      "n": 3433,
+      "mae": 6.166,
+      "rmse": 8.876,
+      "skillVsB0": 0.18
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "V4_LSTM",
+      "n": 3433,
+      "mae": 6.186,
+      "rmse": 8.893,
+      "skillVsB0": 0.1774
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "V4_TFT",
+      "n": 3433,
+      "mae": 6.192,
+      "rmse": 8.898,
+      "skillVsB0": 0.1765
+    },
+    {
+      "experiment": "openaq_strict_seq24",
+      "model": "B0_persistence",
+      "n": 3433,
+      "mae": 7.519,
+      "rmse": 10.755,
+      "skillVsB0": 0.0
+    }
+  ],
+  "stations": [
+    {
+      "id": 4946812,
+      "name": "Nhan Chinh",
+      "testMetrics": {
+        "n": 1305,
+        "b0Mae": 5.593,
+        "nbeatsMae": 4.309,
+        "nbeatsRmse": 5.693,
+        "nbeatsSkill": 0.2296,
+        "lstmMae": 4.227,
+        "lstmSkill": 0.2443,
+        "tftMae": 4.332,
+        "tftSkill": 0.2255
+      },
+      "latestForecast": {
+        "tHour": "2026-11-21T01:00:00+07:00",
+        "targetHour": "2026-11-21T02:00:00+07:00",
+        "currentPm25": 10.63,
+        "predNbeats": 11.97,
+        "predLstm": 13.39,
+        "predTft": 12.22,
+        "deltaNbeats": 1.33
+      },
+      "series": [
+        {
+          "targetHour": "2026-11-18T02:00:00+07:00",
+          "observed": 30.46,
+          "b0": 28.07,
+          "nbeats": 30.07,
+          "lstm": 32.8,
+          "tft": 32.13
+        },
+        {
+          "targetHour": "2026-11-18T03:00:00+07:00",
+          "observed": 32.68,
+          "b0": 30.46,
+          "nbeats": 34.15,
+          "lstm": 36.06,
+          "tft": 33.59
+        },
+        {
+          "targetHour": "2026-11-18T04:00:00+07:00",
+          "observed": 30.02,
+          "b0": 32.68,
+          "nbeats": 33.04,
+          "lstm": 33.27,
+          "tft": 32.65
+        },
+        {
+          "targetHour": "2026-11-18T05:00:00+07:00",
+          "observed": 24.92,
+          "b0": 30.02,
+          "nbeats": 27.25,
+          "lstm": 25.77,
+          "tft": 26.1
+        },
+        {
+          "targetHour": "2026-11-18T06:00:00+07:00",
+          "observed": 16.96,
+          "b0": 24.92,
+          "nbeats": 22.28,
+          "lstm": 18.51,
+          "tft": 20.49
+        },
+        {
+          "targetHour": "2026-11-18T07:00:00+07:00",
+          "observed": 21.29,
+          "b0": 16.96,
+          "nbeats": 21.43,
+          "lstm": 16.59,
+          "tft": 17.99
+        },
+        {
+          "targetHour": "2026-11-18T08:00:00+07:00",
+          "observed": 31.53,
+          "b0": 21.29,
+          "nbeats": 32.54,
+          "lstm": 27.88,
+          "tft": 30.12
+        },
+        {
+          "targetHour": "2026-11-18T09:00:00+07:00",
+          "observed": 39.6,
+          "b0": 31.53,
+          "nbeats": 42.28,
+          "lstm": 37.18,
+          "tft": 39.99
+        },
+        {
+          "targetHour": "2026-11-18T10:00:00+07:00",
+          "observed": 38.91,
+          "b0": 39.6,
+          "nbeats": 43.59,
+          "lstm": 39.97,
+          "tft": 41.06
+        },
+        {
+          "targetHour": "2026-11-18T11:00:00+07:00",
+          "observed": 48.57,
+          "b0": 38.91,
+          "nbeats": 35.14,
+          "lstm": 33.73,
+          "tft": 30.78
+        },
+        {
+          "targetHour": "2026-11-18T12:00:00+07:00",
+          "observed": 53.34,
+          "b0": 48.57,
+          "nbeats": 42.91,
+          "lstm": 41.64,
+          "tft": 38.4
+        },
+        {
+          "targetHour": "2026-11-18T13:00:00+07:00",
+          "observed": 47.03,
+          "b0": 53.34,
+          "nbeats": 49.41,
+          "lstm": 50.53,
+          "tft": 48.87
+        },
+        {
+          "targetHour": "2026-11-18T14:00:00+07:00",
+          "observed": 29.16,
+          "b0": 47.03,
+          "nbeats": 45.07,
+          "lstm": 46.73,
+          "tft": 46.96
+        },
+        {
+          "targetHour": "2026-11-18T15:00:00+07:00",
+          "observed": 22.39,
+          "b0": 29.16,
+          "nbeats": 27.53,
+          "lstm": 28.23,
+          "tft": 26.47
+        },
+        {
+          "targetHour": "2026-11-18T16:00:00+07:00",
+          "observed": 17.51,
+          "b0": 22.39,
+          "nbeats": 21.87,
+          "lstm": 19.68,
+          "tft": 19.45
+        },
+        {
+          "targetHour": "2026-11-18T17:00:00+07:00",
+          "observed": 33.97,
+          "b0": 17.51,
+          "nbeats": 19.1,
+          "lstm": 13.96,
+          "tft": 15.16
+        },
+        {
+          "targetHour": "2026-11-18T18:00:00+07:00",
+          "observed": 35.07,
+          "b0": 33.97,
+          "nbeats": 33.68,
+          "lstm": 30.84,
+          "tft": 35.23
+        },
+        {
+          "targetHour": "2026-11-18T19:00:00+07:00",
+          "observed": 16.33,
+          "b0": 35.07,
+          "nbeats": 29.86,
+          "lstm": 31.42,
+          "tft": 35.2
+        },
+        {
+          "targetHour": "2026-11-18T20:00:00+07:00",
+          "observed": 11.82,
+          "b0": 16.33,
+          "nbeats": 12.84,
+          "lstm": 12.98,
+          "tft": 12.32
+        },
+        {
+          "targetHour": "2026-11-18T21:00:00+07:00",
+          "observed": 12.35,
+          "b0": 11.82,
+          "nbeats": 11.97,
+          "lstm": 10.9,
+          "tft": 9.16
+        },
+        {
+          "targetHour": "2026-11-18T22:00:00+07:00",
+          "observed": 8.02,
+          "b0": 12.35,
+          "nbeats": 13.05,
+          "lstm": 14.56,
+          "tft": 15.95
+        },
+        {
+          "targetHour": "2026-11-18T23:00:00+07:00",
+          "observed": 4.29,
+          "b0": 8.02,
+          "nbeats": 11.79,
+          "lstm": 10.93,
+          "tft": 12.61
+        },
+        {
+          "targetHour": "2026-11-19T00:00:00+07:00",
+          "observed": 11.99,
+          "b0": 4.29,
+          "nbeats": 7.01,
+          "lstm": 5.28,
+          "tft": 6.21
+        },
+        {
+          "targetHour": "2026-11-19T01:00:00+07:00",
+          "observed": 8.42,
+          "b0": 11.99,
+          "nbeats": 11.23,
+          "lstm": 10.01,
+          "tft": 11.51
+        },
+        {
+          "targetHour": "2026-11-19T02:00:00+07:00",
+          "observed": 17.08,
+          "b0": 8.42,
+          "nbeats": 5.69,
+          "lstm": 4.79,
+          "tft": 4.1
+        },
+        {
+          "targetHour": "2026-11-19T03:00:00+07:00",
+          "observed": 17.28,
+          "b0": 17.08,
+          "nbeats": 17.02,
+          "lstm": 15.59,
+          "tft": 14.97
+        },
+        {
+          "targetHour": "2026-11-19T04:00:00+07:00",
+          "observed": 17.15,
+          "b0": 17.28,
+          "nbeats": 19.1,
+          "lstm": 18.75,
+          "tft": 20.21
+        },
+        {
+          "targetHour": "2026-11-19T05:00:00+07:00",
+          "observed": 7.47,
+          "b0": 17.15,
+          "nbeats": 22.18,
+          "lstm": 19.31,
+          "tft": 19.82
+        },
+        {
+          "targetHour": "2026-11-19T06:00:00+07:00",
+          "observed": 3.14,
+          "b0": 7.47,
+          "nbeats": 10.08,
+          "lstm": 8.02,
+          "tft": 8.92
+        },
+        {
+          "targetHour": "2026-11-19T07:00:00+07:00",
+          "observed": 3.76,
+          "b0": 3.14,
+          "nbeats": 3.41,
+          "lstm": 2.68,
+          "tft": 3.32
+        },
+        {
+          "targetHour": "2026-11-19T08:00:00+07:00",
+          "observed": 10.06,
+          "b0": 3.76,
+          "nbeats": 4.88,
+          "lstm": 4.22,
+          "tft": 3.46
+        },
+        {
+          "targetHour": "2026-11-19T09:00:00+07:00",
+          "observed": 14.03,
+          "b0": 10.06,
+          "nbeats": 12.97,
+          "lstm": 12.22,
+          "tft": 13.13
+        },
+        {
+          "targetHour": "2026-11-19T10:00:00+07:00",
+          "observed": 14.29,
+          "b0": 14.03,
+          "nbeats": 18.51,
+          "lstm": 16.38,
+          "tft": 18.38
+        },
+        {
+          "targetHour": "2026-11-19T11:00:00+07:00",
+          "observed": 11.75,
+          "b0": 14.29,
+          "nbeats": 18.59,
+          "lstm": 15.27,
+          "tft": 16.0
+        },
+        {
+          "targetHour": "2026-11-19T12:00:00+07:00",
+          "observed": 7.99,
+          "b0": 11.75,
+          "nbeats": 14.12,
+          "lstm": 11.67,
+          "tft": 11.83
+        },
+        {
+          "targetHour": "2026-11-19T13:00:00+07:00",
+          "observed": 5.78,
+          "b0": 7.99,
+          "nbeats": 7.54,
+          "lstm": 8.62,
+          "tft": 8.56
+        },
+        {
+          "targetHour": "2026-11-19T14:00:00+07:00",
+          "observed": 9.88,
+          "b0": 5.78,
+          "nbeats": 7.62,
+          "lstm": 8.62,
+          "tft": 9.0
+        },
+        {
+          "targetHour": "2026-11-19T15:00:00+07:00",
+          "observed": 13.78,
+          "b0": 9.88,
+          "nbeats": 13.36,
+          "lstm": 13.24,
+          "tft": 15.02
+        },
+        {
+          "targetHour": "2026-11-19T16:00:00+07:00",
+          "observed": 12.33,
+          "b0": 13.78,
+          "nbeats": 17.01,
+          "lstm": 15.63,
+          "tft": 17.61
+        },
+        {
+          "targetHour": "2026-11-19T17:00:00+07:00",
+          "observed": 7.97,
+          "b0": 12.33,
+          "nbeats": 13.02,
+          "lstm": 12.11,
+          "tft": 13.64
+        },
+        {
+          "targetHour": "2026-11-19T18:00:00+07:00",
+          "observed": 7.62,
+          "b0": 7.97,
+          "nbeats": 8.3,
+          "lstm": 7.35,
+          "tft": 9.29
+        },
+        {
+          "targetHour": "2026-11-19T19:00:00+07:00",
+          "observed": 10.85,
+          "b0": 7.62,
+          "nbeats": 9.58,
+          "lstm": 9.93,
+          "tft": 12.51
+        },
+        {
+          "targetHour": "2026-11-19T20:00:00+07:00",
+          "observed": 18.9,
+          "b0": 10.85,
+          "nbeats": 14.01,
+          "lstm": 14.71,
+          "tft": 17.23
+        },
+        {
+          "targetHour": "2026-11-19T21:00:00+07:00",
+          "observed": 22.08,
+          "b0": 18.9,
+          "nbeats": 20.14,
+          "lstm": 20.82,
+          "tft": 23.04
+        },
+        {
+          "targetHour": "2026-11-19T22:00:00+07:00",
+          "observed": 19.08,
+          "b0": 22.08,
+          "nbeats": 19.98,
+          "lstm": 20.84,
+          "tft": 21.99
+        },
+        {
+          "targetHour": "2026-11-19T23:00:00+07:00",
+          "observed": 15.93,
+          "b0": 19.08,
+          "nbeats": 13.49,
+          "lstm": 14.4,
+          "tft": 14.2
+        },
+        {
+          "targetHour": "2026-11-20T00:00:00+07:00",
+          "observed": 5.27,
+          "b0": 15.93,
+          "nbeats": 10.87,
+          "lstm": 11.93,
+          "tft": 10.34
+        },
+        {
+          "targetHour": "2026-11-20T01:00:00+07:00",
+          "observed": 11.08,
+          "b0": 5.27,
+          "nbeats": 5.08,
+          "lstm": 5.6,
+          "tft": 5.36
+        },
+        {
+          "targetHour": "2026-11-20T02:00:00+07:00",
+          "observed": 8.07,
+          "b0": 11.08,
+          "nbeats": 14.27,
+          "lstm": 14.62,
+          "tft": 14.32
+        },
+        {
+          "targetHour": "2026-11-20T03:00:00+07:00",
+          "observed": 8.7,
+          "b0": 8.07,
+          "nbeats": 10.61,
+          "lstm": 10.1,
+          "tft": 8.8
+        },
+        {
+          "targetHour": "2026-11-20T04:00:00+07:00",
+          "observed": 12.35,
+          "b0": 8.7,
+          "nbeats": 8.95,
+          "lstm": 7.46,
+          "tft": 6.09
+        },
+        {
+          "targetHour": "2026-11-20T05:00:00+07:00",
+          "observed": 8.66,
+          "b0": 12.35,
+          "nbeats": 10.52,
+          "lstm": 8.19,
+          "tft": 6.37
+        },
+        {
+          "targetHour": "2026-11-20T06:00:00+07:00",
+          "observed": 5.5,
+          "b0": 8.66,
+          "nbeats": 6.24,
+          "lstm": 5.05,
+          "tft": 2.87
+        },
+        {
+          "targetHour": "2026-11-20T07:00:00+07:00",
+          "observed": 10.72,
+          "b0": 5.5,
+          "nbeats": 5.48,
+          "lstm": 5.43,
+          "tft": 4.49
+        },
+        {
+          "targetHour": "2026-11-20T08:00:00+07:00",
+          "observed": 19.73,
+          "b0": 10.72,
+          "nbeats": 14.29,
+          "lstm": 13.39,
+          "tft": 13.79
+        },
+        {
+          "targetHour": "2026-11-20T09:00:00+07:00",
+          "observed": 21.55,
+          "b0": 19.73,
+          "nbeats": 22.45,
+          "lstm": 20.37,
+          "tft": 21.68
+        },
+        {
+          "targetHour": "2026-11-20T10:00:00+07:00",
+          "observed": 16.66,
+          "b0": 21.55,
+          "nbeats": 20.52,
+          "lstm": 18.22,
+          "tft": 19.41
+        },
+        {
+          "targetHour": "2026-11-20T11:00:00+07:00",
+          "observed": 17.26,
+          "b0": 16.66,
+          "nbeats": 12.66,
+          "lstm": 11.29,
+          "tft": 10.43
+        },
+        {
+          "targetHour": "2026-11-20T12:00:00+07:00",
+          "observed": 23.09,
+          "b0": 17.26,
+          "nbeats": 14.23,
+          "lstm": 14.66,
+          "tft": 11.96
+        },
+        {
+          "targetHour": "2026-11-20T13:00:00+07:00",
+          "observed": 18.57,
+          "b0": 23.09,
+          "nbeats": 23.3,
+          "lstm": 23.96,
+          "tft": 22.37
+        },
+        {
+          "targetHour": "2026-11-20T14:00:00+07:00",
+          "observed": 15.12,
+          "b0": 18.57,
+          "nbeats": 19.4,
+          "lstm": 19.9,
+          "tft": 17.83
+        },
+        {
+          "targetHour": "2026-11-20T15:00:00+07:00",
+          "observed": 12.65,
+          "b0": 15.12,
+          "nbeats": 15.09,
+          "lstm": 13.99,
+          "tft": 14.15
+        },
+        {
+          "targetHour": "2026-11-20T16:00:00+07:00",
+          "observed": 15.89,
+          "b0": 12.65,
+          "nbeats": 11.99,
+          "lstm": 10.1,
+          "tft": 11.83
+        },
+        {
+          "targetHour": "2026-11-20T17:00:00+07:00",
+          "observed": 12.99,
+          "b0": 15.89,
+          "nbeats": 15.17,
+          "lstm": 14.5,
+          "tft": 16.48
+        },
+        {
+          "targetHour": "2026-11-20T18:00:00+07:00",
+          "observed": 7.47,
+          "b0": 12.99,
+          "nbeats": 13.18,
+          "lstm": 14.13,
+          "tft": 15.7
+        },
+        {
+          "targetHour": "2026-11-20T19:00:00+07:00",
+          "observed": 5.81,
+          "b0": 7.47,
+          "nbeats": 9.9,
+          "lstm": 10.84,
+          "tft": 11.54
+        },
+        {
+          "targetHour": "2026-11-20T20:00:00+07:00",
+          "observed": 13.87,
+          "b0": 5.81,
+          "nbeats": 8.9,
+          "lstm": 9.12,
+          "tft": 10.52
+        },
+        {
+          "targetHour": "2026-11-20T21:00:00+07:00",
+          "observed": 18.27,
+          "b0": 13.87,
+          "nbeats": 16.22,
+          "lstm": 15.82,
+          "tft": 18.78
+        },
+        {
+          "targetHour": "2026-11-20T22:00:00+07:00",
+          "observed": 15.36,
+          "b0": 18.27,
+          "nbeats": 18.31,
+          "lstm": 18.45,
+          "tft": 21.03
+        },
+        {
+          "targetHour": "2026-11-20T23:00:00+07:00",
+          "observed": 11.37,
+          "b0": 15.36,
+          "nbeats": 12.86,
+          "lstm": 14.03,
+          "tft": 15.8
+        },
+        {
+          "targetHour": "2026-11-21T00:00:00+07:00",
+          "observed": 8.79,
+          "b0": 11.37,
+          "nbeats": 9.07,
+          "lstm": 10.98,
+          "tft": 11.67
+        },
+        {
+          "targetHour": "2026-11-21T01:00:00+07:00",
+          "observed": 10.63,
+          "b0": 8.79,
+          "nbeats": 8.37,
+          "lstm": 10.56,
+          "tft": 9.38
+        }
+      ]
+    },
+    {
+      "id": 4946813,
+      "name": "DHBK",
+      "testMetrics": {
+        "n": 789,
+        "b0Mae": 12.442,
+        "nbeatsMae": 7.907,
+        "nbeatsRmse": 10.192,
+        "nbeatsSkill": 0.3645,
+        "lstmMae": 9.319,
+        "lstmSkill": 0.251,
+        "tftMae": 9.433,
+        "tftSkill": 0.2419
+      },
+      "latestForecast": {
+        "tHour": "2026-11-17T07:00:00+07:00",
+        "targetHour": "2026-11-17T08:00:00+07:00",
+        "currentPm25": 59.31,
+        "predNbeats": 48.05,
+        "predLstm": 50.67,
+        "predTft": 49.22,
+        "deltaNbeats": -11.26
+      },
+      "series": [
+        {
+          "targetHour": "2026-11-08T17:00:00+07:00",
+          "observed": 11.19,
+          "b0": 1.78,
+          "nbeats": 13.3,
+          "lstm": 9.83,
+          "tft": 8.92
+        },
+        {
+          "targetHour": "2026-11-08T18:00:00+07:00",
+          "observed": 24.65,
+          "b0": 11.19,
+          "nbeats": 23.37,
+          "lstm": 18.61,
+          "tft": 20.51
+        },
+        {
+          "targetHour": "2026-11-08T19:00:00+07:00",
+          "observed": 30.95,
+          "b0": 24.65,
+          "nbeats": 30.64,
+          "lstm": 26.73,
+          "tft": 28.43
+        },
+        {
+          "targetHour": "2026-11-08T20:00:00+07:00",
+          "observed": 16.92,
+          "b0": 30.95,
+          "nbeats": 18.24,
+          "lstm": 28.31,
+          "tft": 27.72
+        },
+        {
+          "targetHour": "2026-11-08T21:00:00+07:00",
+          "observed": 3.19,
+          "b0": 16.92,
+          "nbeats": 3.27,
+          "lstm": 10.28,
+          "tft": 9.13
+        },
+        {
+          "targetHour": "2026-11-08T22:00:00+07:00",
+          "observed": 8.03,
+          "b0": 3.19,
+          "nbeats": 1.26,
+          "lstm": 1.4,
+          "tft": 0.6
+        },
+        {
+          "targetHour": "2026-11-08T23:00:00+07:00",
+          "observed": 38.62,
+          "b0": 8.03,
+          "nbeats": 18.85,
+          "lstm": 12.51,
+          "tft": 12.98
+        },
+        {
+          "targetHour": "2026-11-09T00:00:00+07:00",
+          "observed": 50.88,
+          "b0": 38.62,
+          "nbeats": 46.03,
+          "lstm": 40.93,
+          "tft": 40.6
+        },
+        {
+          "targetHour": "2026-11-09T01:00:00+07:00",
+          "observed": 38.38,
+          "b0": 50.88,
+          "nbeats": 39.34,
+          "lstm": 46.31,
+          "tft": 42.53
+        },
+        {
+          "targetHour": "2026-11-09T02:00:00+07:00",
+          "observed": 17.92,
+          "b0": 38.38,
+          "nbeats": 19.82,
+          "lstm": 26.77,
+          "tft": 29.15
+        },
+        {
+          "targetHour": "2026-11-09T03:00:00+07:00",
+          "observed": 4.64,
+          "b0": 17.92,
+          "nbeats": 2.5,
+          "lstm": 7.27,
+          "tft": 8.29
+        },
+        {
+          "targetHour": "2026-11-12T17:00:00+07:00",
+          "observed": 32.77,
+          "b0": 10.21,
+          "nbeats": 22.11,
+          "lstm": 19.85,
+          "tft": 18.97
+        },
+        {
+          "targetHour": "2026-11-12T18:00:00+07:00",
+          "observed": 69.25,
+          "b0": 32.77,
+          "nbeats": 49.7,
+          "lstm": 45.34,
+          "tft": 43.11
+        },
+        {
+          "targetHour": "2026-11-12T19:00:00+07:00",
+          "observed": 86.81,
+          "b0": 69.25,
+          "nbeats": 80.2,
+          "lstm": 78.98,
+          "tft": 78.6
+        },
+        {
+          "targetHour": "2026-11-12T20:00:00+07:00",
+          "observed": 59.37,
+          "b0": 86.81,
+          "nbeats": 72.06,
+          "lstm": 90.3,
+          "tft": 89.03
+        },
+        {
+          "targetHour": "2026-11-12T21:00:00+07:00",
+          "observed": 22.25,
+          "b0": 59.37,
+          "nbeats": 33.56,
+          "lstm": 54.02,
+          "tft": 51.74
+        },
+        {
+          "targetHour": "2026-11-12T22:00:00+07:00",
+          "observed": 15.23,
+          "b0": 22.25,
+          "nbeats": 9.04,
+          "lstm": 17.93,
+          "tft": 17.38
+        },
+        {
+          "targetHour": "2026-11-12T23:00:00+07:00",
+          "observed": 42.19,
+          "b0": 15.23,
+          "nbeats": 35.95,
+          "lstm": 24.21,
+          "tft": 21.03
+        },
+        {
+          "targetHour": "2026-11-13T00:00:00+07:00",
+          "observed": 62.86,
+          "b0": 42.19,
+          "nbeats": 67.64,
+          "lstm": 54.31,
+          "tft": 52.08
+        },
+        {
+          "targetHour": "2026-11-13T01:00:00+07:00",
+          "observed": 68.73,
+          "b0": 62.86,
+          "nbeats": 71.61,
+          "lstm": 67.18,
+          "tft": 66.6
+        },
+        {
+          "targetHour": "2026-11-13T02:00:00+07:00",
+          "observed": 31.84,
+          "b0": 68.73,
+          "nbeats": 50.73,
+          "lstm": 64.34,
+          "tft": 62.77
+        },
+        {
+          "targetHour": "2026-11-13T03:00:00+07:00",
+          "observed": 5.69,
+          "b0": 31.84,
+          "nbeats": 11.18,
+          "lstm": 19.75,
+          "tft": 24.56
+        },
+        {
+          "targetHour": "2026-11-13T04:00:00+07:00",
+          "observed": 1.7,
+          "b0": 5.69,
+          "nbeats": 2.63,
+          "lstm": 3.08,
+          "tft": 3.54
+        },
+        {
+          "targetHour": "2026-11-13T05:00:00+07:00",
+          "observed": 18.68,
+          "b0": 1.7,
+          "nbeats": 20.33,
+          "lstm": 9.13,
+          "tft": 8.92
+        },
+        {
+          "targetHour": "2026-11-13T06:00:00+07:00",
+          "observed": 41.56,
+          "b0": 18.68,
+          "nbeats": 37.37,
+          "lstm": 28.0,
+          "tft": 28.61
+        },
+        {
+          "targetHour": "2026-11-13T07:00:00+07:00",
+          "observed": 44.98,
+          "b0": 41.56,
+          "nbeats": 50.65,
+          "lstm": 45.15,
+          "tft": 47.49
+        },
+        {
+          "targetHour": "2026-11-13T08:00:00+07:00",
+          "observed": 18.89,
+          "b0": 44.98,
+          "nbeats": 35.49,
+          "lstm": 43.21,
+          "tft": 41.87
+        },
+        {
+          "targetHour": "2026-11-13T09:00:00+07:00",
+          "observed": 3.67,
+          "b0": 18.89,
+          "nbeats": 4.49,
+          "lstm": 10.1,
+          "tft": 11.36
+        },
+        {
+          "targetHour": "2026-11-13T10:00:00+07:00",
+          "observed": 6.07,
+          "b0": 3.67,
+          "nbeats": 4.74,
+          "lstm": 2.03,
+          "tft": 2.85
+        },
+        {
+          "targetHour": "2026-11-13T11:00:00+07:00",
+          "observed": 28.06,
+          "b0": 6.07,
+          "nbeats": 20.29,
+          "lstm": 13.27,
+          "tft": 14.25
+        },
+        {
+          "targetHour": "2026-11-13T12:00:00+07:00",
+          "observed": 56.43,
+          "b0": 28.06,
+          "nbeats": 41.95,
+          "lstm": 36.1,
+          "tft": 37.33
+        },
+        {
+          "targetHour": "2026-11-13T13:00:00+07:00",
+          "observed": 64.87,
+          "b0": 56.43,
+          "nbeats": 61.46,
+          "lstm": 57.93,
+          "tft": 57.71
+        },
+        {
+          "targetHour": "2026-11-13T14:00:00+07:00",
+          "observed": 48.19,
+          "b0": 64.87,
+          "nbeats": 50.92,
+          "lstm": 58.56,
+          "tft": 54.97
+        },
+        {
+          "targetHour": "2026-11-13T15:00:00+07:00",
+          "observed": 41.06,
+          "b0": 48.19,
+          "nbeats": 30.09,
+          "lstm": 34.98,
+          "tft": 37.81
+        },
+        {
+          "targetHour": "2026-11-13T16:00:00+07:00",
+          "observed": 41.38,
+          "b0": 41.06,
+          "nbeats": 34.62,
+          "lstm": 33.64,
+          "tft": 39.28
+        },
+        {
+          "targetHour": "2026-11-13T17:00:00+07:00",
+          "observed": 43.41,
+          "b0": 41.38,
+          "nbeats": 54.73,
+          "lstm": 45.81,
+          "tft": 50.64
+        },
+        {
+          "targetHour": "2026-11-13T18:00:00+07:00",
+          "observed": 43.74,
+          "b0": 43.41,
+          "nbeats": 57.44,
+          "lstm": 53.23,
+          "tft": 53.38
+        },
+        {
+          "targetHour": "2026-11-13T19:00:00+07:00",
+          "observed": 42.81,
+          "b0": 43.74,
+          "nbeats": 48.21,
+          "lstm": 50.69,
+          "tft": 49.63
+        },
+        {
+          "targetHour": "2026-11-13T20:00:00+07:00",
+          "observed": 15.74,
+          "b0": 42.81,
+          "nbeats": 32.06,
+          "lstm": 45.76,
+          "tft": 43.44
+        },
+        {
+          "targetHour": "2026-11-14T22:00:00+07:00",
+          "observed": 47.92,
+          "b0": 45.37,
+          "nbeats": 39.38,
+          "lstm": 43.85,
+          "tft": 40.83
+        },
+        {
+          "targetHour": "2026-11-14T23:00:00+07:00",
+          "observed": 74.51,
+          "b0": 47.92,
+          "nbeats": 60.93,
+          "lstm": 55.08,
+          "tft": 53.61
+        },
+        {
+          "targetHour": "2026-11-15T00:00:00+07:00",
+          "observed": 73.86,
+          "b0": 74.51,
+          "nbeats": 82.76,
+          "lstm": 80.9,
+          "tft": 82.06
+        },
+        {
+          "targetHour": "2026-11-15T01:00:00+07:00",
+          "observed": 109.88,
+          "b0": 73.86,
+          "nbeats": 65.67,
+          "lstm": 74.37,
+          "tft": 75.11
+        },
+        {
+          "targetHour": "2026-11-15T02:00:00+07:00",
+          "observed": 78.65,
+          "b0": 109.88,
+          "nbeats": 94.86,
+          "lstm": 103.36,
+          "tft": 101.38
+        },
+        {
+          "targetHour": "2026-11-15T03:00:00+07:00",
+          "observed": 42.01,
+          "b0": 78.65,
+          "nbeats": 62.67,
+          "lstm": 69.02,
+          "tft": 68.56
+        },
+        {
+          "targetHour": "2026-11-15T04:00:00+07:00",
+          "observed": 26.42,
+          "b0": 42.01,
+          "nbeats": 37.26,
+          "lstm": 40.34,
+          "tft": 38.8
+        },
+        {
+          "targetHour": "2026-11-15T05:00:00+07:00",
+          "observed": 46.71,
+          "b0": 26.42,
+          "nbeats": 39.54,
+          "lstm": 33.74,
+          "tft": 32.6
+        },
+        {
+          "targetHour": "2026-11-15T06:00:00+07:00",
+          "observed": 73.94,
+          "b0": 46.71,
+          "nbeats": 62.1,
+          "lstm": 55.13,
+          "tft": 55.94
+        },
+        {
+          "targetHour": "2026-11-15T07:00:00+07:00",
+          "observed": 85.09,
+          "b0": 73.94,
+          "nbeats": 81.28,
+          "lstm": 75.4,
+          "tft": 77.41
+        },
+        {
+          "targetHour": "2026-11-15T08:00:00+07:00",
+          "observed": 59.06,
+          "b0": 85.09,
+          "nbeats": 78.95,
+          "lstm": 79.73,
+          "tft": 80.05
+        },
+        {
+          "targetHour": "2026-11-15T09:00:00+07:00",
+          "observed": 34.72,
+          "b0": 59.06,
+          "nbeats": 48.09,
+          "lstm": 47.86,
+          "tft": 49.62
+        },
+        {
+          "targetHour": "2026-11-15T10:00:00+07:00",
+          "observed": 39.59,
+          "b0": 34.72,
+          "nbeats": 32.86,
+          "lstm": 32.04,
+          "tft": 30.37
+        },
+        {
+          "targetHour": "2026-11-15T11:00:00+07:00",
+          "observed": 63.22,
+          "b0": 39.59,
+          "nbeats": 53.14,
+          "lstm": 45.97,
+          "tft": 45.77
+        },
+        {
+          "targetHour": "2026-11-15T12:00:00+07:00",
+          "observed": 65.51,
+          "b0": 63.22,
+          "nbeats": 74.08,
+          "lstm": 68.43,
+          "tft": 69.77
+        },
+        {
+          "targetHour": "2026-11-15T13:00:00+07:00",
+          "observed": 55.36,
+          "b0": 65.51,
+          "nbeats": 63.71,
+          "lstm": 64.93,
+          "tft": 63.05
+        },
+        {
+          "targetHour": "2026-11-15T14:00:00+07:00",
+          "observed": 34.43,
+          "b0": 55.36,
+          "nbeats": 39.94,
+          "lstm": 46.57,
+          "tft": 44.06
+        },
+        {
+          "targetHour": "2026-11-15T15:00:00+07:00",
+          "observed": 10.71,
+          "b0": 34.43,
+          "nbeats": 19.83,
+          "lstm": 23.0,
+          "tft": 23.24
+        },
+        {
+          "targetHour": "2026-11-15T16:00:00+07:00",
+          "observed": 2.16,
+          "b0": 10.71,
+          "nbeats": 10.28,
+          "lstm": 10.0,
+          "tft": 7.6
+        },
+        {
+          "targetHour": "2026-11-15T17:00:00+07:00",
+          "observed": 15.18,
+          "b0": 2.16,
+          "nbeats": 14.55,
+          "lstm": 11.6,
+          "tft": 10.32
+        },
+        {
+          "targetHour": "2026-11-15T18:00:00+07:00",
+          "observed": 30.2,
+          "b0": 15.18,
+          "nbeats": 26.98,
+          "lstm": 24.87,
+          "tft": 24.5
+        },
+        {
+          "targetHour": "2026-11-15T19:00:00+07:00",
+          "observed": 30.87,
+          "b0": 30.2,
+          "nbeats": 36.24,
+          "lstm": 34.59,
+          "tft": 35.69
+        },
+        {
+          "targetHour": "2026-11-15T20:00:00+07:00",
+          "observed": 13.45,
+          "b0": 30.87,
+          "nbeats": 23.49,
+          "lstm": 31.28,
+          "tft": 30.55
+        },
+        {
+          "targetHour": "2026-11-15T21:00:00+07:00",
+          "observed": 2.13,
+          "b0": 13.45,
+          "nbeats": 4.28,
+          "lstm": 11.36,
+          "tft": 8.42
+        },
+        {
+          "targetHour": "2026-11-15T22:00:00+07:00",
+          "observed": 6.49,
+          "b0": 2.13,
+          "nbeats": 4.83,
+          "lstm": 3.93,
+          "tft": 1.36
+        },
+        {
+          "targetHour": "2026-11-15T23:00:00+07:00",
+          "observed": 31.24,
+          "b0": 6.49,
+          "nbeats": 23.57,
+          "lstm": 13.09,
+          "tft": 14.13
+        },
+        {
+          "targetHour": "2026-11-16T00:00:00+07:00",
+          "observed": 73.31,
+          "b0": 31.24,
+          "nbeats": 46.86,
+          "lstm": 36.13,
+          "tft": 39.41
+        },
+        {
+          "targetHour": "2026-11-16T01:00:00+07:00",
+          "observed": 43.31,
+          "b0": 73.31,
+          "nbeats": 68.75,
+          "lstm": 72.86,
+          "tft": 72.52
+        },
+        {
+          "targetHour": "2026-11-16T02:00:00+07:00",
+          "observed": 14.8,
+          "b0": 43.31,
+          "nbeats": 30.56,
+          "lstm": 35.79,
+          "tft": 36.46
+        },
+        {
+          "targetHour": "2026-11-17T04:00:00+07:00",
+          "observed": 7.94,
+          "b0": 5.41,
+          "nbeats": 7.12,
+          "lstm": 6.5,
+          "tft": 4.1
+        },
+        {
+          "targetHour": "2026-11-17T05:00:00+07:00",
+          "observed": 42.94,
+          "b0": 7.94,
+          "nbeats": 25.0,
+          "lstm": 17.71,
+          "tft": 15.79
+        },
+        {
+          "targetHour": "2026-11-17T06:00:00+07:00",
+          "observed": 61.46,
+          "b0": 42.94,
+          "nbeats": 56.04,
+          "lstm": 50.09,
+          "tft": 51.63
+        },
+        {
+          "targetHour": "2026-11-17T07:00:00+07:00",
+          "observed": 59.31,
+          "b0": 61.46,
+          "nbeats": 58.49,
+          "lstm": 61.32,
+          "tft": 62.01
+        }
+      ]
+    },
+    {
+      "id": 6123215,
+      "name": "OceanPark",
+      "testMetrics": {
+        "n": 1339,
+        "b0Mae": 6.497,
+        "nbeatsMae": 6.338,
+        "nbeatsRmse": 9.118,
+        "nbeatsSkill": 0.0245,
+        "lstmMae": 6.248,
+        "lstmSkill": 0.0382,
+        "tftMae": 6.096,
+        "tftSkill": 0.0617
+      },
+      "latestForecast": {
+        "tHour": "2026-11-22T00:00:00+07:00",
+        "targetHour": "2026-11-22T01:00:00+07:00",
+        "currentPm25": 58.9,
+        "predNbeats": 54.72,
+        "predLstm": 64.01,
+        "predTft": 61.08,
+        "deltaNbeats": -4.18
+      },
+      "series": [
+        {
+          "targetHour": "2026-11-19T01:00:00+07:00",
+          "observed": 8.7,
+          "b0": 8.5,
+          "nbeats": 10.86,
+          "lstm": 8.8,
+          "tft": 9.08
+        },
+        {
+          "targetHour": "2026-11-19T02:00:00+07:00",
+          "observed": 5.2,
+          "b0": 8.7,
+          "nbeats": 8.02,
+          "lstm": 8.6,
+          "tft": 8.22
+        },
+        {
+          "targetHour": "2026-11-19T03:00:00+07:00",
+          "observed": 6.5,
+          "b0": 5.2,
+          "nbeats": 4.27,
+          "lstm": 5.41,
+          "tft": 5.34
+        },
+        {
+          "targetHour": "2026-11-19T04:00:00+07:00",
+          "observed": 5.6,
+          "b0": 6.5,
+          "nbeats": 10.89,
+          "lstm": 7.6,
+          "tft": 8.56
+        },
+        {
+          "targetHour": "2026-11-19T05:00:00+07:00",
+          "observed": 4.0,
+          "b0": 5.6,
+          "nbeats": 12.11,
+          "lstm": 7.58,
+          "tft": 9.06
+        },
+        {
+          "targetHour": "2026-11-19T06:00:00+07:00",
+          "observed": 5.3,
+          "b0": 4.0,
+          "nbeats": 10.5,
+          "lstm": 6.36,
+          "tft": 7.41
+        },
+        {
+          "targetHour": "2026-11-19T07:00:00+07:00",
+          "observed": 5.5,
+          "b0": 5.3,
+          "nbeats": 9.9,
+          "lstm": 7.54,
+          "tft": 7.53
+        },
+        {
+          "targetHour": "2026-11-19T08:00:00+07:00",
+          "observed": 7.3,
+          "b0": 5.5,
+          "nbeats": 8.62,
+          "lstm": 7.46,
+          "tft": 6.97
+        },
+        {
+          "targetHour": "2026-11-19T09:00:00+07:00",
+          "observed": 10.8,
+          "b0": 7.3,
+          "nbeats": 10.0,
+          "lstm": 9.04,
+          "tft": 9.35
+        },
+        {
+          "targetHour": "2026-11-19T10:00:00+07:00",
+          "observed": 18.7,
+          "b0": 10.8,
+          "nbeats": 14.14,
+          "lstm": 12.7,
+          "tft": 13.55
+        },
+        {
+          "targetHour": "2026-11-19T11:00:00+07:00",
+          "observed": 22.9,
+          "b0": 18.7,
+          "nbeats": 23.68,
+          "lstm": 20.71,
+          "tft": 21.11
+        },
+        {
+          "targetHour": "2026-11-19T12:00:00+07:00",
+          "observed": 22.0,
+          "b0": 22.9,
+          "nbeats": 25.81,
+          "lstm": 24.3,
+          "tft": 23.94
+        },
+        {
+          "targetHour": "2026-11-19T13:00:00+07:00",
+          "observed": 10.4,
+          "b0": 22.0,
+          "nbeats": 23.76,
+          "lstm": 22.48,
+          "tft": 21.67
+        },
+        {
+          "targetHour": "2026-11-19T14:00:00+07:00",
+          "observed": 8.4,
+          "b0": 10.4,
+          "nbeats": 9.93,
+          "lstm": 11.09,
+          "tft": 10.45
+        },
+        {
+          "targetHour": "2026-11-19T15:00:00+07:00",
+          "observed": 7.7,
+          "b0": 8.4,
+          "nbeats": 10.47,
+          "lstm": 10.46,
+          "tft": 9.6
+        },
+        {
+          "targetHour": "2026-11-19T16:00:00+07:00",
+          "observed": 8.3,
+          "b0": 7.7,
+          "nbeats": 11.89,
+          "lstm": 11.0,
+          "tft": 9.85
+        },
+        {
+          "targetHour": "2026-11-19T17:00:00+07:00",
+          "observed": 11.5,
+          "b0": 8.3,
+          "nbeats": 12.26,
+          "lstm": 12.05,
+          "tft": 11.05
+        },
+        {
+          "targetHour": "2026-11-19T18:00:00+07:00",
+          "observed": 20.7,
+          "b0": 11.5,
+          "nbeats": 14.88,
+          "lstm": 14.69,
+          "tft": 14.38
+        },
+        {
+          "targetHour": "2026-11-19T19:00:00+07:00",
+          "observed": 24.8,
+          "b0": 20.7,
+          "nbeats": 22.03,
+          "lstm": 22.87,
+          "tft": 23.53
+        },
+        {
+          "targetHour": "2026-11-19T20:00:00+07:00",
+          "observed": 23.3,
+          "b0": 24.8,
+          "nbeats": 24.36,
+          "lstm": 26.0,
+          "tft": 26.96
+        },
+        {
+          "targetHour": "2026-11-19T21:00:00+07:00",
+          "observed": 28.8,
+          "b0": 23.3,
+          "nbeats": 22.77,
+          "lstm": 23.82,
+          "tft": 24.36
+        },
+        {
+          "targetHour": "2026-11-19T22:00:00+07:00",
+          "observed": 34.1,
+          "b0": 28.8,
+          "nbeats": 28.79,
+          "lstm": 28.7,
+          "tft": 28.8
+        },
+        {
+          "targetHour": "2026-11-19T23:00:00+07:00",
+          "observed": 24.8,
+          "b0": 34.1,
+          "nbeats": 32.71,
+          "lstm": 33.15,
+          "tft": 32.51
+        },
+        {
+          "targetHour": "2026-11-20T00:00:00+07:00",
+          "observed": 13.9,
+          "b0": 24.8,
+          "nbeats": 21.71,
+          "lstm": 23.47,
+          "tft": 21.51
+        },
+        {
+          "targetHour": "2026-11-20T01:00:00+07:00",
+          "observed": 12.9,
+          "b0": 13.9,
+          "nbeats": 11.29,
+          "lstm": 13.07,
+          "tft": 10.54
+        },
+        {
+          "targetHour": "2026-11-20T02:00:00+07:00",
+          "observed": 6.0,
+          "b0": 12.9,
+          "nbeats": 12.38,
+          "lstm": 12.89,
+          "tft": 10.52
+        },
+        {
+          "targetHour": "2026-11-20T03:00:00+07:00",
+          "observed": 5.4,
+          "b0": 6.0,
+          "nbeats": 7.56,
+          "lstm": 6.82,
+          "tft": 3.44
+        },
+        {
+          "targetHour": "2026-11-20T04:00:00+07:00",
+          "observed": 4.5,
+          "b0": 5.4,
+          "nbeats": 8.56,
+          "lstm": 6.77,
+          "tft": 3.25
+        },
+        {
+          "targetHour": "2026-11-20T05:00:00+07:00",
+          "observed": 4.4,
+          "b0": 4.5,
+          "nbeats": 7.97,
+          "lstm": 5.96,
+          "tft": 2.48
+        },
+        {
+          "targetHour": "2026-11-20T06:00:00+07:00",
+          "observed": 4.1,
+          "b0": 4.4,
+          "nbeats": 7.01,
+          "lstm": 5.74,
+          "tft": 2.12
+        },
+        {
+          "targetHour": "2026-11-20T07:00:00+07:00",
+          "observed": 8.0,
+          "b0": 4.1,
+          "nbeats": 5.87,
+          "lstm": 5.45,
+          "tft": 2.29
+        },
+        {
+          "targetHour": "2026-11-20T08:00:00+07:00",
+          "observed": 23.5,
+          "b0": 8.0,
+          "nbeats": 10.51,
+          "lstm": 9.54,
+          "tft": 7.12
+        },
+        {
+          "targetHour": "2026-11-20T09:00:00+07:00",
+          "observed": 21.4,
+          "b0": 23.5,
+          "nbeats": 26.5,
+          "lstm": 24.44,
+          "tft": 23.22
+        },
+        {
+          "targetHour": "2026-11-20T10:00:00+07:00",
+          "observed": 19.7,
+          "b0": 21.4,
+          "nbeats": 23.53,
+          "lstm": 20.91,
+          "tft": 20.74
+        },
+        {
+          "targetHour": "2026-11-20T11:00:00+07:00",
+          "observed": 10.9,
+          "b0": 19.7,
+          "nbeats": 20.99,
+          "lstm": 18.46,
+          "tft": 18.46
+        },
+        {
+          "targetHour": "2026-11-20T12:00:00+07:00",
+          "observed": 8.4,
+          "b0": 10.9,
+          "nbeats": 12.24,
+          "lstm": 10.68,
+          "tft": 9.89
+        },
+        {
+          "targetHour": "2026-11-20T13:00:00+07:00",
+          "observed": 5.0,
+          "b0": 8.4,
+          "nbeats": 11.22,
+          "lstm": 9.75,
+          "tft": 7.73
+        },
+        {
+          "targetHour": "2026-11-20T14:00:00+07:00",
+          "observed": 3.3,
+          "b0": 5.0,
+          "nbeats": 8.61,
+          "lstm": 7.16,
+          "tft": 5.04
+        },
+        {
+          "targetHour": "2026-11-20T15:00:00+07:00",
+          "observed": 6.2,
+          "b0": 3.3,
+          "nbeats": 7.14,
+          "lstm": 5.8,
+          "tft": 4.02
+        },
+        {
+          "targetHour": "2026-11-20T16:00:00+07:00",
+          "observed": 9.9,
+          "b0": 6.2,
+          "nbeats": 9.78,
+          "lstm": 8.73,
+          "tft": 7.57
+        },
+        {
+          "targetHour": "2026-11-20T17:00:00+07:00",
+          "observed": 9.6,
+          "b0": 9.9,
+          "nbeats": 12.96,
+          "lstm": 12.24,
+          "tft": 11.9
+        },
+        {
+          "targetHour": "2026-11-20T18:00:00+07:00",
+          "observed": 8.2,
+          "b0": 9.6,
+          "nbeats": 12.67,
+          "lstm": 11.91,
+          "tft": 12.35
+        },
+        {
+          "targetHour": "2026-11-20T19:00:00+07:00",
+          "observed": 8.1,
+          "b0": 8.2,
+          "nbeats": 11.91,
+          "lstm": 10.97,
+          "tft": 11.87
+        },
+        {
+          "targetHour": "2026-11-20T20:00:00+07:00",
+          "observed": 21.5,
+          "b0": 8.1,
+          "nbeats": 12.47,
+          "lstm": 11.3,
+          "tft": 12.11
+        },
+        {
+          "targetHour": "2026-11-20T21:00:00+07:00",
+          "observed": 21.8,
+          "b0": 21.5,
+          "nbeats": 25.39,
+          "lstm": 24.3,
+          "tft": 24.94
+        },
+        {
+          "targetHour": "2026-11-20T22:00:00+07:00",
+          "observed": 21.1,
+          "b0": 21.8,
+          "nbeats": 23.53,
+          "lstm": 23.47,
+          "tft": 23.94
+        },
+        {
+          "targetHour": "2026-11-20T23:00:00+07:00",
+          "observed": 14.1,
+          "b0": 21.1,
+          "nbeats": 20.98,
+          "lstm": 21.85,
+          "tft": 22.36
+        },
+        {
+          "targetHour": "2026-11-21T00:00:00+07:00",
+          "observed": 8.9,
+          "b0": 14.1,
+          "nbeats": 14.07,
+          "lstm": 14.61,
+          "tft": 15.28
+        },
+        {
+          "targetHour": "2026-11-21T01:00:00+07:00",
+          "observed": 10.4,
+          "b0": 8.9,
+          "nbeats": 10.38,
+          "lstm": 9.58,
+          "tft": 10.11
+        },
+        {
+          "targetHour": "2026-11-21T02:00:00+07:00",
+          "observed": 7.7,
+          "b0": 10.4,
+          "nbeats": 13.53,
+          "lstm": 11.11,
+          "tft": 12.06
+        },
+        {
+          "targetHour": "2026-11-21T03:00:00+07:00",
+          "observed": 11.2,
+          "b0": 7.7,
+          "nbeats": 11.15,
+          "lstm": 8.33,
+          "tft": 9.78
+        },
+        {
+          "targetHour": "2026-11-21T04:00:00+07:00",
+          "observed": 10.7,
+          "b0": 11.2,
+          "nbeats": 13.92,
+          "lstm": 11.81,
+          "tft": 13.42
+        },
+        {
+          "targetHour": "2026-11-21T05:00:00+07:00",
+          "observed": 20.7,
+          "b0": 10.7,
+          "nbeats": 13.01,
+          "lstm": 11.6,
+          "tft": 13.09
+        },
+        {
+          "targetHour": "2026-11-21T06:00:00+07:00",
+          "observed": 29.2,
+          "b0": 20.7,
+          "nbeats": 23.58,
+          "lstm": 22.08,
+          "tft": 23.21
+        },
+        {
+          "targetHour": "2026-11-21T07:00:00+07:00",
+          "observed": 32.7,
+          "b0": 29.2,
+          "nbeats": 32.3,
+          "lstm": 30.76,
+          "tft": 31.76
+        },
+        {
+          "targetHour": "2026-11-21T08:00:00+07:00",
+          "observed": 38.3,
+          "b0": 32.7,
+          "nbeats": 35.65,
+          "lstm": 33.87,
+          "tft": 34.16
+        },
+        {
+          "targetHour": "2026-11-21T09:00:00+07:00",
+          "observed": 37.9,
+          "b0": 38.3,
+          "nbeats": 39.5,
+          "lstm": 38.79,
+          "tft": 38.9
+        },
+        {
+          "targetHour": "2026-11-21T10:00:00+07:00",
+          "observed": 35.0,
+          "b0": 37.9,
+          "nbeats": 37.8,
+          "lstm": 37.87,
+          "tft": 37.59
+        },
+        {
+          "targetHour": "2026-11-21T11:00:00+07:00",
+          "observed": 28.4,
+          "b0": 35.0,
+          "nbeats": 34.27,
+          "lstm": 34.73,
+          "tft": 34.38
+        },
+        {
+          "targetHour": "2026-11-21T12:00:00+07:00",
+          "observed": 24.2,
+          "b0": 28.4,
+          "nbeats": 28.12,
+          "lstm": 28.25,
+          "tft": 27.87
+        },
+        {
+          "targetHour": "2026-11-21T13:00:00+07:00",
+          "observed": 26.0,
+          "b0": 24.2,
+          "nbeats": 25.56,
+          "lstm": 24.25,
+          "tft": 23.93
+        },
+        {
+          "targetHour": "2026-11-21T14:00:00+07:00",
+          "observed": 30.5,
+          "b0": 26.0,
+          "nbeats": 28.7,
+          "lstm": 26.19,
+          "tft": 25.94
+        },
+        {
+          "targetHour": "2026-11-21T15:00:00+07:00",
+          "observed": 35.0,
+          "b0": 30.5,
+          "nbeats": 33.31,
+          "lstm": 30.8,
+          "tft": 30.77
+        },
+        {
+          "targetHour": "2026-11-21T16:00:00+07:00",
+          "observed": 32.5,
+          "b0": 35.0,
+          "nbeats": 37.38,
+          "lstm": 35.53,
+          "tft": 35.71
+        },
+        {
+          "targetHour": "2026-11-21T17:00:00+07:00",
+          "observed": 33.3,
+          "b0": 32.5,
+          "nbeats": 35.28,
+          "lstm": 33.83,
+          "tft": 33.98
+        },
+        {
+          "targetHour": "2026-11-21T18:00:00+07:00",
+          "observed": 36.6,
+          "b0": 33.3,
+          "nbeats": 38.25,
+          "lstm": 38.1,
+          "tft": 38.55
+        },
+        {
+          "targetHour": "2026-11-21T19:00:00+07:00",
+          "observed": 43.3,
+          "b0": 36.6,
+          "nbeats": 43.28,
+          "lstm": 44.43,
+          "tft": 44.26
+        },
+        {
+          "targetHour": "2026-11-21T20:00:00+07:00",
+          "observed": 47.4,
+          "b0": 43.3,
+          "nbeats": 49.27,
+          "lstm": 50.47,
+          "tft": 50.57
+        },
+        {
+          "targetHour": "2026-11-21T21:00:00+07:00",
+          "observed": 46.6,
+          "b0": 47.4,
+          "nbeats": 51.45,
+          "lstm": 52.62,
+          "tft": 54.01
+        },
+        {
+          "targetHour": "2026-11-21T22:00:00+07:00",
+          "observed": 58.6,
+          "b0": 46.6,
+          "nbeats": 48.2,
+          "lstm": 50.7,
+          "tft": 51.53
+        },
+        {
+          "targetHour": "2026-11-21T23:00:00+07:00",
+          "observed": 84.4,
+          "b0": 58.6,
+          "nbeats": 58.54,
+          "lstm": 62.98,
+          "tft": 62.12
+        },
+        {
+          "targetHour": "2026-11-22T00:00:00+07:00",
+          "observed": 58.9,
+          "b0": 84.4,
+          "nbeats": 83.4,
+          "lstm": 89.47,
+          "tft": 86.2
+        }
+      ]
+    }
+  ]
+}

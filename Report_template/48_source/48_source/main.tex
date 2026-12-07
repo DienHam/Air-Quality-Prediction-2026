@@ -1,0 +1,351 @@
+% This is samplepaper.tex, a sample chapter demonstrating the
+% LLNCS macro package for Springer Computer Science proceedings;
+% Version 2.20 of 2017/10/04
+%
+\documentclass[runningheads]{llncs}
+%
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{url}
+% \usepackage{hyperref}
+\usepackage{booktabs}  
+\usepackage{amsfonts}  
+\usepackage{nicefrac} 
+\usepackage{microtype}
+\usepackage{lipsum}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+% \usepackage[table,xcdraw]{xcolor}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{floatrow}
+\usepackage{gensymb}
+\usepackage{tabularray}
+\usepackage{float}
+\usepackage{floatrow}
+\floatsetup[table]{capposition=above}
+\captionsetup[table]{labelfont=bf}
+\usepackage{soul}
+\usepackage[ruled]{algorithm2e}
+\usepackage{titlesec}
+\usepackage{subcaption}
+\titlespacing*{\section} {0pt}{1ex}{1ex}
+\titlespacing*{\subsection} {0pt}{1ex}{1ex}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+
+% Used for displaying a sample figure. If possible, figure files should
+% be included in EPS format.
+%
+% If you use the hyperref package, please uncomment the following line
+% to display URLs in blue roman font according to Springer's eBook style:
+% \renewcommand\UrlFont{\color{blue}\rmfamily}
+\begin{document}
+%
+\title{A Robust Component-based Template Matching Approach using Document Layout Graph for Extracting Information}
+\author{Son Lam Nguyen Vu\inst{1}, Tien Dong Nguyen\inst{2}, Van Hai Pham\inst{1}\inst{*}}
+
+\authorrunning{Lam et al.}
+\titlerunning{CompIE}
+\institute{School of Information and Communication Technology, Hanoi University of Science and Technology, Vietnam \\
+\email{\{Lam.NVS211266M@sis, haipv@soict\}.hust.edu.vn}
+\and
+CMC Applied Technology Institute, Hanoi, Vietnam \\
+\email{\{ntdong\}@cmc.com.vn} \\
+*Corresponding author:  haipv@soict.hust.edu.vn
+}
+\maketitle              % typeset the header of the contribution
+%
+\begin{abstract}
+This paper introduces a novel approach for Key Information Extraction (KIE) from diverse documents, namely CompIE, leveraging the strengths of deep graph neural networks and subgraph mining techniques. Focusing on overcoming the limitations of traditional KIE methods, CompIE employs a flexible strategy for graph construction and matching. Unlike existing models constrained to one-to-one correspondences, our approach effectively handles complex multiple correspondences within documents. The core of CompIE involves two key processes: Sub-Graph Mining, utilizing the Subdue algorithm to identify frequent subgraph patterns, and Sub-Graph Matching, employing a deep graph neural network for aligning subgraphs with document graphs. Notably, the modification of the loss function from softmax to binary allows for multiple mappings using a single component, addressing the challenge of recurrent components in documents. Experimental results on benchmark datasets, \textbf{CORD} and \textbf{NAF}, demonstrate the superior performance of CompIE, achieving accuracy rates of \textbf{94.98\%} and \textbf{85.31\%}, respectively. These results significantly outperform established models such as Yao et al.'s and LayoutLMv2$_{BASE}$, underscoring CompIE's potential as a robust and scalable solution in the field of document understanding and information extraction.
+\end{abstract}
+
+\keywords{Key Information Extraction, Graph Matching, Visual Rich Document Understading}
+%
+%
+%
+\section{Introduction}
+\label{sec:intro}
+Digitizing documents has become a critical effort in our increasingly digital world. With the dynamic economic landscape and booming startup scene, is witnessing a significant shift toward digital practices. Businesses, both new and established, are generating a considerable volume of vital documents such as financial reports, accounting balance sheets, and VAT invoices. These documents typically feature tabular data, a common format that, despite its structured appearance, is susceptible to human error during data entry. This has catalyzed a burgeoning demand within organizations for automated systems to efficiently extract data from such documents, a focal point in the realm of Key Information Extraction (KIE).
+
+The advent of deep learning methodologies has marked a significant evolution in KIE approaches. These emerging paradigms, utilizing both textual and visual models, have exhibited remarkable proficiency in executing KIE tasks, typically LayoutLM \cite{xu2020layoutlm} and LayoutLMv2 \cite{xu2021layoutlmv2}. However, their performance is closely tied to the availability of extensive training datasets, a dependency that necessitates considerable resource and labor investment. This challenge has directed research towards the exploration of few-shot learning methods in the field of KIE.
+
+Initial studies in few-shot learning, specifically focused on field extraction from documents, have shown a preference for template-based methodologies. Rusinol et al. \cite{rusinol2013field} applied incremental structural templates for field extraction in administrative documents, refining templates as more data became available, thereby enhancing extraction precision over time. Similarly, D et al. \cite{d2018field} combined incremental and apriori structural templates, optimizing field extraction by utilizing both predefined and dynamically adjusted templates based on the document's content. Chiticariu et al. \cite{chiticariu2013rule} championed rule-based extraction systems, illustrating that despite predictions of their obsolescence, these systems can be highly effective when rules are intelligently applied and adapted.
+
+Cheng and Hai et al. moved beyond traditional templates, devising an attention-based learning framework to transfer spatial relationships for text field labeling, employing attention mechanisms and belief propagation to adaptively focus on relevant parts of the support document  \cite{cheng2020one} \cite{HPham2023}. However, their method struggled with inconsistencies and outliers in document structures. To tackle these limitations, Yao and Pham et al. \cite{yao2021one} introduced a partial graph matching approach for one-shot key information extraction, using a multi-faceted feature set to assess similarities and achieve accurate field mappings despite field drifts \cite{yao2021one} \cite{Pham2023}. This approach allows for flexible adaptations to varying document structures but encounters difficulties when the number of fields in a query document surpasses the support document's maximum, field$_{max}$. The model generates a correspondence matrix $S$, enforcing a one-to-one or one-to-none match by ensuring each row sums to $\geq 1$, thus limiting each query node to match with only one support node.
+
+To overcome these obstacles, we introduce CompIE, an innovative few-shot KIE method employing a document layout graph. CompIE transforms text field labeling into a sub-graph matching problem, recognizing the reusability of identical components across varied document layouts within the same domain. Utilizing sub-graph matching and few-shot learning, CompIE addresses data-centric issues and template variability. It extracts subgraphs from the training set using the Subdue algorithm \cite{ketkar2005subdue} and applies a deep graph neural network to align these subgraphs with the query document's graph. This methodology not only enables component-level matching but also redefines information extraction as a bi-partite matching task, enhancing adaptability to different templates. CompIE advances past static rule-based techniques by encoding textual and spatial relationships in latent representations of text lines within the document graph. By altering the loss function from $softmax$ to $binary$, it allows the correspondence matrix $S$ to contain multiple `1' values per row, enabling a single component to recur within a document and addressing the limitation of one-to-one node matching in the subgraph.
+
+The primary contributions of this study are outlined as follows:
+\begin{enumerate}
+   \item We introduce a novel and robust approach for KIE, conceptualizing the problem as a sub-graph matching challenge, diverging from the traditional graph matching perspective. This method innovatively combines graph-mining techniques with a deep graph neural network for matching subgraphs between components and the query document graph.
+   \item We propose a new loss function to overcome the \textit{one-to-one} assignment limitation in subgraph matching, thus enhancing the model's adaptability to scenarios where a component may recur multiple times within a document.
+   \item We conduct extensive experiments and detailed ablation studies to validate the effectiveness of our approach and to provide insights into its operational dynamics.
+\end{enumerate}
+
+The remainder of this paper is organized as follows: Section~\ref{sec:related_works} offers a concise review of state-of-the-art KIE methodologies. Section~\ref{sec:methodology} delineates the intricacies of our CompIE methodology. In Section\ref{sec:evaluation}, we undertake a thorough evaluation of our method, juxtaposing it with contemporary leading techniques. The paper culminates with Section~\ref{sec:conclusion}, where we draw our conclusions.
+
+\section{Related Works}
+\label{sec:related_works}
+The domain of Key Information Extraction (KIE) from documents has evolved significantly with the introduction of deep learning, enhancing performance and adaptability. Modern KIE models fall into three categories: sequence-based, grid-based, and graph-based.
+
+\textbf{Sequence-Based Models:} Introduced by Majumder et al. \cite{majumder2020representation} and refined by Xu et al. with LayoutLM \cite{xu2020layoutlm}, these models integrate text and layout information, improving document interpretation. LayoutLMv2 \cite{xu2021layoutlmv2} further enhances this by incorporating visual data during pretraining.
+
+\textbf{Grid-Based Models:} These models, as developed by researchers like Yang et al. \cite{yang2017learning}, focus on detailed segmentation tasks using 2D text embedding maps and visual features but often do not utilize advanced text embedding models or concurrent textual and visual feature training.
+
+\textbf{Graph-Based Models:} Liu et al.'s GCN-based model \cite{liu2019graph} and subsequent developments like the PICK model by Yu et al. \cite{yu2021pick} integrate textual and visual inputs effectively. Advances include SPADE \cite{hwang2021spatial} and BROS \cite{hong2021bros}, which introduce novel spatial parsing and encoding methods.
+
+Despite progress, reliance on large-scale training datasets remains a challenge, steering the focus toward few-shot learning in KIE. Early works like those by Rusinol et al. \cite{rusinol2013field} explored template-based methods. Later, Cheng et al. \cite{cheng2020one} introduced a one-shot field labeling technique, and Yao et al.\cite{yao2021one} proposed a partial graph matching method, enhancing field mapping accuracy but facing limitations when query fields outnumber support fields.
+
+
+\section{Methodology}
+\label{sec:methodology}
+
+
+In this section, the details of our proposed approach will be introduced. We start by providing an overview of our method in Section~\ref{subsec:overview}. We then describe the key components in the remaining sections.
+
+\subsection{Overview}
+\label{subsec:overview}
+Figure~\ref{fig:proposed_method} provides a graphical representation of CompIE, featuring two pivotal steps: the \textbf{\textit{Sub-Graph Mining}} and the \textbf{\textit{Sub-Graph Matching}}. In the \textbf{\textit{Sub-Graph Mining}} phase, our approach utilizes the Subdue algorithm \cite{ketkar2005subdue} to systematically extract meaningful subgraphs from the training set, identifying recurring patterns and components across various document layouts. This phase is crucial for deciphering the underlying structure within the documents, laying the groundwork for effective information extraction. Following this, the \textbf{\textit{Sub-Graph Matching}} step employs a deep graph neural network, aligning the mined subgraphs with corresponding segments in the query document. This process involves intricate pattern recognition, leveraging both textual and spatial data to ensure precise alignment. A significant innovation in this phase is the adaptation of the loss function from $softmax$ to $binary$. This modification enables the correspondence matrix $S$ to facilitate multiple mappings for a single component within a document, allowing for several 1 values in a row.
+
+\begin{figure*}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{Figures/pipeline.png}
+    \caption{\small{Graphical overview of the CompIE method, illustrating the two core phases: Sub-Graph Mining and Sub-Graph Matching. In the first phase - \textbf{\textit{Sub-Graph Mining}} extracts significant subgraphs from a training set, identifying recurrent patterns. The second phase namely \textbf{\textit{Sub-Graph Matching}} employs a deep graph neural network for aligning these subgraphs with segments in the query document, using a modified binary loss function for enhanced mapping flexibility.}}
+    \label{fig:proposed_method}
+\end{figure*}
+
+
+\subsection{Problem Formulation}
+\label{subsec:problem_formulation}
+
+Our research explores a dataset $\mathcal{D}_{set}$, encompassing a diverse range of document instances. Each document, identified as $D \in \mathcal{D}_{set}$, is composed of a series of text boxes $\{d_1, d_2, \ldots, d_{N_D}\}$, where $N_D$ signifies the count of text boxes within $D$. A central challenge of our study is to aptly assign each text box $d_i$ (for $1 \leq i \leq N_D$) to an appropriate semantic class $c_i$ within a predefined set $C = \{c_1, c_2, ..., c_k\}$, where each $c_i$ denotes a unique semantic category relevant to the document's context.
+
+In our methodology, we conceptualize each document as a graph, thereby enabling a structural representation of the document's content. During the training phase, the training subset of $\mathcal{D}_{set}$, with known classes for each text box, is utilized. Here, we apply the Subdue algorithm \cite{ketkar2005subdue} to identify and extract the most recurrent subgraphs. These subgraphs reveal patterns of text-box interrelations and are pivotal in understanding the semantic and layout structures within the documents.
+
+When encountering a new document $D'$, we model it as a graph $G_{D'} = (V_{D'}, E_{D'})$. By deploying a deep neural graph network, we compare $G_{D'}$ with each identified subgraph. This comparison, or subgraph matching, allows us to propose potential class allocations for each node (text box) in $G_{D'}$, based on the classes of corresponding nodes in the matched subgraphs. The final classification of each node in $G_{D'}$ is determined through a majority voting process. The class that receives the most votes is allocated to each node, thus ensuring precise classification of text boxes in $D'$, informed by the pattern diversity identified in the training set.
+
+This procedure culminates in each text box $d_i$ in $D'$ being categorized into a class $c_i$, thereby transforming the raw document into a structured, semantically annotated format.
+
+\subsection{Graph Construction}
+\label{subsec:graph_construction}
+
+Building on the problem formulation outlined in the previous section, our approach to graph construction for each document in $\mathcal{D}_{set}$ is pivotal in realizing the CompIE framework. As visualized in Figure 2, we model each document as a graph where nodes represent text segments, encapsulating both the position and textual content of each segment.
+
+Each document $D$ is mathematically construed as a tuple $(T, E)$. Here, $T = \{t_{1}, t_{2}, \cdots, t_{n}\}, t_{i} \in \mathcal{T}$, represents a set of \textit{n} text boxes (or nodes). The edges in this graph, symbolized by $E$, are defined by the spatial ordering of text boxes. Specifically, $E$ is determined by the sequence in which text boxes appear in the document, following a top-down and left-right orientation.
+
+To establish the relational edges $R = \{r_{i1}, r_{i2}, \cdots, r_{ij}\}, r_{ij} \in R$, we employ an index-based system, where each edge $r_{ij}$ represents the relational order of text boxes $t_i$ and $t_j$ in the document. Hence, $E = T \times R \times T$ constitutes a set of directed edges of the form $(t_{i}, r_{ij}, t_{j})$. This indexing not only simplifies the representation of spatial relationships but also aligns with the natural reading order, enhancing the model's ability to understand the document's layout and content.
+
+The generation of these text segments is facilitated by our proprietary Optical Character Recognition (OCR) system. This OCR mechanism is instrumental in accurately extracting both the textual data and the positional information of each text box, thereby forming the foundation for creating nodes in the graph. The precision with which the OCR system performs is crucial, as it directly impacts the effectiveness of the subsequent graph-based analysis and interpretation of the document's structure.
+
+
+\subsection{Sub-graph Mining}
+\label{subsec:subgraph_mining}
+
+In continuity with the graph construction process described previously, CompIE employs a frequent subgraph mining technique to identify reusable components within the document graph representation. Specifically, we utilize the Subdue algorithm \cite{ketkar2005subdue}, a graph-based relational learning system, to discover frequented subgraphs associated with a set of interested labels. Subdue operates on a set of document graphs, each containing uniquely labeled vertices. The output of Subdue is a collection of substructures that optimally compress the input dataset following the Minimum Description Length (MDL) principle.
+
+The description length (DL) of an input document graph $D$ using a substructure $S$ is calculated using the formula:
+$$I(S) + I(D|S)$$
+Here, $S$ represents the substructure employed to compress document $D$. The terms $I(S)$ and $I(D|S)$ denote the number of bits required to encode the substructure $S$ and the document $D$ post compression by $S$, respectively.
+
+These identified substructures form the basis for constructing a set of templates, each associated with its unique class. For each node $t_{i}$ of class $c$ in a template, we compute the node embedding $t_{i}$ using learned embeddings $R^{C \times d_{model}}$, which maps to vectors of dimension $d_{model}$. The embedding of a node $t_{i}$ is thus given by:
+$$t_{i} = Embeddings(c)$$
+
+The Subdue algorithm, outlined in Algorithm~\ref{algo:subdue}, functions through a series of steps. Starting with the input graph $G$, it iteratively generates, evaluates, and selects the best substructures. These substructures are then used to compress $G$, thereby facilitating the identification of the most significant patterns within the data. The algorithm terminates upon reaching convergence or after identifying a predefined number of substructures, ensuring efficient and comprehensive mining of reusable components from the document graphs.
+
+\begin{algorithm}[tb]
+\begin{scriptsize}
+    \DontPrintSemicolon
+    \SetKwProg{Fn}{Function}{:}{}
+    \SetKwInOut{Input}{Input}
+    \SetKwInOut{Output}{Output}
+    \Input{A graph $G$ representing the data.}
+    \Output{A set of best substructures in $G$.}
+    \Parameter{$k$: the maximum number of substructures to return.}
+
+    \Fn{Subdue}{$G, k$}{
+        $Substructures \gets \emptyset$\;
+        $BestSubstructures \gets \emptyset$\;
+        \While{not converged and $\left|BestSubstructures\right| < k$}{
+            $Candidates \gets$ GenerateSubstructures($G$)\;
+            $EvaluatedCandidates \gets$ EvaluateSubstructures($Candidates, G$)\;
+            $BestCurrent \gets$ SelectBestSubstructures($EvaluatedCandidates$)\;
+            $BestSubstructures \gets BestSubstructures \cup BestCurrent$\;
+            $G \gets$ CompressGraph($G, BestCurrent$)\;
+        }
+        \KwRet{$BestSubstructures$}\;
+    }
+
+    \Fn{GenerateSubstructures}{$G$}{
+        \Comment{Generate candidate substructures from graph $G$}\;
+    }
+
+    \Fn{EvaluateSubstructures}{$Candidates, G$}{
+        \Comment{Evaluate candidates based on their frequency and compression gain}\;
+    }
+
+    \Fn{SelectBestSubstructures}{$EvaluatedCandidates$}{
+        \Comment{Select the best substructures from evaluated candidates}\;
+    }
+
+    \Fn{CompressGraph}{$G, Substructures$}{
+        \Comment{Compress graph $G$ by replacing instances of the substructures with a single node}\;
+    }
+
+    \caption{Subdue Algorithm}
+    \label{algo:subdue}
+    \end{footnotesize}
+    \end{algorithm}
+
+\subsection{Sub-graph Matching Procedure}
+\label{subsec:subgraph_matching_procedure}
+
+Contrary to the method employed by Yao et al. \cite{yao2021one}, which is based on combinatorial optimization algorithms for graph matching, our approach utilizes the Deep Graph Matching Consensus Model \cite{fey2020deep}. This model leverages the strengths of a deep graph neural network. However, our method differs significantly as it is not constrained to one-to-one correspondences, unlike Yao et al.'s work. Rather, it involves matching the document graph $G_D$ of a particular document $D$ against a predefined set of $n$ subgraphs.
+
+The graph-matching model in our methodology comprises two primary inputs:
+\begin{enumerate}
+    \item The set of subgraph components, symbolized as $S_{subgraphs}$.
+    \item The document graph $G_D$.
+\end{enumerate}
+
+
+Both $S_{subgraphs}$ and $G_D$ undergo an embedding process to transform their nodes into vector representations. The embedding process for $S_{subgraphs}$ is achieved through a linear transformation layer, mapping a dimension of $(1,)$ to $(388,)$. This is represented as:
+$$\text{Embed}_{S_{subgraphs}}: \mathbb{R}^{1} \rightarrow \mathbb{R}^{388}$$
+
+For $G_D$, the embedding is accomplished using a pre-trained multilingual model for text data, concatenated with normalized coordinates (x, y, w, h) of each text box in the document. Therefore, the vector length for each node in $G_D$ is $(384 + 4) = 388$ dimensions:
+$$\text{Embed}_{G_D}: \text{Text} + \text{Coordinates} \rightarrow \mathbb{R}^{388}$$
+
+\textbf{Modified Loss Function.} The original output of the deep graph matching consensus model is a correspondence matrix $S$, where each row sums to $\leq 1$, indicating that one node in the subgraph matches with at most one node in document $D$. By modifying the softmax function to a binary loss function, the matrix $S$ is adapted to allow multiple `1' values in a single row. This modification is particularly suitable for components that appear multiple times in $D$. This is represented by the equation:
+$$S_{ij} = \begin{cases} 
+1, & \text{if node } i \text{ in subgraph matches node } j \text{ in } G_D \\
+0, & \text{otherwise}
+\end{cases}$$
+
+\textbf{Post-matching.} Every node in $G_{D}$ is associated with a list of potential classes. The final class assignment for each node is determined through a majority voting system, mathematically expressed as:
+$$\text{Class}(t_{i}) = \arg \max_{c \in C} \sum_{j=1}^{n} \mathbb{1}(c_j = c) \text{ for each } t_{i} \in G_{D}$$
+Where $\text{Class}(t_{i})$ is the assigned class for node $t_{i}$ in $G_{D}$, $\mathbb{1}(c_j = c)$ is an indicator function that equals 1 if the class $c_j$ from the list of potential matches is equal to class $c$, and $n$ is the number of potential class matches. This majority voting process ensures that the most representative class is selected for each node, taking into account all possible matches derived from the subgraph comparisons.
+
+\section{Experiments}
+\label{sec:evaluation}
+In this section, we conduct comprehensive experiments to evaluate our proposed approach. We carefully compare it to the state-of-the-art (SOTA) key information extraction models \cite{xu2020layoutlm, xu2021layoutlmv2}, under the same experimental settings. We then perform an ablation study to analyze the contribution of our proposed modifications.
+
+\subsection{Experimental Setup}
+To perform the evaluation, we use the CORD and NAF datasets \cite{park2019cord, davis2022end}. CORD is a receipt key information extraction dataset with 30 semantic labels defined under 4 categories. The NAF dataset contains images of historical forms. It has varied form layouts, with train, validation, and test sets having disjoint form layouts.
+
+\begin{figure}[tb]
+    \centering
+    \includegraphics[width=0.6\linewidth]{Figures/dataset.png}
+    \caption{Representative examples from the CORD and NAF dataset.}
+    \label{fig:vaipe_p}
+\end{figure}
+
+\noindent \textbf{Evaluation metrics.} To evaluate the performance of the method, the F1-score is used. The formula for the F1 score is:
+\begin{equation*}
+    F_1 = 2 \times \frac{\mathrm{precision} \times \mathrm{recall}}{\mathrm{precision} + \mathrm{recall}},
+\end{equation*}
+where $\mathrm{precision} = \frac{TP}{TP + FP}$ and $\mathrm{recall} = \frac{TP}{TP + FN}$. Here, $TP$ denotes true positives, $FP$ represents false positives, and $FN$ signifies false negatives. A prediction is deemed correct if its Intersection over Union (IoU) with a ground-truth box exceeds the threshold of $0.6$.
+
+\noindent \textbf{Training details.} In our implementation, the proposed model is trained with a batch size of $32$. The AdamW optimizer \cite{loshchilov2017decoupled} is utilized for training the proposed Graph-Matching module, starting with a learning rate of $0.001$. The implementations are carried out in PyTorch\footnote{https://pytorch.org/} on an NVIDIA Tesla P100.  
+
+\subsection{Datasets}
+We conduct experiments on two datasets: CORD and NAF.
+
+\textbf{CORD} \cite{park2019cord} is an Indonesian receipt KIE dataset with 30 semantic sub-classes
+defined under 4 parent classes.  The major classes consist of \textit{store} \textit{information}, \textit{total payment} \textit{information}, \textit{menu information}, and \textit{subtotal payment information}. It contains 1000 receipt images. There are some notable problems with this dataset like the multi-column layout and OCR noises.
+
+\textbf{NAF} \cite{davis2022end} contains images of historical forms, 77 test set images, 75 validation set images, and 708 training set images. The images are high resolution, but the documents have a good deal of noise. Most of the forms are filled in by hand and some forms are entirely handwritten. The dataset is labeled with text line bounding boxes with two labels (preprinted text, input text), and the relationships between the text lines
+
+\textbf{Data augmentation}. To increase the robustness of the models, we mimic various types of errors in the OCR pipeline such as document alignment errors, and OCR errors. We use the following augmentations: random text token substitute to simulate OCR errors and random text box coordinate translation.
+
+\subsection{Experimental Results}
+\label{subsec:experimental_results}
+
+The experimental analysis conducted on the CORD and NAF datasets delineates the performance of six distinct methods in the realm of document understanding and key information extraction, as summarized in Table~\ref{tab:exp_res}. These methods, including our model, are evaluated to highlight the advancements and challenges in current information extraction techniques.
+
+\begin{table*}[h]
+  \caption{Comparative performance metrics on CORD and NAF datasets, highlighting our model's superior results in red.}
+  \label{tab:exp_res}
+  \begin{tabular}{@{}|C{0.4\linewidth}||C{0.2\linewidth}|C{0.15\linewidth}|C{0.15\linewidth}|@{}}
+    \toprule
+    \textbf{Model} & \textbf{Parameters} & \textbf{CORD} & \textbf{NAF} \\
+    \midrule
+    Yao et al. \cite{yao2021one} & ${5 \times 10^6}$  & 73.59\%  & 82.16\% \\
+    Yang et al. \cite{yang2017learning} & ${8 \times 10^6}$ & 84.72\%  & 82.88\% \\
+    PICK \cite{yu2021pick} & ${50 \times 10^6}$  & 89.83\%  & 83.04\% \\
+    LayoutLMv2$_{BASE}$ \cite{xu2021layoutlmv2} & ${200 \times 10^6}$  & 94.95\%  & 84.45\% \\
+    \bottomrule
+    \textbf{Ours (CompIE)} & ${25 \times 10^6}$  & \textbf{\color{red} 94.98\%}  & \textbf{\color{red}85.31\%}\\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+While the LayoutLMv2$_{BASE}$ model showcases stable results with 94.95\% accuracy on CORD and 84.45\% on NAF, it's important to note the extensive pretraining and vast datasets required for such outcomes. In comparison, our model, with just ${25 \times 10^6}$ parameters, exceeds these results, achieving 94.98\% on CORD and 85.31\% on NAF, illustrating not just improved performance but also heightened efficiency.
+
+The Yao et al. method, though pioneering, underscores a key challenge with its lower accuracy on CORD at 73.59\% compared to 82.16\% on NAF, pointing towards potential issues in segmentation and post-processing accuracy. PICK model based on Graph Neural Network, which also demonstrates this variability with 89.83\% on CORD and a slightly higher 83.04\% on NAF, suggesting a susceptibility to unfamiliar layouts.
+
+Our model's edge is attributed to several innovations. The adoption of the Deep Graph Matching Consensus Model offers a detailed dissection of document structures, outperforming traditional graph-matching techniques in accuracy and comprehensiveness. The transition from a softmax to a binary loss function permits our model to adeptly handle the presence of multiple instances of a document component, mirroring the intricate nature of document structures more accurately and enhancing classification robustness.
+
+Additionally, the introduction of a majority voting system in the post-matching phase capitalizes on the insights garnered from multiple matches to classify text boxes. This method has proven to be particularly effective across the diverse layouts and styles present in the CORD and NAF datasets, underscoring our model's adaptability and precision.
+
+These comparative insights not only highlight the advancements made by our model but also underline the persistent challenges in the field, spotlighting the necessity for innovative approaches that balance robustness, adaptability, and precision to cater to the dynamic requirements of document understanding and key information extraction.
+
+
+\subsection{Effectiveness of Softmax to Binary Transition}
+\label{subsec:softmax_to_binary}
+
+\begin{table*}[h]
+  \caption{Comparative performance results using softmax and binary cross-entropy loss functions on the CORD and NAF datasets. The results indicate the superior performance of the binary cross-entropy approach in the context of complex document structure information extraction.}
+  \label{tab:exp_res}
+  \begin{tabular}{@{}|C{0.3\linewidth}||C{0.2\linewidth}|C{0.2\linewidth}|@{}}
+    \toprule
+    \textbf{Settings} & \textbf{CORD} & \textbf{NAF} \\
+    \midrule
+    Softmax &  76.91\%  & 68.25\% \\
+    Binary Cross-Entropy & 94.98\%  & 85.31\% \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+The experimental results presented in Table~\ref{tab:exp_res} reflect the significant influence of loss function selection on the model's performance in document information extraction tasks. When utilizing the softmax setting, the model's accuracy reached 76.91\% for the CORD dataset and a lower 68.25\% for the NAF dataset. This relatively modest performance is likely due to the softmax function's constraint of enforcing exclusive one-to-one class mappings, which is not always congruent with the multiple occurrences of certain components within complex document structures.
+
+In stark contrast, the binary cross-entropy setting dramatically improved the model's document information extraction accuracy, achieving a notable 94.98\% on the CORD dataset and 85.31\% on the NAF dataset. The binary cross-entropy loss function, with its ability to handle multiple correct class associations, offers a more realistic approach to the analysis of documents. This setting's acknowledgment of the possibility for a single document component to correspond to multiple training instances aligns better with the multifaceted nature of documents, thereby leading to significantly higher accuracy as demonstrated by the results.
+
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In this paper, we introduced CompIE, a novel approach for Key Information Extraction (KIE) utilizing deep graph neural networks and subgraph mining techniques. Our methodology, centered around Sub-Graph Mining and Matching, has proven effective in deciphering complex document structures. The experimental evaluation on \textbf{CORD} and \textbf{NAF} datasets demonstrated CompIE's superior performance, achieving an impressive accuracy of \textbf{94.98\%} on CORD and \textbf{85.31\%} on NAF. These results significantly surpass those of existing models, such as Yao et al.'s model \cite{yao2021one} and LayoutLMv2$_{BASE}$ \cite{xu2021layoutlmv2}, highlighting the efficacy of our deep graph neural network approach and our modified binary loss function in complex information extraction tasks. CompIE's ability to accurately classify text boxes within diverse document layouts marks it as a robust and scalable solution for advancing document understanding and information extraction.
+
+
+
+%
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+% \bibliographystyle{splncs04}
+% \bibliography{mybibliography}
+%
+% \begin{thebibliography}{8}
+% \bibitem{ref_article1}
+% Bharath V: A Font style classification system for English OCR. 2017 International Conference on Intelligent Computing and Control (I2C2)
+
+% \bibitem{ref_article2}
+% Serena La Manna.Optical Font Recognition for Multi-Font OCR and Document Processing
+
+% \bibitem{ref_article3}
+% Convolutional Neural Networks for Font
+% Classification
+
+
+\bibliographystyle{splncs04}
+\bibliography{ref}
+
+\end{document}

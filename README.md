@@ -114,6 +114,21 @@ Browser tự cập nhật
 
 Không cần chạy lại `npm run dev` sau mỗi lần sửa code.
 
+## 🔮 Dự báo từ mô hình đã train
+
+Tab **Forecast** hiển thị riêng:
+
+- Dữ liệu dự báo realtime Open-Meteo cho 12 khu vực.
+- Kết quả đánh giá và dự báo +1 giờ từ các checkpoint PyTorch V4, được export vào `public/data/forecast_v4.json`.
+
+Để tạo lại file JSON sau khi cập nhật dữ liệu hoặc checkpoint, chạy từ thư mục gốc:
+
+```bash
+python scripts/export_forecast_json.py
+```
+
+Snapshot của mô hình dùng chuỗi dữ liệu OpenAQ và hiện chỉ có 3 trạm (Nhân Chính, ĐHBK, OceanPark); đây không phải suy luận realtime và không thay thế dự báo Open-Meteo cho 12 khu vực. Thời điểm dự báo +1 giờ được hiển thị trong thẻ mô hình.
+
 ## 🧪 Build Production
 
 Để tạo bản build production:

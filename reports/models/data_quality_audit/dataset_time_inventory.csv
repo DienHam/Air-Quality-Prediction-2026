@@ -1,0 +1,16 @@
+file,rows,min_hour,max_hour
+data\interim\hourly_hanoi.parquet,60624,2025-10-01T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\hourly_hanoi_extended.parquet,57168,2025-10-25T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\hourly_hanoi_new.parquet,3840,2026-10-25T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\hourly_nontrain_alt_fill.parquet,30312,2025-10-01T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\hourly_train_six.parquet,60624,2025-10-01T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\hourly_train_six_split.parquet,60624,2025-10-01T00:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\splits\test.parquet,9102,2026-09-23T19:00:00+07:00,2026-11-25T23:00:00+07:00
+data\interim\splits\train.parquet,42432,2025-10-01T00:00:00+07:00,2026-07-22T15:00:00+07:00
+data\interim\splits\valid.parquet,9090,2026-07-22T16:00:00+07:00,2026-09-23T18:00:00+07:00
+data_test\test.parquet,9102,2026-09-23T19:00:00+07:00,2026-11-25T23:00:00+07:00
+data_test\train.parquet,42432,2025-10-01T00:00:00+07:00,2026-07-22T15:00:00+07:00
+data_test\valid.parquet,9090,2026-07-22T16:00:00+07:00,2026-09-23T18:00:00+07:00
+data_test_v2\test.parquet,9102,2026-09-23T19:00:00+07:00,2026-11-25T23:00:00+07:00
+data_test_v2\train.parquet,42375,2025-10-01T00:00:00+07:00,2026-07-22T15:00:00+07:00
+data_test_v2\valid.parquet,9090,2026-07-22T16:00:00+07:00,2026-09-23T18:00:00+07:00

@@ -1,0 +1,128 @@
+{
+  "audit": {
+    "source_file": "data/interim/hourly_hanoi.parquet",
+    "dataset_mode": "openaq",
+    "seq_len": 24,
+    "window_mode": "causal_ffill",
+    "max_ffill_gap": 2,
+    "include_exogenous": true,
+    "include_nontrain_stations": false,
+    "station_ids": [
+      4946812,
+      4946813,
+      6123215
+    ],
+    "station_names": [
+      "Nhan Chinh",
+      "DHBK",
+      "OceanPark"
+    ],
+    "negative_values_cleaned": 0,
+    "clip_train_upper_quantile": null,
+    "clip_threshold": null,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "splits": {
+      "train": {
+        "n_samples": 18092,
+        "pm25_source_t": {
+          "openaq": 18092
+        },
+        "pm25_source_next": {
+          "openaq": 18092
+        }
+      },
+      "valid": {
+        "n_samples": 4172,
+        "pm25_source_t": {
+          "openaq": 4172
+        },
+        "pm25_source_next": {
+          "openaq": 4172
+        }
+      },
+      "test": {
+        "n_samples": 3833,
+        "pm25_source_t": {
+          "openaq": 3833
+        },
+        "pm25_source_next": {
+          "openaq": 3833
+        }
+      }
+    },
+    "leakage_checks": [
+      "Feature list contains zero future columns and excludes cams_pm10.",
+      "Strict temporal ordering of target_hour across train < valid < test verified.",
+      "All splits have finite features, non-negative targets, and exact 1h horizon."
+    ]
+  },
+  "features": [
+    "pm25_seq",
+    "pm25_observed",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "surface_pressure",
+    "wind_speed_10m",
+    "wind_u",
+    "wind_v",
+    "precipitation",
+    "boundary_layer_height",
+    "cams_pm25",
+    "cams_no2",
+    "cams_o3",
+    "cams_dust",
+    "cams_aod",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_dry_season"
+  ],
+  "run_args": {
+    "dataset": "openaq",
+    "models": [
+      "lstm",
+      "nbeats"
+    ],
+    "seq_len": 24,
+    "window_mode": "causal_ffill",
+    "max_ffill_gap": 2,
+    "include_nontrain_stations": false,
+    "no_exogenous": false,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "clip_train_quantile": null,
+    "owm_weight": 0.25,
+    "hidden_dim": 64,
+    "dropout": 0.2,
+    "no_residual_b0": false,
+    "loss": "mae",
+    "epochs": 30,
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "patience": 7,
+    "seed": 42,
+    "data_dir": "data\\interim",
+    "models_dir": "models\\ablation_openaq_ffill",
+    "out_dir": "reports\\models\\ablation_openaq_ffill",
+    "best_checkpoints": {
+      "lstm": {
+        "best_epoch": 12,
+        "best_valid_mae": 5.759372234344482
+      },
+      "nbeats": {
+        "best_epoch": 10,
+        "best_valid_mae": 5.840463638305664
+      }
+    }
+  },
+  "git_commit": "c3739f2",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  }
+}

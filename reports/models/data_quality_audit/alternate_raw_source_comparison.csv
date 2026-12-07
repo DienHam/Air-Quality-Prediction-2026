@@ -1,0 +1,3 @@
+candidate_file,candidate_valid_pm_rows,new_valid_pm_at_base_missing,valid_pm_rows_new_keys,conflicting_nonmissing_station_hours,conflict_keys
+hourly_hanoi_extended.parquet,36919,0,0,2,2026-10-25T00:00:00+07:00|4946812;2026-10-25T00:00:00+07:00|4946813
+hourly_hanoi_new.parquet,2103,0,0,2,2026-10-25T00:00:00+07:00|4946812;2026-10-25T00:00:00+07:00|4946813
