@@ -31,16 +31,29 @@ Split đã xử lý 57 giờ sentinel OpenAQ bị loại, tất cả thuộc Lư
 
 Loader ghép các split theo thời gian để tạo lịch sử cửa sổ nhưng gán mẫu theo thời điểm target; scaler chỉ fit trên train. Metadata ghi nhận kiểm tra thứ tự thời gian, bước dự báo một giờ, giá trị hữu hạn/không âm và không dùng cột tương lai.
 
-### 2.2 Metric và tính so sánh
+### 2.2 Tiền xử lý và môi trường
+
+Trong dữ liệu nguồn có 57 giờ sentinel OpenAQ (−9999) ở Lưu Quang Vũ; các giờ này bị loại khi tạo split và không còn sentinel trong `data_test_v2`. Loader cũng đổi PM2.5 âm còn sót thành missing. Nhãn `pm25_train` giữ provenance và ghép theo thứ tự OpenAQ → OpenWeather → CAMS; không nội suy hoặc thay nhãn OpenAQ bằng nguồn mô hình vì như vậy sẽ đổi ground truth. Test gồm 4.515/9.102 target OpenAQ, 4.510 OpenWeather và 77 CAMS.
+
+Độ phủ OpenAQ không đồng đều: test có 0% tại Nguyễn Văn Cừ, 8,0% tại Lưu Quang Vũ, 23,9% tại Minh Khai và 83,7–91,4% tại ba trạm còn lại. Đây là bài toán hồi quy, không phải phân lớp; tuy vậy mục tiêu lệch về mức thấp/trung bình: trong 4.515 target OpenAQ, 791 mẫu >55 và 108 mẫu >100 µg/m³. Vì cực trị ít xuất hiện hơn, cần đọc thêm metric theo dải nồng độ thay vì chỉ dựa vào điểm gộp.
+
+Cấu hình `all` có 19 kênh mỗi giờ: PM2.5, 8 biến ERA5, 5 biến CAMS và 5 biến lịch. `pm_only` dùng giá trị PM2.5 cùng cờ quan sát. `cams_pm10` bị loại do tương quan với `cams_pm25` là 0,9986. Với thí nghiệm source-aware, PM2.5 đầu vào chỉ lấy OpenAQ; forward-fill nhân quả tối đa hai giờ và thêm mask quan sát. Gap dài hơn không được lấp nên các cửa sổ không hợp lệ bị loại; không điền target. Nhãn train vẫn là `pm25_train` mixed nhưng mẫu non-OpenAQ có trọng số 0,25; checkpoint được chọn theo MAE OpenAQ trên validation. Cách này hạn chế nối các nguồn không tương đương, nhưng giảm target OpenAQ test đủ điều kiện từ 4.515 xuống 3.880 ở seq24 và 3.741 ở seq48.
+
+Không clipping giá trị cao trong các lần chạy được báo cáo. Giá trị train 681,85 µg/m³ được giữ để đối chiếu dữ liệu gốc/QC, chưa có căn cứ kết luận là lỗi. Các feature được scale bằng scaler fit riêng trên train. Kiểm tra leakage xác nhận thời gian tăng dần, horizon đúng một giờ, feature hữu hạn và không có cột tương lai.
+
+Metadata ghi nhận PyTorch `2.15.0+cpu`, pandas `3.1.2`, NumPy `2.5.5` và scikit-learn `1.9.1`; đây là lần chạy CPU. Không lưu phiên bản Python, cấu hình CPU/RAM, thời gian train/inference, peak memory hay năng lượng. Vì vậy không thể so sánh định lượng thời gian hoặc tài nguyên giữa các kiến trúc từ các kết quả hiện có.
+
+### 2.3 Metric và tính so sánh
 
 - **MAE** là metric chính; **RMSE** làm rõ mức phạt đối với sai số lớn.
 - Skill so với B0 được tính là `1 - MAE(model) / MAE(B0)`; số dương nghĩa là tốt hơn persistence.
 - Kết quả V4 ban đầu và ablation **không được so sánh trực tiếp như cùng một thí nghiệm**: chúng khác cấu hình đầu vào và số target được chấm.
 - Bảng ablation dùng giao của target OpenAQ giữa baseline và cả bốn cấu hình, cùng 3.880 giờ. Đây là phép so sánh công bằng hơn giữa các feature set, nhưng vẫn chỉ là một lần chia dữ liệu và một seed.
+- MAE biểu diễn trực tiếp độ lệch trung bình theo µg/m³ nên là tiêu chí xếp hạng chính cho dự báo nồng độ thông thường. RMSE bình phương sai số nên nhạy hơn với lỗi lớn. Khi mục tiêu là cảnh báo đỉnh, cần thêm recall/false-negative ở ngưỡng cảnh báo đã định trước; các bảng theo dải hiện tại chỉ để chẩn đoán, chưa phải đánh giá recall cảnh báo đã chốt.
 
 ## 3. Kết quả V4 ban đầu
 
-Lần chạy V4 ban đầu dùng N-BEATS, LSTM và TFT, cửa sổ 24 giờ, tập feature hỗn hợp và seed 42. Bảng dưới đây lấy từ báo cáo gốc; các baseline và V4 được chấm trên cùng số mẫu trong từng subset.
+Lần chạy V4 ban đầu dùng N-BEATS, LSTM và TFT, cửa sổ 24 giờ, tập feature hỗn hợp và seed 42. Giới hạn là 30 epoch, batch 256, learning rate 0,001, weight decay 0,0001, dropout 0,2 và trọng số 0,25 cho nhãn non-OpenAQ; checkpoint tốt nhất lần lượt ở epoch 10 (LSTM), 17 (N-BEATS) và 11 (TFT). Kiến trúc dùng LSTM 2 lớp, N-BEATS 4 block với hidden 128, TFT d_model 64 và 4 attention heads. Bảng dưới đây lấy từ báo cáo gốc; các baseline và V4 được chấm trên cùng số mẫu trong từng subset.
 
 | Subset | Mô hình | n | MAE | RMSE | Skill MAE so với B0 |
 |---|---|---:|---:|---:|---:|
@@ -63,11 +76,13 @@ Lần chạy V4 ban đầu dùng N-BEATS, LSTM và TFT, cửa sổ 24 giờ, t�
 
 Metric mixed thấp hơn OpenAQ-only, nhưng hai tập nhãn có độ khó và nguồn đo khác nhau; không diễn giải mức chênh này như mô hình dự báo tốt/xấu hơn trên cùng một phân phối.
 
+Chênh MAE TFT–N-BEATS gần như không đáng kể, nhưng RMSE của TFT cao hơn (9,277 so với 9,094 µg/m³), tức mức lỗi trung bình tuyệt đối ngang nhau không đảm bảo mức kiểm soát các lỗi lớn ngang nhau. Trên dữ liệu này, N-BEATS tốt hơn theo RMSE; chưa có benchmark thời gian/bộ nhớ để kết luận kiến trúc nào tiết kiệm tài nguyên hơn.
+
 ## 4. Ablation làm sạch PM2.5 đầu vào
 
 ### 4.1 Thiết lập
 
-Bốn cấu hình đều dùng N-BEATS, seed 42, seq_len 24, tối đa 30 epoch, patience 7, batch 256 và cùng split. PM2.5 lịch sử đầu vào chỉ lấy OpenAQ; forward-fill nhân quả tối đa hai giờ, kèm mask quan sát. Target vẫn là `pm25_train` để giữ thiết lập bài toán huấn luyện, nhưng bảng metric dưới đây chỉ chấm target OpenAQ. Validation chọn epoch theo MAE OpenAQ.
+Bốn cấu hình đều dùng N-BEATS, seed 42, seq_len 24, tối đa 30 epoch, patience 7, batch 256, learning rate 0,001 và cùng split. Best epoch của `pm_only`, `pm_era5`, `pm_cams`, `all` lần lượt là 27, 9, 13, 16. PM2.5 lịch sử đầu vào chỉ lấy OpenAQ; forward-fill nhân quả tối đa hai giờ, kèm mask quan sát. Target vẫn là `pm25_train` để giữ thiết lập bài toán huấn luyện, nhưng bảng metric dưới đây chỉ chấm target OpenAQ. Validation chọn epoch theo MAE OpenAQ.
 
 Các cấu hình là `pm_only`, `pm_era5`, `pm_cams`, `all`. Tất cả có 24.778 cửa sổ train, 4.285 validation, 3.947 test; trong số mẫu test, 3.880 target có nhãn OpenAQ và được dùng để tính bảng matched.
 
@@ -126,9 +141,13 @@ Sai số mùa mưa cao hơn mùa khô ở cả bốn cấu hình. Với `pm_only
 6. **Chưa có cơ sở khẳng định kiến trúc N-BEATS vượt LSTM/TFT trong thí nghiệm sạch.** Ablation chỉ thay feature/input trên N-BEATS; so sánh kiến trúc ban đầu dùng pipeline khác. Cần chạy lại các kiến trúc trên cùng input, target, tập mẫu và nhiều seed.
 7. **Rủi ro chính hiện nay là độ phủ và tính đại diện, không chỉ là thuật toán.** Mất 635 target OpenAQ so với phép đánh giá ban đầu và không đánh giá được hai trạm; đây là giới hạn lớn hơn mức chênh nhỏ giữa các feature set.
 
+Ý nghĩa thực tế của baseline cũng thay đổi theo tình huống: khi target chỉ khác persistence tối đa 5 µg/m³, B0 đạt MAE 2,200, tốt hơn các mô hình chuỗi (2,849–3,118). Khi biến động lớn hơn 10 µg/m³, N-BEATS giảm MAE từ 18,766 của B0 xuống 12,284, nhưng sai số vẫn còn lớn. Vì vậy mô hình học được đem lại lợi ích chủ yếu lúc persistence sai nhiều, còn ở các giờ ổn định có thể sửa quá mức.
+
 ## 6. Tối ưu chuỗi trên cùng split `data_test_v2`
 
 Sau ablation feature, N-BEATS được chạy lại để so sánh seq24/seq48 và loss MAE/Huber. Cấu hình dùng OpenAQ-only PM input, forward-fill nhân quả tối đa 2 giờ cùng mask quan sát, residual persistence B0; target huấn luyện vẫn là `pm25_train` mixed với trọng số 0,25 cho nhãn non-OpenAQ. Chọn epoch theo validation OpenAQ MAE.
+
+Các lần chạy dùng cùng giới hạn 30 epoch, patience 7, batch 256, learning rate 0,001 và weight decay 0,0001. Checkpoint tốt nhất của seq24 MAE, seq48 theo seed 42/7/123 và seq24 Huber lần lượt ở epoch 27/26/12/18/23. Đây là epoch checkpoint tốt nhất, không nhất thiết là epoch cuối thực chạy; early stopping dừng khi validation không cải thiện.
 
 Các metric dưới đây được tính lại trên **cùng 3.741 target OpenAQ** có mặt trong cả năm ứng viên; đây là matched comparison, không phải toàn bộ test set.
 
@@ -143,6 +162,8 @@ Các metric dưới đây được tính lại trên **cùng 3.741 target OpenAQ
 B0 persistence có MAE 8,018 trên matched set này. Seq48 đạt trung bình **5,845 ± 0,059** (mean ± sample SD qua ba seed), thấp hơn seq24 khoảng **1,7%**. Huber ở seq24 không cải thiện MAE. Paired day-block bootstrap cho hiệu số MAE `seq48 - seq24` lần lượt là -0,155 [-0,243; -0,065], -0,037 [-0,122; +0,050] và -0,111 [-0,189; -0,024] với seed 42, 7 và 123; seed 7 chưa loại trừ khả năng không cải thiện.
 
 Seq24 có 3.880 target OpenAQ hợp lệ trong test, seq48 có 3.741 (giảm 139, tương đương 3,6%) do đòi hỏi lịch sử dài hơn. **Seq48 seed 123 là ứng viên cho vòng đánh giá kế tiếp** vì có validation MAE thấp nhất trong ba seed, không phải vì được chọn theo test. Chưa đổi mặc định triển khai: chỉ có ba seed trên một temporal split, test đã được xem trong quá trình phân tích, và độ phủ giảm.
+
+Ở các đường cong train/validation, loss train tiếp tục giảm trong khi validation chững lại và dao động quanh mức tốt nhất. Đây là dấu hiệu mô hình bắt đầu khớp thêm vào train mà không cải thiện khả năng tổng quát hóa; không xem epoch tốt nhất là bằng chứng tự thân rằng đã overfit, mà dựa trên diễn biến train–validation.
 
 ## 7. Kiểm toán coverage, nguồn nhãn và lỗi
 
@@ -169,6 +190,10 @@ Trên 4.515 OpenAQ test target, 791 target lớn hơn 55 và 108 target lớn h�
 
 Giá trị cao nhất trong train là 681,85 µg/m³ tại Minh Khai ngày 16/05/2026 12:00. Chuỗi lân cận và OWM/CAMS không đồng thuận; đây là **ứng viên cần kiểm tra với dữ liệu cảm biến gốc/QC**, chưa đủ bằng chứng để tự kết luận là lỗi và xóa khỏi train.
 
+Trong diagnostic của lần chạy V4 bổ sung, N-BEATS có MAE 9,160, bias −2,824 và dự báo thấp hơn thực tế ở 61,7% trong 791 target >55. Đây là artifact/run khác với số liệu phía trên (MAE 9,271; 61,4%), nên không gộp hai kết quả. Dù N-BEATS tốt hơn LSTM/TFT ở nhóm cao trong diagnostic, vẫn có xu hướng đánh thấp đỉnh; chưa có recall/false-negative theo ngưỡng cảnh báo để kết luận mức sẵn sàng vận hành.
+
+Theo mức thay đổi so với persistence, mô hình chuỗi có thể kém B0 khi target gần như không đổi nhưng cải thiện khi biến động lớn; phần cải thiện vẫn để lại sai số đáng kể (N-BEATS MAE 12,284 khi thay đổi >10 µg/m³). Lưu Quang Vũ chỉ có 122 target OpenAQ test và lợi ích so với B0 rất nhỏ; Nguyễn Văn Cừ không có nhãn OpenAQ trong validation/test nên không thể kết luận hiệu năng tại đây. Khi gap OpenAQ vượt giới hạn fill, cửa sổ bị loại thay vì điền xa hoặc trộn nguồn.
+
 ### 7.3 Future holdout và giới hạn
 
 Tất cả parquet hiện có kết thúc tại **25/11/2026 23:00**. Kỳ test hiện tại đã được dùng cho so sánh, ablation và chẩn đoán nên không còn là future holdout độc lập. Chưa thể xác nhận seq48 trên một giai đoạn tương lai cho đến khi có dữ liệu mới và đóng băng cấu hình trước khi chấm.
@@ -185,18 +210,10 @@ Một số rolling-origin/seed checks trước đây được thực hiện trê
 - Thử seq48 qua ba seed, thử Huber seq24, ghép cùng target rows và bootstrap theo ngày.
 - Kiểm toán coverage/gap theo trạm, metric theo nguồn/dải nồng độ, đối chiếu các bảng raw thay thế.
 
-### Còn cần giải quyết
-
-1. **Ưu tiên dữ liệu quan trắc:** kiểm tra nguồn/API và tình trạng thiết bị ở Nguyễn Văn Cừ (không có OpenAQ trong validation/test), Lưu Quang Vũ và Minh Khai; không tạo ground truth bằng cách fill từ OWM/CAMS.
-2. **Kiểm tra chất lượng bản ghi:** xác minh giá trị 681,85 tại Minh Khai và hai xung đột raw ngày 25/10 với bản ghi nguồn, timestamp và quy tắc aggregation; chỉ loại/chỉnh khi có căn cứ.
-3. **Tạo future holdout mới:** thu thập dữ liệu sau 25/11/2026, cố định model/config trước khi xem metric, báo cáo OpenAQ-only cùng coverage theo trạm.
-4. **Backtest riêng trên `data_test_v2`:** chạy rolling-origin với cùng quy tắc source-aware, báo cáo matched OpenAQ rows và độ bất định theo thời gian; không dùng test cuối để chọn hyperparameter.
-5. **Kiểm tra vận hành đầu vào:** xác minh thời điểm phát hành thực tế của ERA5/CAMS/OpenWeather; dữ liệu lịch sử/reanalysis tại giờ t không tự đảm bảo sẵn có lúc phát dự báo.
-6. **Sau khi có thêm quan trắc:** xem xét thử age-of-observation/source flags hoặc fallback theo trạm; giữ baseline persistence và không tăng gap filling nếu chưa đo tác động đến bias/coverage.
-
 ## 9. Tệp kết quả liên quan
 
 - Benchmark V4 ban đầu: [`metrics_test.csv`](./metrics_test.csv), [`metrics_by_station.csv`](./metrics_by_station.csv), [`metrics_by_season.csv`](./metrics_by_season.csv)
+- Độ ổn định seed và lỗi chi tiết: [`seed_summary.csv`](./data_test_v4/seed_summary.csv), [`paired_block_bootstrap.csv`](./data_test_v4/paired_block_bootstrap.csv), [`post_training_diagnostics.md`](./data_test_v4/post_training_diagnostics.md)
 - Ablation feature matched OpenAQ: [`pm25_source_feature_ablation.csv`](./pm25_source_feature_ablation.csv), artifacts tại [`ablation_pm25_signal/`](./ablation_pm25_signal/)
 - Tối ưu seq24/seq48 và loss: [`optimization_report.md`](./sequence_optimization/data_test_v2/optimization_report.md), [`matched_test_comparison.csv`](./sequence_optimization/data_test_v2/matched_test_comparison.csv)
 - Kiểm toán nguồn/coverage/gap: [`data_quality_audit.md`](./data_quality_audit/data_quality_audit.md), [`station_source_coverage.csv`](./data_quality_audit/station_source_coverage.csv), [`openaq_gap_streaks.csv`](./data_quality_audit/openaq_gap_streaks.csv)
