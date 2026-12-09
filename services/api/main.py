@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -9,13 +10,26 @@ from zoneinfo import ZoneInfo
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from services.mongo.catchup import CATCHUP_ON_STARTUP, inspect_gap, run_catchup, start_catchup_background
 from services.mongo.client import get_db, ping
+from services.mongo.config import PREDICT_HEAVY, PREDICT_MODELS
 from services.mongo.schema import MODEL_REGISTRY, OBSERVATIONS, PREDICTIONS, STATIONS, VIZ_SNAPSHOTS
 
 TZ = ZoneInfo("Asia/Ho_Chi_Minh")
-DEFAULT_MODEL = "timesfm3"
+DEFAULT_MODEL = "lightgbm_v1"
 
-app = FastAPI(title="Hanoi AQ API", version="0.2.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if CATCHUP_ON_STARTUP:
+        try:
+            start_catchup_background(models=PREDICT_MODELS, heavy=PREDICT_HEAVY)
+        except Exception:
+            pass
+    yield
+
+
+app = FastAPI(title="Hanoi AQ API", version="0.3.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4173", "http://localhost:4173"],
@@ -27,8 +41,9 @@ app.add_middleware(
 
 def _iso(value: Any) -> Any:
     if isinstance(value, datetime):
+        # Naive timestamps in this project are Asia/Ho_Chi_Minh wall times.
         if value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
+            value = value.replace(tzinfo=TZ)
         return value.astimezone(TZ).isoformat()
     return value
 
@@ -47,15 +62,33 @@ def health() -> dict:
     try:
         ping()
         db = get_db()
+        gap = inspect_gap(PREDICT_MODELS)
         return {
             "ok": True,
             "stations": db[STATIONS].count_documents({}),
             "observations": db[OBSERVATIONS].count_documents({}),
             "predictions": db[PREDICTIONS].count_documents({}),
             "models": db[MODEL_REGISTRY].count_documents({}),
+            "catchup_needed": gap.get("needed"),
+            "catchup_running": gap.get("running"),
+            "gap_hours": gap.get("gap_hours"),
+            "latest_observation": gap.get("latest_observation"),
         }
     except Exception as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/catchup")
+def catchup_status() -> dict:
+    return inspect_gap(PREDICT_MODELS)
+
+
+@app.post("/api/catchup")
+def catchup_run(force: bool = False, background: bool = True) -> dict:
+    """Backfill crawl + predictions after downtime. Web calls this on startup."""
+    if background:
+        return start_catchup_background(models=PREDICT_MODELS, heavy=PREDICT_HEAVY, force=force)
+    return run_catchup(models=PREDICT_MODELS, heavy=PREDICT_HEAVY, force=force)
 
 
 @app.get("/api/stations")
@@ -258,6 +291,20 @@ def dashboard_compare() -> dict:
     return {"kind": "model_compare", "key": "registry", "payload": {"metrics": metrics}, "generated_at": _iso(datetime.now(timezone.utc))}
 
 
+def _as_tz(value: datetime | None) -> datetime | None:
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=TZ)
+    return value.astimezone(TZ)
+
+
+def _mongo_naive(value: datetime) -> datetime:
+    """Mongo stores Asia/Ho_Chi_Minh wall times as naive datetimes."""
+    aware = _as_tz(value)
+    return aware.replace(tzinfo=None) if aware is not None else value
+
+
 @app.get("/api/dashboard/timeseries")
 def dashboard_timeseries(
     location_id: int = Query(...),
@@ -269,31 +316,46 @@ def dashboard_timeseries(
     # Prefer the latest observation hour as the end of the window (historical archive).
     last = db[OBSERVATIONS].find_one({"location_id": location_id}, sort=[("hour", -1)], projection={"hour": 1})
     if last and last.get("hour") is not None:
-        end = last["hour"]
-        if end.tzinfo is None:
-            end = end.replace(tzinfo=TZ)
+        end = _as_tz(last["hour"]) or end
     start = end - timedelta(hours=hours)
 
-    obs_rows = list(
-        db[OBSERVATIONS]
-        .find(
-            {"location_id": location_id, "hour": {"$gte": start, "$lte": end}},
-            {"_id": 0, "hour": 1, "pm25_train": 1, "pm25_source": 1, "pollutants": 1},
+    def _load_window(win_start: datetime, win_end: datetime) -> tuple[list[dict], list[dict]]:
+        q_start, q_end = _mongo_naive(win_start), _mongo_naive(win_end)
+        obs = list(
+            db[OBSERVATIONS]
+            .find(
+                {"location_id": location_id, "hour": {"$gte": q_start, "$lte": q_end}},
+                {"_id": 0, "hour": 1, "pm25_train": 1, "pm25_source": 1, "pollutants": 1},
+            )
+            .sort("hour", 1)
         )
-        .sort("hour", 1)
-    )
-    pred_rows = list(
-        db[PREDICTIONS]
-        .find(
-            {
-                "model_id": model_id,
-                "location_id": location_id,
-                "target_hour": {"$gte": start, "$lte": end + timedelta(hours=1)},
-            },
-            {"_id": 0, "hour": 1, "target_hour": 1, "y_hat": 1, "y_true": 1},
+        preds = list(
+            db[PREDICTIONS]
+            .find(
+                {
+                    "model_id": model_id,
+                    "location_id": location_id,
+                    "target_hour": {"$gte": q_start, "$lte": q_end + timedelta(hours=1)},
+                },
+                {"_id": 0, "hour": 1, "target_hour": 1, "y_hat": 1, "y_true": 1},
+            )
+            .sort("target_hour", 1)
         )
-        .sort("target_hour", 1)
-    )
+        return obs, preds
+
+    obs_rows, pred_rows = _load_window(start, end)
+    # Foundation/eval preds often end before the live crawl tip. If the live window
+    # has observations but no predictions, fall back to the model's last available span.
+    if obs_rows and not pred_rows:
+        last_pred = db[PREDICTIONS].find_one(
+            {"model_id": model_id, "location_id": location_id},
+            sort=[("target_hour", -1)],
+            projection={"target_hour": 1, "hour": 1},
+        )
+        if last_pred and last_pred.get("target_hour") is not None:
+            end = _as_tz(last_pred["target_hour"]) or end
+            start = end - timedelta(hours=hours)
+            obs_rows, pred_rows = _load_window(start, end)
     pred_by_target = {_iso(r["target_hour"]): r for r in pred_rows if r.get("target_hour") is not None}
     pred_by_issue = {_iso(r["hour"]): r for r in pred_rows if r.get("hour") is not None}
 
@@ -304,8 +366,8 @@ def dashboard_timeseries(
         pm25 = row.get("pm25_train")
         if pm25 is None:
             pm25 = pollutants.get("pm25")
-        pred = pred_by_issue.get(hour_iso)
-        # Also align predicted value onto the target hour timeline for overlays.
+        # Prefer prediction issued at this hour; else show forecast that targets this hour.
+        pred = pred_by_issue.get(hour_iso) or pred_by_target.get(hour_iso)
         points.append(
             {
                 "hour": hour_iso,

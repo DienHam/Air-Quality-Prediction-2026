@@ -107,17 +107,33 @@ uvicorn services.api.main:app --reload --port 8000
 cd web && npm install && npm run dev
 # mở http://127.0.0.1:5173/ → #/app
 
-# 6) Crawl quan sát + ghi dự đoán định kỳ (mặc định mỗi 60 phút)
-#    Một vòng rồi thoát:
-python -m services.mongo.pipeline_scheduler --once
-#    Chạy nền liên tục:
-python -m services.mongo.pipeline_scheduler
-#    Chỉ crawl / chỉ predict:
-python -m services.mongo.crawl_scheduler --once
-python -m services.mongo.predict_live --models b0,b1
+# 6) Train compact live models (V1 recipe from other branches; weights not in git)
+python -m services.mongo.train_live_models
+
+# 7) Crawl quan sát + predict tới "now" rồi lặp mỗi 60 phút
+python -m services.mongo.pipeline_scheduler --once --lookback-hours 48 --heavy
+python -m services.mongo.pipeline_scheduler --interval-minutes 60 --lookback-hours 24 --heavy
 ```
 
-Biến môi trường liên quan: `CRAWL_INTERVAL_MINUTES`, `CRAWL_LOOKBACK_HOURS`, `PREDICT_MODELS`, `PREDICT_HEAVY`.
+Models phục vụ web theo giờ: `b0`, `b1`, `ridge_v1`, `lightgbm_v1`, `timesfm3`, `chronos2`.  
+`lightgbm_v2` / `ensemble_v3` chỉ có metric registry (weights không commit trên branch gốc).
+
+### Catch-up sau khi web/API down
+
+Khi bật lại API hoặc mở dashboard:
+
+1. FastAPI lifespan gọi `start_catchup_background` nếu `CATCHUP_ON_STARTUP=1`.
+2. Web `Dashboard` gọi `POST /api/catchup` lúc load.
+3. `pipeline_scheduler` cũng chạy catch-up trước vòng lặp 60 phút.
+
+```bash
+# Kiểm tra khoảng trống
+python -m services.mongo.catchup --inspect-only
+# Bù thủ công
+python -m services.mongo.catchup --force
+```
+
+Biến môi trường: `CRAWL_INTERVAL_MINUTES`, `CRAWL_LOOKBACK_HOURS`, `PREDICT_MODELS`, `PREDICT_HEAVY`, `CATCHUP_ON_STARTUP`, `CATCHUP_MAX_HOURS=48`, `CATCHUP_STALE_MINUTES`.
 
 ## Bảo mật / git
 

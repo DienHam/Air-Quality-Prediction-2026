@@ -1,11 +1,9 @@
 """Write live t+1 predictions into MongoDB from recent observations.
 
-Default models (fast):
-  - b0: persistence PM(t)
-  - b1: seasonal PM(t-23)
-
-Optional heavy models (PREDICT_HEAVY=1 and listed in PREDICT_MODELS):
-  - timesfm3 / chronos2 zero-shot on the last PREDICT_CONTEXT_HOURS
+Runnable models:
+  - b0 / b1 baselines
+  - ridge_v1 / lightgbm_v1 (trained via train_live_models.py from V1 recipe)
+  - timesfm3 / chronos2 zero-shot when PREDICT_HEAVY=1
 """
 
 from __future__ import annotations
@@ -13,8 +11,12 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import joblib
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
@@ -25,11 +27,25 @@ from .config import (
     PREDICT_CONTEXT_HOURS,
     PREDICT_HEAVY,
     PREDICT_MODELS,
+    ROOT,
 )
-from .schema import OBSERVATIONS, STATIONS, VIZ_SNAPSHOTS
+from .schema import OBSERVATIONS, PREDICTIONS, STATIONS, VIZ_SNAPSHOTS
 from .store_predictions import upsert_model, upsert_predictions
 
 TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+MODELS_DIR = ROOT / "models"
+FEATURES = ["pm25_now", "pm25_lag1", "pm25_lag24", "wind_speed_10m"]
+
+MODEL_META = {
+    "b0": ("B0 Persistence", "baseline"),
+    "b1": ("B1 Seasonal (t-23)", "baseline"),
+    "timesfm3": ("TimesFM-3", "foundation"),
+    "chronos2": ("Chronos-2", "foundation"),
+    "ridge_v1": ("Ridge V1 (live)", "tree"),
+    "lightgbm_v1": ("LightGBM V1 (live)", "tree"),
+    "lightgbm_v2": ("LightGBM V2", "tree"),
+    "ensemble_v3": ("Ensemble V3 (XGB+Cat)", "tree"),
+}
 
 
 def _station_ids(db) -> list[int]:
@@ -40,19 +56,25 @@ def _station_ids(db) -> list[int]:
 
 
 def _load_series(db, location_id: int, hours: int) -> pd.DataFrame:
-    # Pull a long tail so seasonal lag-23 still resolves across archive + recent crawl gaps.
     end = datetime.now(TZ).replace(minute=0, second=0, microsecond=0)
     start = end - timedelta(hours=max(hours + 48, 24 * 40))
     rows = list(
         db[OBSERVATIONS]
         .find(
             {"location_id": location_id, "hour": {"$gte": start}},
-            {"_id": 0, "hour": 1, "pm25_train": 1, "pollutants.pm25": 1, "pm25_source": 1},
+            {
+                "_id": 0,
+                "hour": 1,
+                "pm25_train": 1,
+                "pollutants.pm25": 1,
+                "pm25_source": 1,
+                "weather.wind_speed_10m": 1,
+            },
         )
         .sort("hour", 1)
     )
     if not rows:
-        return pd.DataFrame(columns=["hour", "pm25"])
+        return pd.DataFrame(columns=["hour", "pm25", "wind_speed_10m"])
     frame = pd.DataFrame(rows)
     frame["hour"] = pd.to_datetime(frame["hour"], utc=True).dt.tz_convert(TZ)
     pm = frame["pm25_train"]
@@ -60,7 +82,26 @@ def _load_series(db, location_id: int, hours: int) -> pd.DataFrame:
         openaq = frame["pollutants"].apply(lambda x: (x or {}).get("pm25") if isinstance(x, dict) else None)
         pm = pm.fillna(openaq)
     frame["pm25"] = pd.to_numeric(pm, errors="coerce")
+    wind = frame["weather"].apply(lambda x: (x or {}).get("wind_speed_10m") if isinstance(x, dict) else None) if "weather" in frame.columns else None
+    frame["wind_speed_10m"] = pd.to_numeric(wind, errors="coerce") if wind is not None else np.nan
     return frame.dropna(subset=["pm25"]).sort_values("hour").reset_index(drop=True)
+
+
+def _window_hours(series: pd.DataFrame, lookback: int) -> list[pd.Timestamp]:
+    by_hour = {
+        pd.Timestamp(h).tz_convert(TZ).floor("h"): True
+        for h in series["hour"]
+    }
+    hours_sorted = sorted(by_hour)
+    if not hours_sorted:
+        return []
+    recent = hours_sorted[-max(lookback, 1) :]
+    archive_tip: list[pd.Timestamp] = []
+    for i in range(len(hours_sorted) - 1, 0, -1):
+        if (hours_sorted[i] - hours_sorted[i - 1]) > pd.Timedelta(hours=6):
+            archive_tip = hours_sorted[max(0, i - max(lookback, 1)) : i]
+            break
+    return sorted(set(recent) | set(archive_tip))
 
 
 def _baseline_frame(series: pd.DataFrame, lookback: int) -> dict[str, pd.DataFrame]:
@@ -71,98 +112,129 @@ def _baseline_frame(series: pd.DataFrame, lookback: int) -> dict[str, pd.DataFra
         for h, v in zip(series["hour"], series["pm25"])
         if v is not None and np.isfinite(v)
     }
-    # Predict on the newest contiguous block AND the latest archive tip so lag-23 works.
-    hours_sorted = sorted(by_hour)
-    recent = hours_sorted[-max(lookback, 1) :]
-    # Also include the last lookback hours before any multi-day gap (>6h).
-    archive_tip: list[pd.Timestamp] = []
-    for i in range(len(hours_sorted) - 1, 0, -1):
-        if (hours_sorted[i] - hours_sorted[i - 1]) > pd.Timedelta(hours=6):
-            archive_tip = hours_sorted[max(0, i - max(lookback, 1)) : i]
-            break
-    window_hours = sorted(set(recent) | set(archive_tip))
-
-    b0_rows = []
-    b1_rows = []
-    for hour in window_hours:
-        pm25 = by_hour[hour]
+    b0_rows, b1_rows = [], []
+    for hour in _window_hours(series, lookback):
+        pm25 = by_hour.get(hour)
+        if pm25 is None:
+            continue
         target = hour + pd.Timedelta(hours=1)
-        b0_rows.append(
-            {
-                "location_id": None,  # filled by caller
-                "hour": hour,
-                "target_hour": target,
-                "y_hat": float(pm25),
-                "horizon_h": 1,
-            }
-        )
-        lag = hour - pd.Timedelta(hours=23)
-        seasonal = by_hour.get(lag)
+        b0_rows.append({"location_id": None, "hour": hour, "target_hour": target, "y_hat": float(pm25), "horizon_h": 1})
+        seasonal = by_hour.get(hour - pd.Timedelta(hours=23))
         if seasonal is not None and np.isfinite(seasonal):
-            b1_rows.append(
-                {
-                    "location_id": None,
-                    "hour": hour,
-                    "target_hour": target,
-                    "y_hat": float(seasonal),
-                    "horizon_h": 1,
-                }
-            )
+            b1_rows.append({"location_id": None, "hour": hour, "target_hour": target, "y_hat": float(seasonal), "horizon_h": 1})
     return {"b0": pd.DataFrame(b0_rows), "b1": pd.DataFrame(b1_rows)}
+
+
+def _feature_rows(series: pd.DataFrame, lookback: int) -> pd.DataFrame:
+    frame = series.copy()
+    frame["hour"] = pd.to_datetime(frame["hour"], utc=True).dt.tz_convert(TZ).dt.floor("h")
+    frame["pm25_now"] = frame["pm25"]
+    frame["pm25_lag1"] = frame["pm25"].shift(1)
+    frame["pm25_lag24"] = frame["pm25"].shift(24)
+    keep = set(_window_hours(series, lookback))
+    out = frame.loc[frame["hour"].isin(keep)].dropna(subset=FEATURES).copy()
+    out["target_hour"] = out["hour"] + pd.Timedelta(hours=1)
+    return out
+
+
+@lru_cache(maxsize=1)
+def _load_ridge():
+    path = MODELS_DIR / "ridge_v1_live.joblib"
+    if not path.exists():
+        return None
+    return joblib.load(path)
+
+
+@lru_cache(maxsize=1)
+def _load_lgbm():
+    path = MODELS_DIR / "lgbm_v1_live.txt"
+    if not path.exists():
+        return None
+    return lgb.Booster(model_file=str(path))
+
+
+@lru_cache(maxsize=1)
+def _load_timesfm():
+    from timesfm3 import ModelConfig, TimesFM3Evaluator
+
+    config = ModelConfig(
+        checkpoint_path="google/timesfm-3.0-pytorch",
+        per_core_batch_size=1,
+        device="cpu",
+    )
+    return TimesFM3Evaluator(config)
+
+
+@lru_cache(maxsize=1)
+def _load_chronos():
+    from chronos import Chronos2Pipeline
+
+    return Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map="cpu")
 
 
 def _predict_timesfm3(values: np.ndarray, context: int) -> float | None:
     try:
-        import torch
-        from timesfm import timesfm3
+        evaluator = _load_timesfm()
+        hist = values[-context:]
+        if len(hist) < 24:
+            return None
+        outputs = list(
+            evaluator.predict_batch(
+                [hist.astype(np.float32)],
+                horizon=1,
+                return_quantiles=False,
+                use_symmetric_averaging=False,
+            )
+        )
+        forecast = np.asarray(outputs[0].forecast).reshape(-1)
+        return float(forecast[0])
     except Exception:
         return None
-    hist = values[-context:]
-    if len(hist) < 24:
-        return None
-    device = "cpu"
-    evaluator = timesfm3.TimesFM3Evaluator(
-        timesfm3.ModelConfig.from_pretrained("google/timesfm-3.0-pytorch"),
-        device=device,
-    )
-    # API: predict_batch expects list/array of histories
-    out = evaluator.predict_batch([hist.astype(np.float32)], horizon=1)
-    if isinstance(out, dict):
-        point = out.get("point") or out.get("mean") or out.get("predictions")
-        arr = np.asarray(point)
-    else:
-        arr = np.asarray(out)
-    return float(arr.reshape(-1)[-1])
 
 
 def _predict_chronos2(values: np.ndarray, context: int) -> float | None:
     try:
         import torch
-        from chronos import Chronos2Pipeline
+
+        pipeline = _load_chronos()
+        hist = values[-context:]
+        if len(hist) < 24:
+            return None
+        x = torch.full((1, 1, context), float("nan"), dtype=torch.float32)
+        x[0, 0, -len(hist) :] = torch.tensor(hist, dtype=torch.float32)
+        quantiles, mean = pipeline.predict_quantiles(x, prediction_length=1)
+        arr = mean if mean is not None else quantiles[..., quantiles.shape[-1] // 2]
+        return float(np.asarray(arr).reshape(-1)[-1])
     except Exception:
         return None
-    hist = values[-context:]
-    if len(hist) < 24:
-        return None
-    pipeline = Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map="cpu")
-    # Chronos-2 expects (n_series, n_variates, history_length)
-    x = torch.full((1, 1, context), float("nan"), dtype=torch.float32)
-    x[0, 0, -len(hist) :] = torch.tensor(hist, dtype=torch.float32)
-    quantiles, mean = pipeline.predict_quantiles(x, prediction_length=1)
-    arr = mean if mean is not None else quantiles[..., quantiles.shape[-1] // 2]
-    return float(np.asarray(arr).reshape(-1)[-1])
+
+
+def _score_tree(model_id: str, feat_frame: pd.DataFrame) -> pd.DataFrame:
+    if feat_frame.empty:
+        return pd.DataFrame()
+    if model_id == "ridge_v1":
+        bundle = _load_ridge()
+        if bundle is None:
+            return pd.DataFrame()
+        resid = bundle["pipeline"].predict(feat_frame[FEATURES])
+    elif model_id == "lightgbm_v1":
+        booster = _load_lgbm()
+        if booster is None:
+            return pd.DataFrame()
+        resid = booster.predict(feat_frame[FEATURES])
+    else:
+        return pd.DataFrame()
+    out = feat_frame[["hour", "target_hour", "pm25_now"]].copy()
+    out["y_hat"] = out["pm25_now"].to_numpy(float) + np.asarray(resid, dtype=float)
+    out["horizon_h"] = 1
+    out["location_id"] = None
+    return out[["location_id", "hour", "target_hour", "y_hat", "horizon_h"]]
 
 
 def _ensure_registry(models: list[str]) -> None:
-    meta = {
-        "b0": ("B0 Persistence", "baseline"),
-        "b1": ("B1 Seasonal (t-23)", "baseline"),
-        "timesfm3": ("TimesFM-3", "foundation"),
-        "chronos2": ("Chronos-2", "foundation"),
-    }
     now = datetime.now(timezone.utc)
     for model_id in models:
-        display, family = meta.get(model_id, (model_id, "unknown"))
+        display, family = MODEL_META.get(model_id, (model_id, "unknown"))
         upsert_model(
             {
                 "model_id": model_id,
@@ -181,12 +253,16 @@ def write_city_latest(model_id: str = "b0") -> None:
     for station in stations:
         lid = int(station["location_id"])
         obs = db[OBSERVATIONS].find_one({"location_id": lid}, sort=[("hour", -1)])
-        from .schema import PREDICTIONS
-
-        pred = db[PREDICTIONS].find_one(
-            {"model_id": model_id, "location_id": lid},
-            sort=[("target_hour", -1)],
-        )
+        pred = None
+        if obs and obs.get("hour") is not None:
+            pred = db[PREDICTIONS].find_one(
+                {"model_id": model_id, "location_id": lid, "hour": obs["hour"]},
+            )
+        if pred is None:
+            pred = db[PREDICTIONS].find_one(
+                {"model_id": model_id, "location_id": lid},
+                sort=[("target_hour", -1)],
+            )
         payload.append(
             {
                 "location_id": lid,
@@ -216,7 +292,7 @@ def run_predict_once(
     ping()
     db = get_db()
     models = list(models or PREDICT_MODELS)
-    lookback_hours = int(lookback_hours or max(CRAWL_LOOKBACK_HOURS, 6))
+    lookback_hours = int(lookback_hours or max(CRAWL_LOOKBACK_HOURS, 24))
     heavy = PREDICT_HEAVY if heavy is None else heavy
     _ensure_registry(models)
 
@@ -229,6 +305,7 @@ def run_predict_once(
             series = _load_series(db, location_id, max(PREDICT_CONTEXT_HOURS, lookback_hours + 48))
             if series.empty:
                 continue
+
             baselines = _baseline_frame(series, lookback_hours)
             for model_id in ("b0", "b1"):
                 if model_id not in models:
@@ -240,35 +317,49 @@ def run_predict_once(
                 frame["location_id"] = location_id
                 counts[model_id] = counts.get(model_id, 0) + upsert_predictions(frame, model_id, run_id=run_id)
 
-            values = series["pm25"].to_numpy(dtype=float)
-            hour = series["hour"].iloc[-1]
-            target = hour + pd.Timedelta(hours=1)
-            for model_id, fn in (("timesfm3", _predict_timesfm3), ("chronos2", _predict_chronos2)):
+            feat_frame = _feature_rows(series, lookback_hours)
+            for model_id in ("ridge_v1", "lightgbm_v1"):
                 if model_id not in models:
                     continue
-                if not heavy:
+                scored = _score_tree(model_id, feat_frame)
+                if scored.empty:
+                    errors.append({"location_id": location_id, "model": model_id, "error": "artifact_missing_or_empty"})
                     continue
-                y_hat = fn(values, PREDICT_CONTEXT_HOURS)
-                if y_hat is None or not np.isfinite(y_hat):
-                    errors.append({"location_id": location_id, "model": model_id, "error": "predict_failed"})
-                    continue
-                frame = pd.DataFrame(
-                    [
-                        {
-                            "location_id": location_id,
-                            "hour": hour,
-                            "target_hour": target,
-                            "y_hat": float(y_hat),
-                            "horizon_h": 1,
-                        }
-                    ]
-                )
-                counts[model_id] = counts.get(model_id, 0) + upsert_predictions(frame, model_id, run_id=run_id)
+                scored["location_id"] = location_id
+                counts[model_id] = counts.get(model_id, 0) + upsert_predictions(scored, model_id, run_id=run_id)
+
+            if heavy:
+                values = series["pm25"].to_numpy(dtype=float)
+                # Score the last few hours only (heavy models).
+                tail = series.tail(min(3, len(series)))
+                for hour, hist_end in zip(tail["hour"], range(len(series) - len(tail) + 1, len(series) + 1)):
+                    hist = values[:hist_end]
+                    target = pd.Timestamp(hour).tz_convert(TZ).floor("h") + pd.Timedelta(hours=1)
+                    issue = pd.Timestamp(hour).tz_convert(TZ).floor("h")
+                    for model_id, fn in (("timesfm3", _predict_timesfm3), ("chronos2", _predict_chronos2)):
+                        if model_id not in models:
+                            continue
+                        y_hat = fn(hist, PREDICT_CONTEXT_HOURS)
+                        if y_hat is None or not np.isfinite(y_hat):
+                            errors.append({"location_id": location_id, "model": model_id, "error": "predict_failed"})
+                            continue
+                        frame = pd.DataFrame(
+                            [
+                                {
+                                    "location_id": location_id,
+                                    "hour": issue,
+                                    "target_hour": target,
+                                    "y_hat": float(y_hat),
+                                    "horizon_h": 1,
+                                }
+                            ]
+                        )
+                        counts[model_id] = counts.get(model_id, 0) + upsert_predictions(frame, model_id, run_id=run_id)
         except Exception as exc:
             errors.append({"location_id": location_id, "error": str(exc)})
 
-    default_model = "timesfm3" if "timesfm3" in models else (models[0] if models else "b0")
-    write_city_latest(default_model)
+    preferred = next((m for m in ("timesfm3", "lightgbm_v1", "b0") if m in models), models[0] if models else "b0")
+    write_city_latest(preferred)
     out = {
         "status": "ok" if not errors else "partial",
         "run_id": run_id,

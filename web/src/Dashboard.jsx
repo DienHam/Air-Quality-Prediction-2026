@@ -22,7 +22,7 @@ import Historical from "./module/views/Historical";
 import Models from "./module/views/Models";
 import { axisTick, tooltipStyle } from "./module/views/chartStyle";
 import { BANDS, formatValue, seriesFor, statusFor } from "./module/aqi";
-import { fetchCompare, fetchLatest, fetchModels, fetchStations, fetchTimeseries, openMeteoFallback } from "./module/api";
+import { fetchCompare, fetchLatest, fetchModels, fetchStations, fetchTimeseries, openMeteoFallback, triggerCatchup } from "./module/api";
 import {
   IconAir,
   IconArrowRight,
@@ -87,7 +87,7 @@ function Dashboard({ user, onLogout, onHome }) {
   const [airData, setAirData] = useState({});
   const [models, setModels] = useState([]);
   const [compare, setCompare] = useState(null);
-  const [selectedModelId, setSelectedModelId] = useState("timesfm3");
+  const [selectedModelId, setSelectedModelId] = useState("lightgbm_v1");
   const [selectedStationId, setSelectedStationId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -200,9 +200,31 @@ function Dashboard({ user, onLogout, onHome }) {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    let refreshTimer;
+
+    async function bootstrap() {
+      try {
+        const catchup = await triggerCatchup({ force: false, background: true });
+        if (!cancelled && catchup?.status === "started") {
+          // Reload once catch-up has had time to crawl + score after downtime.
+          refreshTimer = setTimeout(() => {
+            if (!cancelled) loadDashboard(selectedModelId);
+          }, 45_000);
+        }
+      } catch (err) {
+        console.warn("Catch-up trigger failed:", err);
+      }
+    }
+
+    bootstrap();
     loadDashboard(selectedModelId);
     const interval = setInterval(() => loadDashboard(selectedModelId), 15 * 60 * 1000);
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      if (refreshTimer) clearTimeout(refreshTimer);
+    };
   }, [selectedModelId, loadDashboard]);
 
   useEffect(() => {

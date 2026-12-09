@@ -166,6 +166,7 @@ venv.bak/
 web/node_modules/
 node_modules/
 lightning_logs/
+models/
 
 
 # Spyder project settings

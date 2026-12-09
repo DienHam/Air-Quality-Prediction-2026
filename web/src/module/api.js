@@ -13,6 +13,22 @@ export function fetchHealth() {
   return getJson("/api/health");
 }
 
+export function fetchCatchupStatus() {
+  return getJson("/api/catchup");
+}
+
+export async function triggerCatchup({ force = false, background = true } = {}) {
+  const response = await fetch(
+    `${API_BASE}/api/catchup?force=${force ? "true" : "false"}&background=${background ? "true" : "false"}`,
+    { method: "POST" }
+  );
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(text || `HTTP ${response.status}`);
+  }
+  return response.json();
+}
+
 export function fetchStations() {
   return getJson("/api/stations");
 }

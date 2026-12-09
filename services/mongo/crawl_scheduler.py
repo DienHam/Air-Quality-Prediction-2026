@@ -254,11 +254,11 @@ def upsert_station_window(db, station: dict, start: datetime, end: datetime, run
     return int(result.upserted_count + result.modified_count)
 
 
-def run_once() -> dict:
+def run_once(lookback_hours: int | None = None) -> dict:
     ping()
     db = get_db()
     end = datetime.now(TZ).replace(minute=0, second=0, microsecond=0)
-    start = end - timedelta(hours=CRAWL_LOOKBACK_HOURS)
+    start = end - timedelta(hours=int(lookback_hours or CRAWL_LOOKBACK_HOURS))
     run = {
         "started_at": datetime.now(timezone.utc),
         "status": "running",
@@ -307,23 +307,29 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Run a single crawl then exit")
+    parser.add_argument("--lookback-hours", type=int, default=None, help="Override CRAWL_LOOKBACK_HOURS")
     args = parser.parse_args()
     if args.once:
-        run_once()
+        run_once(lookback_hours=args.lookback_hours)
         return
     scheduler = BlockingScheduler()
-    scheduler.add_job(run_once, "interval", minutes=CRAWL_INTERVAL_MINUTES, id="hanoi_aq_crawl")
+    scheduler.add_job(
+        lambda: run_once(lookback_hours=args.lookback_hours),
+        "interval",
+        minutes=CRAWL_INTERVAL_MINUTES,
+        id="hanoi_aq_crawl",
+    )
     print(
         json.dumps(
             {
                 "scheduler": "started",
                 "interval_minutes": CRAWL_INTERVAL_MINUTES,
-                "lookback_hours": CRAWL_LOOKBACK_HOURS,
+                "lookback_hours": args.lookback_hours or CRAWL_LOOKBACK_HOURS,
             }
         ),
         flush=True,
     )
-    run_once()
+    run_once(lookback_hours=args.lookback_hours)
     scheduler.start()
 
 
