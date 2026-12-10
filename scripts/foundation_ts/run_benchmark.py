@@ -31,7 +31,19 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--split-dir", default=str(ROOT / "data" / "interim" / "splits_v2"))
     parser.add_argument("--context-length", type=int, default=168)
     parser.add_argument("--max-rows", type=int, default=None)
-    parser.add_argument("--max-steps", type=int, default=100, help="NeuralForecast train steps")
+    parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=800,
+        help="NeuralForecast train steps (DLinear/iTransformer use this; <=100 auto-bumps)",
+    )
+    parser.add_argument("--learning-rate", type=float, default=1e-3, help="NeuralForecast LR")
+    parser.add_argument("--nf-batch-size", type=int, default=32, help="NeuralForecast train batch size")
+    parser.add_argument(
+        "--use-exog",
+        action="store_true",
+        help="Use hist covariates for NeuralForecast models (default: univariate PM only)",
+    )
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument(
@@ -82,6 +94,9 @@ def main() -> None:
                 eval_rows=eval_rows,
                 context_length=args.context_length,
                 max_steps=args.max_steps,
+                learning_rate=args.learning_rate,
+                nf_batch_size=args.nf_batch_size,
+                use_exog=args.use_exog,
                 device=args.device,
                 batch_size=args.batch_size,
             )
@@ -107,18 +122,28 @@ def main() -> None:
         rows.append(row)
 
     table = pd.DataFrame(rows)
-    table.to_csv(REPORT_DIR / "metrics.csv", index=False)
+    metrics_path = REPORT_DIR / "metrics.csv"
+    if metrics_path.exists() and not args.max_rows:
+        try:
+            prev = pd.read_csv(metrics_path)
+            keep = prev[~prev["model"].isin(names)]
+            table = pd.concat([keep, table], ignore_index=True)
+        except Exception:
+            pass
+    table.to_csv(metrics_path, index=False)
     summary = {
         "split": args.split,
         "context_length": args.context_length,
         "max_rows": args.max_rows,
+        "max_steps": args.max_steps,
+        "learning_rate": args.learning_rate,
         "n_eval_candidates": int(len(eval_rows)),
         "stations": stations,
-        "metrics": rows,
+        "metrics": table.to_dict(orient="records"),
         "errors": details,
     }
     (REPORT_DIR / "summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2),
+        json.dumps(summary, ensure_ascii=False, indent=2, default=str),
         encoding="utf-8",
     )
     print(table.to_string(index=False), flush=True)

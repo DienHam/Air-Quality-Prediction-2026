@@ -219,12 +219,60 @@ def _neuralforecast_panel(frame: pd.DataFrame) -> pd.DataFrame:
     return panel.sort_values(["unique_id", "ds"]).reset_index(drop=True)
 
 
+def _neuralforecast_hparams(model_name: str, max_steps: int, learning_rate: float, batch_size: int) -> dict:
+    """Stronger defaults than the original max_steps=100 underfit setup."""
+    steps = max_steps
+    if model_name == "dlinear" and max_steps <= 100:
+        steps = 800
+    if model_name == "itransformer" and max_steps <= 100:
+        steps = 600
+    if model_name == "patchtst" and max_steps <= 100:
+        steps = 400
+    common = dict(
+        h=1,
+        max_steps=steps,
+        learning_rate=learning_rate,
+        early_stop_patience_steps=20,
+        val_check_steps=20,
+        batch_size=batch_size,
+        windows_batch_size=max(128, batch_size * 4),
+        scaler_type="robust",
+        enable_progress_bar=False,
+        random_seed=42,
+    )
+    if model_name == "dlinear":
+        common.update(moving_avg_window=25)
+    if model_name == "itransformer":
+        common.update(
+            hidden_size=128,
+            n_heads=4,
+            e_layers=2,
+            d_layers=1,
+            d_ff=256,
+            dropout=0.1,
+            use_norm=True,
+        )
+    if model_name == "patchtst":
+        common.update(
+            encoder_layers=2,
+            n_heads=4,
+            hidden_size=64,
+            patch_len=16,
+            stride=8,
+            revin=True,
+        )
+    return common
+
+
 def predict_neuralforecast(
     model_name: str,
     frames: dict[str, pd.DataFrame],
     eval_rows: pd.DataFrame,
     context_length: int = 168,
     max_steps: int = 100,
+    learning_rate: float = 1e-3,
+    batch_size: int = 32,
+    use_exog: bool = False,
 ) -> PredictResult:
     from neuralforecast import NeuralForecast
     from neuralforecast.models import DLinear, PatchTST, iTransformer
@@ -238,48 +286,83 @@ def predict_neuralforecast(
         raise ValueError(model_name)
 
     train_panel = _neuralforecast_panel(pd.concat([frames["train"], frames["valid"]], ignore_index=True))
-    # NeuralForecast predicts future horizons from the end of each series.
-    # For a fair t+1 rolling eval on many timestamps we fit once, then for each
-    # eval timestamp truncate the series to hour t and forecast 1 step.
+    n_series = int(train_panel["unique_id"].nunique())
+    # Multivariate iTransformer needs every series id present at predict time.
+    multivariate = model_name == "itransformer"
+    hist_exog = [c for c in COVARIATES if c in train_panel.columns] if use_exog else None
+
     ModelCls = model_map[model_name]
-    hist_exog = [c for c in COVARIATES if c in train_panel.columns]
-    model = ModelCls(
-        h=1,
-        input_size=context_length,
-        max_steps=max_steps,
-        early_stop_patience_steps=5,
-        val_check_steps=10,
-        enable_progress_bar=False,
-        hist_exog_list=hist_exog or None,
-    )
+    kwargs = _neuralforecast_hparams(model_name, max_steps, learning_rate, batch_size)
+    kwargs["input_size"] = context_length
+    if hist_exog:
+        kwargs["hist_exog_list"] = hist_exog
+    if multivariate:
+        kwargs["n_series"] = n_series
+
+    model = ModelCls(**kwargs)
     nf = NeuralForecast(models=[model], freq="h")
-    nf.fit(df=train_panel, val_size=24)
+    # Keep ~7 days of validation windows for early stopping.
+    nf.fit(df=train_panel, val_size=max(24, min(168, context_length)))
 
     preds, truths, b0s = [], [], []
     history = pd.concat([frames["train"], frames["valid"], frames["test"]], ignore_index=True)
-    for row in eval_rows.itertuples(index=False):
-        hist = history[
-            (history["location_id"] == row.location_id) & (history["hour"] <= row.hour)
-        ]
+    min_len = max(24, context_length // 4)
+    predict_errors = 0
+    eval_sorted = eval_rows.sort_values(["hour", "location_id"]).reset_index(drop=True)
+
+    # Group by hour: one predict() call serves all stations at that timestamp.
+    for hour, group in eval_sorted.groupby("hour", sort=True):
+        if multivariate:
+            hist = history[history["hour"] <= hour]
+        else:
+            loc_ids = set(int(x) for x in group["location_id"].tolist())
+            hist = history[(history["location_id"].isin(loc_ids)) & (history["hour"] <= hour)]
         panel = _neuralforecast_panel(hist)
-        if len(panel) < max(24, context_length // 4):
+        if panel.empty or panel.groupby("unique_id").size().max() < min_len:
             continue
+        if multivariate and panel["unique_id"].nunique() < n_series:
+            # Pad missing series with their latest available history so n_series matches fit.
+            missing = set(train_panel["unique_id"].unique()) - set(panel["unique_id"].unique())
+            if missing:
+                pad = train_panel[train_panel["unique_id"].isin(missing)].groupby("unique_id", as_index=False).tail(
+                    context_length
+                )
+                panel = pd.concat([panel, pad], ignore_index=True)
         try:
             forecast = nf.predict(df=panel)
         except Exception:
+            predict_errors += 1
             continue
         col = [c for c in forecast.columns if c not in {"unique_id", "ds"}][0]
-        pred = float(forecast[col].iloc[-1])
-        preds.append(pred)
-        truths.append(float(row.pm25_next))
-        b0s.append(float(row.pm25_train))
+        by_id = {
+            str(uid): float(val)
+            for uid, val in zip(forecast["unique_id"].astype(str), forecast[col], strict=False)
+        }
+        for row in group.itertuples(index=False):
+            uid = str(int(row.location_id))
+            if uid not in by_id:
+                continue
+            preds.append(by_id[uid])
+            truths.append(float(row.pm25_next))
+            b0s.append(float(row.pm25_train))
 
+    if not preds:
+        raise RuntimeError(
+            f"{model_name}: no successful rolling forecasts "
+            f"(predict_errors={predict_errors}, eval_rows={len(eval_rows)})"
+        )
+
+    used_steps = kwargs["max_steps"]
     return PredictResult(
         model_name,
         np.asarray(truths),
         np.asarray(preds),
         np.asarray(b0s),
-        f"neuralforecast {model_name} input_size={context_length} max_steps={max_steps}",
+        (
+            f"neuralforecast {model_name} input_size={context_length} max_steps={used_steps} "
+            f"lr={learning_rate} batch={batch_size} exog={bool(hist_exog)} "
+            f"n_series={n_series} predict_errors={predict_errors}"
+        ),
     )
 
 
@@ -304,12 +387,33 @@ ADAPTERS: dict[str, Callable] = {
         kwargs["history"], kwargs["eval_rows"], kwargs["context_length"]
     ),
     "dlinear": lambda **kwargs: predict_neuralforecast(
-        "dlinear", kwargs["frames"], kwargs["eval_rows"], kwargs["context_length"], kwargs.get("max_steps", 100)
+        "dlinear",
+        kwargs["frames"],
+        kwargs["eval_rows"],
+        kwargs["context_length"],
+        kwargs.get("max_steps", 800),
+        kwargs.get("learning_rate", 1e-3),
+        kwargs.get("nf_batch_size", 32),
+        kwargs.get("use_exog", False),
     ),
     "patchtst": lambda **kwargs: predict_neuralforecast(
-        "patchtst", kwargs["frames"], kwargs["eval_rows"], kwargs["context_length"], kwargs.get("max_steps", 100)
+        "patchtst",
+        kwargs["frames"],
+        kwargs["eval_rows"],
+        kwargs["context_length"],
+        kwargs.get("max_steps", 400),
+        kwargs.get("learning_rate", 1e-3),
+        kwargs.get("nf_batch_size", 32),
+        kwargs.get("use_exog", False),
     ),
     "itransformer": lambda **kwargs: predict_neuralforecast(
-        "itransformer", kwargs["frames"], kwargs["eval_rows"], kwargs["context_length"], kwargs.get("max_steps", 100)
+        "itransformer",
+        kwargs["frames"],
+        kwargs["eval_rows"],
+        kwargs["context_length"],
+        kwargs.get("max_steps", 600),
+        kwargs.get("learning_rate", 5e-4),
+        kwargs.get("nf_batch_size", 16),
+        kwargs.get("use_exog", False),
     ),
 }

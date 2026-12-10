@@ -1,43 +1,29 @@
 {
   "split": "test",
   "context_length": 168,
-  "max_rows": 500,
-  "n_eval_candidates": 500,
-  "stations": [
-    4946812,
-    4946813,
-    6123215
-  ],
+  "max_rows": null,
+  "n_eval_candidates": 4424,
+  "stations": null,
   "metrics": [
     {
-      "model": "b0",
+      "model": "dlinear",
       "status": "ok",
-      "notes": "persistence PM(t)",
-      "n": 500,
-      "mae": 7.378227541125542,
-      "rmse": 9.606105701133254,
-      "mae_b0": 7.378227541125542,
-      "skill_vs_b0": 0.0
+      "notes": "neuralforecast dlinear input_size=168 max_steps=800 lr=0.001 batch=32 exog=False n_series=6 predict_errors=0",
+      "n": 4424,
+      "mae": 6.041904906501914,
+      "rmse": 8.62451834782053,
+      "mae_b0": 7.874820865836745,
+      "skill_vs_b0": 0.23275652748960318
     },
     {
-      "model": "b1",
+      "model": "itransformer",
       "status": "ok",
-      "notes": "seasonal PM(t-23) via b1_seasonal",
-      "n": 500,
-      "mae": 12.950749329004328,
-      "rmse": 17.72054082702357,
-      "mae_b0": 7.378227541125542,
-      "skill_vs_b0": -0.7552656456876774
-    },
-    {
-      "model": "chronos2",
-      "status": "ok",
-      "notes": "zero-shot amazon/chronos-2 context=168 device=cpu batch=8",
-      "n": 500,
-      "mae": 5.1544768546146535,
-      "rmse": 7.021568885671831,
-      "mae_b0": 7.378227541125542,
-      "skill_vs_b0": 0.3013936171141256
+      "notes": "neuralforecast itransformer input_size=168 max_steps=800 lr=0.001 batch=32 exog=False n_series=6 predict_errors=0",
+      "n": 4424,
+      "mae": 6.083111911853759,
+      "rmse": 8.63365041477452,
+      "mae_b0": 7.874820865836745,
+      "skill_vs_b0": 0.22752377285887715
     }
   ],
   "errors": {}

@@ -1,5 +1,7 @@
 # Deploy dashboard lên Vercel
 
+API endpoints: [`docs/api.md`](api.md).
+
 ## Catch-up
 
 `CATCHUP_MAX_HOURS=48` — khi API/worker bật lại chỉ bù tối đa 48 giờ quan sát + predict.

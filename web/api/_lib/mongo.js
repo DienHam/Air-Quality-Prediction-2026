@@ -7,8 +7,14 @@ let clientPromise;
 
 export function getClient() {
   if (!clientPromise) {
-    const client = new MongoClient(uri, { serverSelectionTimeoutMS: 8000 });
-    clientPromise = client.connect();
+    const client = new MongoClient(uri, {
+      serverSelectionTimeoutMS: 12000,
+      maxPoolSize: 5,
+    });
+    clientPromise = client.connect().catch((err) => {
+      clientPromise = undefined;
+      throw err;
+    });
   }
   return clientPromise;
 }

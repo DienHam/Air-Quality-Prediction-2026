@@ -72,6 +72,8 @@ Frontend chỉ đọc snapshot + query có index; không quét toàn bộ parque
 
 ## FastAPI + Vite dashboard
 
+Chi tiết request/response: [`docs/api.md`](api.md).
+
 | Endpoint | Mục đích |
 | --- | --- |
 | `GET /api/stations` | 6 trạm OpenAQ |

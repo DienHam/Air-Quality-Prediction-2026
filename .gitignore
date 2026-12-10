@@ -152,6 +152,7 @@ activemq-data/
 # Environments
 .env
 .envrc
+atlas-credentials.env
 
 # Local data pulls
 data/
