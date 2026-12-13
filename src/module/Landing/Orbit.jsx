@@ -11,7 +11,7 @@ const BEATS = [
   { at: 0, tag: "Từ không gian", title: "Một hành tinh, một lớp khí quyển mỏng.", text: "Mọi thứ chúng ta hít vào đều đi qua lớp khí này." },
   { at: 0.24, tag: "Đông Nam Á", title: "Bụi mịn không biết đến biên giới.", text: "Gió mang nó đi xa hơn nhiều so với nơi nó sinh ra." },
   { at: 0.46, tag: "Việt Nam", title: "Và ở đây, không khí đổi từng giờ.", text: "Hãy cùng bay xuống một thành phố." },
-  { at: 0.76, tag: "Hà Nội · 21.03°N 105.83°E", title: "Đây là nơi hành trình bắt đầu.", text: "12 khu vực, từng giờ, đang được theo dõi." }
+  { at: 0.76, tag: "Hà Nội · 21.03°N 105.83°E", title: "Đây là nơi hành trình bắt đầu.", text: "Các trạm OpenAQ, từng giờ, đang được theo dõi." }
 ];
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
