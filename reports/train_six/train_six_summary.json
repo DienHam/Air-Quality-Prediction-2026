@@ -1,0 +1,67 @@
+{
+  "rows": 60624,
+  "stations": 6,
+  "stations_meeting_60": 6,
+  "model_v1_rows": 60474,
+  "source_counts": {
+    "openaq": 39201,
+    "openweather": 20781,
+    "cams_openmeteo": 642
+  },
+  "coverage": [
+    {
+      "location_id": 2161306,
+      "name": "Minh Khai",
+      "openaq_coverage": 0.1727,
+      "train_coverage": 1.0,
+      "owm_fill_n": 8133,
+      "cams_fill_n": 226,
+      "in_train_mixed": true
+    },
+    {
+      "location_id": 2161292,
+      "name": "Luu Quang Vu",
+      "openaq_coverage": 0.3999,
+      "train_coverage": 1.0,
+      "owm_fill_n": 5866,
+      "cams_fill_n": 197,
+      "in_train_mixed": true
+    },
+    {
+      "location_id": 4946811,
+      "name": "Nguyen Van Cu",
+      "openaq_coverage": 0.5738,
+      "train_coverage": 1.0,
+      "owm_fill_n": 4145,
+      "cams_fill_n": 161,
+      "in_train_mixed": true
+    },
+    {
+      "location_id": 4946812,
+      "name": "Nhan Chinh",
+      "openaq_coverage": 0.9454,
+      "train_coverage": 1.0,
+      "owm_fill_n": 537,
+      "cams_fill_n": 15,
+      "in_train_mixed": true
+    },
+    {
+      "location_id": 4946813,
+      "name": "DHBK",
+      "openaq_coverage": 0.9139,
+      "train_coverage": 1.0,
+      "owm_fill_n": 831,
+      "cams_fill_n": 39,
+      "in_train_mixed": true
+    },
+    {
+      "location_id": 6123215,
+      "name": "OceanPark",
+      "openaq_coverage": 0.874,
+      "train_coverage": 1.0,
+      "owm_fill_n": 1269,
+      "cams_fill_n": 4,
+      "in_train_mixed": true
+    }
+  ]
+}

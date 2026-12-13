@@ -81,7 +81,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
         <div className="card-head">
           <div>
             <h3>Bụi mịn theo giờ, 7 ngày qua</h3>
-            <p>Mỗi ô là trung bình PM2.5 của 12 khu vực trong một giờ. Ô viền đen là giờ hiện tại.</p>
+            <p>Mỗi ô là trung bình PM2.5 các trạm OpenAQ trong một giờ. Ô viền đen là giờ chốt dữ liệu.</p>
           </div>
           <div className="cal-legend" aria-hidden="true">
             <span>15</span>
@@ -156,7 +156,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
 
       <article className="card">
         <div className="card-head">
-          <div><h3>Diễn biến cả thành phố</h3><p>Trung bình 12 khu vực theo giờ, đường nét đứt là ngưỡng WHO</p></div>
+          <div><h3>Diễn biến cả thành phố</h3><p>Trung bình các trạm theo giờ, đường nét đứt là ngưỡng WHO</p></div>
         </div>
         <div className="chart-box tall">
           <ResponsiveContainer width="100%" height="100%">

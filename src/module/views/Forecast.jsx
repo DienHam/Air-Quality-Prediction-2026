@@ -86,7 +86,7 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
       </article>
 
       <p className="note span-2">
-        Dự báo lấy từ Open-Meteo, chưa phải mô hình tự huấn luyện của dự án.
+        Giờ t+1 lấy từ nhãn crawl (pm25_next), chưa phải mô hình đã train của dự án.
       </p>
     </div>
   );

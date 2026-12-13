@@ -33,7 +33,7 @@ export default function Historical({ stationValues, selectedId, onSelect, cityAv
               {stationValues.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
             <div className="segmented" role="group" aria-label="Khoảng thời gian">
-              {[[24, "24H"], [168, "7D"]].map(([h, label]) => (
+              {[[24, "24H"], [168, "7D"], [720, "30D"]].map(([h, label]) => (
                 <button key={h} type="button" className={hours === h ? "on" : ""} onClick={() => setHours(h)}>{label}</button>
               ))}
             </div>

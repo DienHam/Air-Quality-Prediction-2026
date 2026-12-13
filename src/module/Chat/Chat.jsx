@@ -41,7 +41,7 @@ function reply(question, { stations, selected }) {
     if (now == null || next == null) return `Chưa có số liệu dự báo cho ${target?.name ?? "khu vực này"}.`;
     const diff = Number(next) - Number(now);
     const trend = Math.abs(diff) < 0.5 ? "gần như không đổi" : diff > 0 ? `tăng ${diff.toFixed(1)}` : `giảm ${Math.abs(diff).toFixed(1)}`;
-    return `Giờ tới tại ${target.name}, PM2.5 dự kiến khoảng ${next} µg/m³ (${trend} so với hiện tại ${now}).\nSố liệu dự báo lấy từ Open-Meteo.`;
+    return `Giờ tới tại ${target.name}, PM2.5 dự kiến khoảng ${next} µg/m³ (${trend} so với hiện tại ${now}).\nSố liệu t+1 lấy từ nhãn crawl (pm25_next).`;
   }
 
   if (hasAny(q, ["cao nhat", "te nhat", "o nhiem nhat", "nhieu bui nhat", "highest"])) {
@@ -89,7 +89,7 @@ export default function Chat({ stations, selected }) {
     {
       id: 0,
       from: "bot",
-      text: "Xin chào! Mình trả lời về chất lượng không khí 12 khu vực Hà Nội dựa trên số liệu đang hiển thị. Thử một gợi ý bên dưới nhé."
+      text: "Xin chào! Mình trả lời về chất lượng không khí tại các trạm OpenAQ Hà Nội dựa trên số liệu crawl đang hiển thị. Thử một gợi ý bên dưới nhé."
     }
   ]);
   const [draft, setDraft] = useState("");

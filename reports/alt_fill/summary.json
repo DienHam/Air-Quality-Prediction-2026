@@ -1,0 +1,99 @@
+{
+  "checked_at": "2026-11-25T10:49:30.557846+00:00",
+  "note": "Alternative fills are tagged by source. Do not treat OpenWeather/CAMS as station labels for MAE.",
+  "stations": {
+    "2161306": {
+      "name": "Minh Khai",
+      "hours": 10104,
+      "openaq_coverage": 0.1727,
+      "missing_openaq": 8359,
+      "openweather_points": 9768,
+      "openweather_fills_gaps": 8133,
+      "cams_fills_gaps": 0,
+      "coverage_if_owm_fill": 0.9776,
+      "coverage_if_owm_then_cams": 1.0,
+      "meets_60_with_owm": true,
+      "meets_60_with_owm_cams": true,
+      "waqi_nearest": {
+        "uid": 13251,
+        "name": "Hà Nội/UBND P. Minh Khai, Bắc Từ Liêm, Vietnam",
+        "aqi": "53",
+        "geo": [
+          21.04975,
+          105.74187
+        ],
+        "pm25": 53,
+        "time": "2026-11-25T16:00:00+07:00",
+        "distance_km": 0.196
+      },
+      "source_counts": {
+        "openweather": 8133,
+        "openaq": 1745,
+        "cams_openmeteo": 226
+      },
+      "meets_60_openaq_only": false
+    },
+    "2161292": {
+      "name": "Luu Quang Vu",
+      "hours": 10104,
+      "openaq_coverage": 0.3999,
+      "missing_openaq": 6063,
+      "openweather_points": 9768,
+      "openweather_fills_gaps": 5866,
+      "cams_fills_gaps": 6063,
+      "coverage_if_owm_fill": 0.9805,
+      "coverage_if_owm_then_cams": 1.0,
+      "meets_60_with_owm": true,
+      "meets_60_with_owm_cams": true,
+      "waqi_nearest": {
+        "uid": 13026,
+        "name": "Hà Nội/Chi cục BVMT, Vietnam",
+        "aqi": "24",
+        "geo": [
+          21.01525,
+          105.80013
+        ],
+        "pm25": 24,
+        "time": "2026-11-25T16:00:00+07:00",
+        "distance_km": 0.025
+      },
+      "source_counts": {
+        "openweather": 5866,
+        "openaq": 4041,
+        "cams_openmeteo": 197
+      },
+      "meets_60_openaq_only": false
+    },
+    "4946811": {
+      "name": "Nguyen Van Cu",
+      "hours": 10104,
+      "openaq_coverage": 0.5738,
+      "missing_openaq": 4306,
+      "openweather_points": 9768,
+      "openweather_fills_gaps": 4145,
+      "cams_fills_gaps": 0,
+      "coverage_if_owm_fill": 0.9841,
+      "coverage_if_owm_then_cams": 1.0,
+      "meets_60_with_owm": true,
+      "meets_60_with_owm_cams": true,
+      "waqi_nearest": {
+        "uid": 1583,
+        "name": "Hanoi, Vietnam (Hà Nội)",
+        "aqi": "-",
+        "geo": [
+          21.0491,
+          105.8831
+        ],
+        "pm25": 12,
+        "time": "2026-11-25T16:00:00+07:00",
+        "distance_km": 0.0
+      },
+      "source_counts": {
+        "openaq": 5798,
+        "openweather": 4145,
+        "cams_openmeteo": 161
+      },
+      "meets_60_openaq_only": false
+    }
+  }
+}

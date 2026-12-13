@@ -1,0 +1,628 @@
+{
+  "api_model": "OpenWeather Air Pollution is coordinate/grid based — no station list endpoint.",
+  "geocode_hanoi": [
+    {
+      "name": "Hà Nội",
+      "local_names": {
+        "hy": "Հանոյ",
+        "no": "Hanoi",
+        "az": "Hanoy",
+        "lv": "Hanoja",
+        "mk": "Ханој",
+        "mn": "Ханой",
+        "my": "ဟနွိုင်းမြို့",
+        "it": "Hanoi",
+        "ku": "Hanoi",
+        "km": "ទីក្រុងហានូយ",
+        "ta": "ஹனோய்",
+        "ko": "하노이",
+        "el": "Ανόι",
+        "de": "Hanoi",
+        "uk": "Ханой",
+        "eu": "Hanoi",
+        "ca": "Hanoi",
+        "hr": "Hanoi",
+        "pl": "Hanoi",
+        "ug": "خانوي",
+        "lt": "Hanojus",
+        "ht": "Anòy",
+        "zh": "河内市",
+        "ka": "ჰანოი",
+        "sk": "Hanoj",
+        "kn": "ಹಾನೊಯ್",
+        "mr": "हनोई",
+        "cs": "Hanoj",
+        "ru": "Ханой",
+        "pt": "Hanói",
+        "eo": "Hanojo",
+        "th": "ฮานอย",
+        "hu": "Hanoi",
+        "ja": "ハノイ",
+        "br": "Ha Noi",
+        "tg": "Ханой",
+        "be": "Ханой",
+        "gl": "Hanoi",
+        "id": "Hanoi",
+        "am": "ሀኖይ",
+        "os": "Ханой",
+        "bo": "ཧེ་ནོ།",
+        "qu": "Ha Nui",
+        "ml": "ഹാനോയ്",
+        "cv": "Ханой",
+        "ga": "Ha Noi",
+        "sv": "Hanoi",
+        "en": "Hà Nội",
+        "bn": "হ্যানয়",
+        "nl": "Hanoi",
+        "si": "හැනෝයි",
+        "ur": "ہنوئی",
+        "oc": "Hanòi",
+        "bg": "Ханой",
+        "hi": "हनोई",
+        "fi": "Hanoi",
+        "es": "Hanói",
+        "et": "Hanoi",
+        "he": "האנוי",
+        "fr": "Hanoï",
+        "fa": "هانوی",
+        "vi": "Hà Nội",
+        "sl": "Hanoj",
+        "kk": "Ханой",
+        "da": "Hanoi",
+        "is": "Hanoí",
+        "ar": "هانوي",
+        "sr": "Ханој"
+      },
+      "lat": 21.0283334,
+      "lon": 105.854041,
+      "country": "VN"
+    }
+  ],
+  "probed_points": [
+    {
+      "id": "openaq_2161306",
+      "name": "Minh Khai",
+      "lat": 21.05,
+      "lon": 105.74,
+      "kind": "our_six",
+      "dt": 1795604635,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.74,
+        "lat": 21.05
+      }
+    },
+    {
+      "id": "openaq_2161292",
+      "name": "Luu Quang Vu",
+      "lat": 21.0152,
+      "lon": 105.7999,
+      "kind": "our_six",
+      "dt": 1795604076,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.7985,
+        "lat": 21.0179
+      }
+    },
+    {
+      "id": "openaq_4946811",
+      "name": "Nguyen Van Cu",
+      "lat": 21.0491,
+      "lon": 105.8831,
+      "kind": "our_six",
+      "dt": 1795604637,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8831,
+        "lat": 21.0491
+      }
+    },
+    {
+      "id": "openaq_4946812",
+      "name": "Nhan Chinh",
+      "lat": 21.0031,
+      "lon": 105.7947,
+      "kind": "our_six",
+      "dt": 1795604638,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.7947,
+        "lat": 21.0031
+      }
+    },
+    {
+      "id": "openaq_4946813",
+      "name": "DHBK",
+      "lat": 21.0052,
+      "lon": 105.8418,
+      "kind": "our_six",
+      "dt": 1795604639,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8418,
+        "lat": 21.0052
+      }
+    },
+    {
+      "id": "openaq_6123215",
+      "name": "OceanPark",
+      "lat": 20.9933,
+      "lon": 105.9441,
+      "kind": "our_six",
+      "dt": 1795604640,
+      "aqi": 3,
+      "pm2_5": 38.49,
+      "pm10": 41.85,
+      "no2": 7.63,
+      "o3": 60.07,
+      "coord": {
+        "lon": 105.9441,
+        "lat": 20.9933
+      }
+    },
+    {
+      "id": "owm_hoan_kiem",
+      "name": "Hoan Kiem",
+      "lat": 21.0285,
+      "lon": 105.8542,
+      "kind": "probe_extra",
+      "dt": 1795604557,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8542,
+        "lat": 21.0285
+      }
+    },
+    {
+      "id": "owm_ba_dinh",
+      "name": "Ba Dinh",
+      "lat": 21.0338,
+      "lon": 105.8142,
+      "kind": "probe_extra",
+      "dt": 1795604642,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8142,
+        "lat": 21.0338
+      }
+    },
+    {
+      "id": "owm_cau_giay",
+      "name": "Cau Giay",
+      "lat": 21.0362,
+      "lon": 105.7906,
+      "kind": "probe_extra",
+      "dt": 1795604643,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.7906,
+        "lat": 21.0362
+      }
+    },
+    {
+      "id": "owm_ha_dong",
+      "name": "Ha Dong",
+      "lat": 20.9714,
+      "lon": 105.7772,
+      "kind": "probe_extra",
+      "dt": 1795604644,
+      "aqi": 3,
+      "pm2_5": 35.68,
+      "pm10": 37.87,
+      "no2": 4.76,
+      "o3": 57.99,
+      "coord": {
+        "lon": 105.7772,
+        "lat": 20.9714
+      }
+    },
+    {
+      "id": "owm_long_bien",
+      "name": "Long Bien",
+      "lat": 21.0453,
+      "lon": 105.8797,
+      "kind": "probe_extra",
+      "dt": 1795604637,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8831,
+        "lat": 21.0491
+      }
+    },
+    {
+      "id": "owm_pham_van_dong",
+      "name": "Pham Van Dong",
+      "lat": 21.0512,
+      "lon": 105.7818,
+      "kind": "probe_extra",
+      "dt": 1795604646,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.7818,
+        "lat": 21.0512
+      }
+    },
+    {
+      "id": "owm_tay_mo",
+      "name": "Tay Mo",
+      "lat": 21.0126,
+      "lon": 105.7467,
+      "kind": "probe_extra",
+      "dt": 1795604336,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.754,
+        "lat": 21.0066
+      }
+    },
+    {
+      "id": "owm_my_dinh",
+      "name": "My Dinh",
+      "lat": 21.0196,
+      "lon": 105.7676,
+      "kind": "probe_extra",
+      "dt": 1795604647,
+      "aqi": 3,
+      "pm2_5": 34.1,
+      "pm10": 36.15,
+      "no2": 5.12,
+      "o3": 59.96,
+      "coord": {
+        "lon": 105.7676,
+        "lat": 21.0196
+      }
+    },
+    {
+      "id": "owm_hang_dau",
+      "name": "Hang Dau",
+      "lat": 21.0377,
+      "lon": 105.8457,
+      "kind": "probe_extra",
+      "dt": 1795604648,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8457,
+        "lat": 21.0377
+      }
+    },
+    {
+      "id": "owm_kim_lien",
+      "name": "Kim Lien",
+      "lat": 21.0069,
+      "lon": 105.8365,
+      "kind": "probe_extra",
+      "dt": 1795604639,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8418,
+        "lat": 21.0052
+      }
+    },
+    {
+      "id": "owm_thanh_cong",
+      "name": "Thanh Cong",
+      "lat": 21.0197,
+      "lon": 105.8147,
+      "kind": "probe_extra",
+      "dt": 1795604649,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.8147,
+        "lat": 21.0197
+      }
+    },
+    {
+      "id": "owm_hoang_mai",
+      "name": "Hoang Mai",
+      "lat": 20.9883,
+      "lon": 105.8549,
+      "kind": "probe_extra",
+      "dt": 1795604237,
+      "aqi": 3,
+      "pm2_5": 38.49,
+      "pm10": 41.85,
+      "no2": 7.63,
+      "o3": 60.07,
+      "coord": {
+        "lon": 105.8536,
+        "lat": 20.991
+      }
+    },
+    {
+      "id": "owm_soc_son",
+      "name": "Soc Son",
+      "lat": 21.28,
+      "lon": 105.848,
+      "kind": "probe_extra",
+      "dt": 1795604651,
+      "aqi": 3,
+      "pm2_5": 36.92,
+      "pm10": 40.17,
+      "no2": 8.78,
+      "o3": 62.65,
+      "coord": {
+        "lon": 105.848,
+        "lat": 21.28
+      }
+    },
+    {
+      "id": "owm_gia_lam",
+      "name": "Gia Lam",
+      "lat": 21.048,
+      "lon": 105.886,
+      "kind": "probe_extra",
+      "dt": 1795604652,
+      "aqi": 3,
+      "pm2_5": 37.7,
+      "pm10": 41.01,
+      "no2": 8.2,
+      "o3": 61.36,
+      "coord": {
+        "lon": 105.886,
+        "lat": 21.048
+      }
+    }
+  ],
+  "extra_vs_nearest_our_six": [
+    {
+      "probe": "Hoan Kiem",
+      "lat": 21.0285,
+      "lon": 105.8542,
+      "pm2_5": 37.7,
+      "nearest_our": "DHBK",
+      "distance_km": 2.893,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Ba Dinh",
+      "lat": 21.0338,
+      "lon": 105.8142,
+      "pm2_5": 37.7,
+      "nearest_our": "Luu Quang Vu",
+      "distance_km": 2.546,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 3.6,
+      "identical_to_nearest": false
+    },
+    {
+      "probe": "Cau Giay",
+      "lat": 21.0362,
+      "lon": 105.7906,
+      "pm2_5": 34.1,
+      "nearest_our": "Luu Quang Vu",
+      "distance_km": 2.527,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Ha Dong",
+      "lat": 20.9714,
+      "lon": 105.7772,
+      "pm2_5": 35.68,
+      "nearest_our": "Nhan Chinh",
+      "distance_km": 3.966,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 1.58,
+      "identical_to_nearest": false
+    },
+    {
+      "probe": "Long Bien",
+      "lat": 21.0453,
+      "lon": 105.8797,
+      "pm2_5": 37.7,
+      "nearest_our": "Nguyen Van Cu",
+      "distance_km": 0.55,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Pham Van Dong",
+      "lat": 21.0512,
+      "lon": 105.7818,
+      "pm2_5": 34.1,
+      "nearest_our": "Minh Khai",
+      "distance_km": 4.34,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Tay Mo",
+      "lat": 21.0126,
+      "lon": 105.7467,
+      "pm2_5": 34.1,
+      "nearest_our": "Minh Khai",
+      "distance_km": 4.216,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "My Dinh",
+      "lat": 21.0196,
+      "lon": 105.7676,
+      "pm2_5": 34.1,
+      "nearest_our": "Nhan Chinh",
+      "distance_km": 3.358,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Hang Dau",
+      "lat": 21.0377,
+      "lon": 105.8457,
+      "pm2_5": 37.7,
+      "nearest_our": "DHBK",
+      "distance_km": 3.636,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Kim Lien",
+      "lat": 21.0069,
+      "lon": 105.8365,
+      "pm2_5": 37.7,
+      "nearest_our": "DHBK",
+      "distance_km": 0.582,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    },
+    {
+      "probe": "Thanh Cong",
+      "lat": 21.0197,
+      "lon": 105.8147,
+      "pm2_5": 37.7,
+      "nearest_our": "Luu Quang Vu",
+      "distance_km": 1.616,
+      "nearest_pm2_5": 34.1,
+      "delta_pm25": 3.6,
+      "identical_to_nearest": false
+    },
+    {
+      "probe": "Hoang Mai",
+      "lat": 20.9883,
+      "lon": 105.8549,
+      "pm2_5": 38.49,
+      "nearest_our": "DHBK",
+      "distance_km": 2.32,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.79,
+      "identical_to_nearest": false
+    },
+    {
+      "probe": "Soc Son",
+      "lat": 21.28,
+      "lon": 105.848,
+      "pm2_5": 36.92,
+      "nearest_our": "Nguyen Van Cu",
+      "distance_km": 25.932,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": -0.78,
+      "identical_to_nearest": false
+    },
+    {
+      "probe": "Gia Lam",
+      "lat": 21.048,
+      "lon": 105.886,
+      "pm2_5": 37.7,
+      "nearest_our": "Nguyen Van Cu",
+      "distance_km": 0.325,
+      "nearest_pm2_5": 37.7,
+      "delta_pm25": 0.0,
+      "identical_to_nearest": true
+    }
+  ],
+  "unique_pm25_groups": [
+    {
+      "pm2_5": 34.1,
+      "name": [
+        "Minh Khai",
+        "Luu Quang Vu",
+        "Nhan Chinh",
+        "Cau Giay",
+        "Pham Van Dong",
+        "Tay Mo",
+        "My Dinh"
+      ]
+    },
+    {
+      "pm2_5": 35.68,
+      "name": [
+        "Ha Dong"
+      ]
+    },
+    {
+      "pm2_5": 36.92,
+      "name": [
+        "Soc Son"
+      ]
+    },
+    {
+      "pm2_5": 37.7,
+      "name": [
+        "Nguyen Van Cu",
+        "DHBK",
+        "Hoan Kiem",
+        "Ba Dinh",
+        "Long Bien",
+        "Hang Dau",
+        "Kim Lien",
+        "Thanh Cong",
+        "Gia Lam"
+      ]
+    },
+    {
+      "pm2_5": 38.49,
+      "name": [
+        "OceanPark",
+        "Hoang Mai"
+      ]
+    }
+  ],
+  "n_unique_pm25_values": 5,
+  "n_points": 20
+}
