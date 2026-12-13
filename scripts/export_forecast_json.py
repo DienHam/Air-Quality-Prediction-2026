@@ -24,9 +24,11 @@ def _load_model(ckpt_path: Path, seq_len: int, n_features: int, n_stations: int,
         seq_len=seq_len,
         n_features=n_features,
         n_stations=n_stations,
-        hidden_dim=64,
-        dropout=0.2,
-        residual_from_b0=True,
+        hidden_dim=int(ckpt.get("hidden_dim", 64)),
+        num_layers=int(ckpt.get("num_layers", 2)),
+        station_emb_dim=int(ckpt.get("station_emb_dim", 8)),
+        dropout=float(ckpt.get("dropout", 0.2)),
+        residual_from_b0=bool(ckpt.get("residual_from_b0", True)),
     ).to(device)
     model.load_state_dict(ckpt["state_dict"])
     model.eval()
@@ -94,9 +96,7 @@ def main() -> None:
     )
 
     models = {
-        "nbeats": _load_model(models_dir / "v4_nbeats_openaq.pt", seq_len, len(feature_names), len(station_ids), device),
         "lstm": _load_model(models_dir / "v4_lstm_openaq.pt", seq_len, len(feature_names), len(station_ids), device),
-        "tft": _load_model(models_dir / "v4_tft_openaq.pt", seq_len, len(feature_names), len(station_ids), device),
     }
 
     # Run real PyTorch inference on the entire test split.
@@ -119,14 +119,10 @@ def main() -> None:
         mask = (te.meta["location_id"] == lid).to_numpy()
         y_st = te.y[mask]
         b0_st = te.b0[mask]
-        nb_st = preds_te["nbeats"][mask]
         ls_st = preds_te["lstm"][mask]
-        tf_st = preds_te["tft"][mask]
 
         b0_m = compute_metrics(y_st, b0_st)
-        nb_m = compute_metrics(y_st, nb_st, mae_b0=b0_m["mae"])
         ls_m = compute_metrics(y_st, ls_st, mae_b0=b0_m["mae"])
-        tf_m = compute_metrics(y_st, tf_st, mae_b0=b0_m["mae"])
 
         # Latest out-of-sample +1h forecast using real PyTorch inference.
         latest_win = _find_latest_inference_window(df_raw[df_raw["location_id"] == lid], feature_names, scaler, seq_len)
@@ -135,26 +131,20 @@ def main() -> None:
             win_x, b0_val, t_hour, target_hour = latest_win
             st_arr = np.array([st_idx], dtype=np.int64)
             b0_arr = np.array([b0_val], dtype=np.float32)
-            p_nb = float(_infer_array(models["nbeats"], win_x, st_arr, b0_arr, device)[0])
             p_ls = float(_infer_array(models["lstm"], win_x, st_arr, b0_arr, device)[0])
-            p_tf = float(_infer_array(models["tft"], win_x, st_arr, b0_arr, device)[0])
             latest_forecast = {
                 "tHour": t_hour.isoformat(),
                 "targetHour": target_hour.isoformat(),
                 "currentPm25": round(b0_val, 2),
-                "predNbeats": round(p_nb, 2),
                 "predLstm": round(p_ls, 2),
-                "predTft": round(p_tf, 2),
-                "deltaNbeats": round(p_nb - b0_val, 2),
+                "deltaLstm": round(p_ls - b0_val, 2),
             }
 
         # Last 72 test points for interactive chart.
         sub_meta = te.meta[mask].copy()
         sub_meta["observed"] = y_st
         sub_meta["b0"] = b0_st
-        sub_meta["nbeats"] = nb_st
         sub_meta["lstm"] = ls_st
-        sub_meta["tft"] = tf_st
         sub_meta = sub_meta.sort_values("target_hour").tail(72)
 
         series = [
@@ -162,9 +152,7 @@ def main() -> None:
                 "targetHour": pd.Timestamp(r["target_hour"]).isoformat(),
                 "observed": round(float(r["observed"]), 2),
                 "b0": round(float(r["b0"]), 2),
-                "nbeats": round(float(r["nbeats"]), 2),
                 "lstm": round(float(r["lstm"]), 2),
-                "tft": round(float(r["tft"]), 2),
             }
             for _, r in sub_meta.iterrows()
         ]
@@ -173,15 +161,11 @@ def main() -> None:
             "id": int(lid),
             "name": name,
             "testMetrics": {
-                "n": int(nb_m["n"]),
+                "n": int(ls_m["n"]),
                 "b0Mae": round(b0_m["mae"], 3),
-                "nbeatsMae": round(nb_m["mae"], 3),
-                "nbeatsRmse": round(nb_m["rmse"], 3),
-                "nbeatsSkill": round(nb_m["skill_vs_b0"], 4),
                 "lstmMae": round(ls_m["mae"], 3),
+                "lstmRmse": round(ls_m["rmse"], 3),
                 "lstmSkill": round(ls_m["skill_vs_b0"], 4),
-                "tftMae": round(tf_m["mae"], 3),
-                "tftSkill": round(tf_m["skill_vs_b0"], 4),
             },
             "latestForecast": latest_forecast,
             "series": series,
@@ -192,8 +176,11 @@ def main() -> None:
     if bench_path.exists():
         bdf = pd.read_csv(bench_path)
         for _, r in bdf.iterrows():
+            model_name = str(r["model"])
+            if "NBEATS" in model_name.upper() or "TFT" in model_name.upper():
+                continue
             benchmark.append({
-                "model": str(r["model"]),
+                "model": model_name,
                 "n": int(r["n"]),
                 "mae": round(float(r["mae"]), 3),
                 "rmse": round(float(r["rmse"]), 3),
@@ -205,9 +192,12 @@ def main() -> None:
     if abl_path.exists():
         adf = pd.read_csv(abl_path)
         for _, r in adf.iterrows():
+            model_name = str(r["model"])
+            if "NBEATS" in model_name.upper() or "TFT" in model_name.upper():
+                continue
             ablations.append({
                 "experiment": str(r["experiment"]),
-                "model": str(r["model"]),
+                "model": model_name,
                 "n": int(r["n"]),
                 "mae": round(float(r["mae"]), 3),
                 "rmse": round(float(r["rmse"]), 3),
@@ -217,7 +207,7 @@ def main() -> None:
     payload = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "source": "data/interim/hourly_hanoi.parquet",
-        "bestModel": "V4_NBEATS",
+        "bestModel": "V4_LSTM",
         "seqLen": seq_len,
         "nFeatures": len(feature_names),
         "benchmark": benchmark,
@@ -230,7 +220,8 @@ def main() -> None:
     print(f"Exported {out_path} ({len(station_entries)} stations, {len(benchmark)} benchmark rows)")
     for st in station_entries:
         lf = st["latestForecast"]
-        print(f"  {st['name']}: latest t={lf['tHour']} now={lf['currentPm25']} -> N-BEATS={lf['predNbeats']} (delta={lf['deltaNbeats']:+.2f})")
+        if lf is not None:
+            print(f"  {st['name']}: latest t={lf['tHour']} now={lf['currentPm25']} -> LSTM={lf['predLstm']} (delta={lf['deltaLstm']:+.2f})")
 
 
 if __name__ == "__main__":

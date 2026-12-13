@@ -1,0 +1,4 @@
+configuration,seeds,validation_mae_mean,validation_mae_std,validation_mae_min,validation_mae_max,test_mae_mean,test_mae_std,test_rmse_mean,test_skill_mean_pct,test_sample_count
+default_control,3,5.831690,0.058562,5.785982,5.897702,6.449269,0.068175,9.135548,19.673531,3880
+validation_candidate_wd0,3,5.803984,0.014985,5.789265,5.819221,6.387654,0.045117,9.075402,20.440962,3880
+validation_candidate_wd1e-5,3,5.803984,0.014985,5.789265,5.819221,6.387654,0.045117,9.075402,20.440962,3880

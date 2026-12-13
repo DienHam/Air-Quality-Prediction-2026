@@ -1,0 +1,3 @@
+architecture,best_epoch,valid_mae,test_mae,test_rmse,skill_vs_b0_pct,n_openaq_test
+LSTM,16,5.798224,6.401620,9.034996,20.267003,3880
+GRU,15,5.763523,6.308076,8.941172,21.432111,3880

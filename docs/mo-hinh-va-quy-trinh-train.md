@@ -213,14 +213,14 @@ Ví dụ feature thêm:
 
 ---
 
-### 3.7 V4 — Mô hình chuỗi (LSTM / TFT / N-BEATS) — tùy chọn
+### 3.7 V4 — Mô hình chuỗi LSTM / GRU
 
 | Mục | Chi tiết |
 | --- | --- |
 | Input | Cửa sổ 24–168 giờ PM2.5 (+ optional weather) theo trạm |
-| Khi nào làm | Sau khi V2 đã solid; horizon vẫn chỉ 1h nên lợi thế thường nhỏ |
+| Khi nào làm | Sau khi V2 đã solid; so sánh LSTM và GRU trên cùng split và horizon 1h |
 | Rủi ro | Cần chuỗi đủ liên tục → ưu tiên 3 trạm OpenAQ, tránh đoạn bù OWM dài |
-| Kết luận thực dụng | **Không ưu tiên** cho MVP đồ án nếu V2 đã thắng B0 rõ |
+| Kết luận thực dụng | Pipeline hỗ trợ train/tuning LSTM và GRU; N-BEATS/TFT không còn được benchmark trong pipeline mới |
 
 ---
 
@@ -296,7 +296,7 @@ Chạy từng feature set vào thư mục riêng để không ghi đè báo cáo
 
 ```powershell
 foreach ($feature in @('pm_only', 'pm_era5', 'pm_cams', 'all')) {
-  python scripts\train_sequence.py --dataset mixed_six --split-dir data_test_v2 --models nbeats --pm25-input-source openaq --window-mode causal_ffill --max-ffill-gap 2 --feature-set $feature --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --models-dir "models\ablation_pm25_signal\$feature" --out-dir "reports\models\ablation_pm25_signal\$feature"
+  python scripts\train_sequence.py --dataset mixed_six --split-dir data_test_v2 --models lstm --pm25-input-source openaq --window-mode causal_ffill --max-ffill-gap 2 --feature-set $feature --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --hidden-dim 64 --num-layers 2 --station-emb-dim 8 --models-dir "models\ablation_pm25_signal\$feature" --out-dir "reports\models\ablation_pm25_signal\$feature"
   if ($LASTEXITCODE -ne 0) { throw "Ablation failed: $feature" }
 }
 ```
@@ -313,10 +313,10 @@ Kết quả, khoảng bootstrap, giới hạn và lệnh tái lập: [`optimizat
 
 `data_test` là split khác với `data_test_v2`. Trong `train.parquet` có 57 giá trị PM2.5 `-9999` (cùng sentinel xuất hiện ở một số cột PM2.5 suy diễn); không dùng chúng làm target hoặc input. Loader đổi PM2.5 âm thành missing và loại các cửa sổ phụ thuộc vào giá trị thiếu. Các feature đầu vào được chọn cũng được kiểm tra để sentinel `<= -900` và giá trị vô hạn bị loại khỏi cửa sổ; giá trị âm hợp lệ như thành phần gió và feature lịch vẫn được giữ.
 
-Lệnh dưới đây train cả ba kiến trúc và ghi checkpoint/report tách biệt, không ghi đè V4 trước đó:
+Lệnh dưới đây chỉ train LSTM và ghi checkpoint/report tách biệt, không ghi đè V4 trước đó:
 
 ```powershell
-python scripts\train_sequence.py --dataset mixed_six --split-dir data_test --models lstm nbeats tft --feature-set all --pm25-input-source mixed --window-mode strict --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --models-dir models\data_test_v4 --out-dir reports\models\data_test_v4
+python scripts\train_sequence.py --dataset mixed_six --split-dir data_test --models lstm --feature-set all --pm25-input-source mixed --window-mode strict --epochs 30 --patience 7 --batch-size 256 --owm-weight 0.25 --seed 42 --hidden-dim 64 --num-layers 2 --station-emb-dim 8 --models-dir models\data_test_v4 --out-dir reports\models\data_test_v4
 ```
 
 ### 4.3 Bước 3 — Train từng mô hình

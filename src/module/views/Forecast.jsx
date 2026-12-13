@@ -166,28 +166,23 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
 
           <div className="stat-row">
             <div>
-              <span className="eyebrow">SNAPSHOT +1H (N-BEATS)</span>
-              <strong>{latest ? `${formatValue(latest.currentPm25)} → ${formatValue(latest.predNbeats)}` : "--"}</strong>
+              <span className="eyebrow">SNAPSHOT +1H (LSTM)</span>
+              <strong>{latest ? `${formatValue(latest.currentPm25)} → ${formatValue(latest.predLstm)}` : "--"}</strong>
               <small>
                 {latest
-                  ? `${latest.deltaNbeats > 0 ? "+" : ""}${latest.deltaNbeats.toFixed(1)} µg/m³ · ${timeParts(latest.targetHour).full}`
+                  ? `${latest.deltaLstm > 0 ? "+" : ""}${latest.deltaLstm.toFixed(1)} µg/m³ · ${timeParts(latest.targetHour).full}`
                   : "Chưa có cửa sổ hợp lệ"}
               </small>
             </div>
             <div>
               <span className="eyebrow">STATION TEST MAE</span>
-              <strong>{stMetrics ? `${stMetrics.nbeatsMae.toFixed(2)} µg/m³` : "--"}</strong>
+              <strong>{stMetrics ? `${stMetrics.lstmMae.toFixed(2)} µg/m³` : "--"}</strong>
               <small>{stMetrics ? `B0 persistence: ${stMetrics.b0Mae.toFixed(2)} (n=${stMetrics.n})` : ""}</small>
             </div>
             <div>
               <span className="eyebrow">SKILL VS B0</span>
-              <strong>{stMetrics ? `+${(stMetrics.nbeatsSkill * 100).toFixed(1)}%` : "--"}</strong>
+              <strong>{stMetrics ? `+${(stMetrics.lstmSkill * 100).toFixed(1)}%` : "--"}</strong>
               <small>{overallBest ? `Toàn tập: +${(overallBest.skillVsB0 * 100).toFixed(1)}% (MAE ${overallBest.mae.toFixed(2)})` : ""}</small>
-            </div>
-            <div>
-              <span className="eyebrow">LSTM / TFT (+1H)</span>
-              <strong>{latest ? `${formatValue(latest.predLstm)} / ${formatValue(latest.predTft)}` : "--"}</strong>
-              <small>{stMetrics ? `MAE ${stMetrics.lstmMae.toFixed(2)} / ${stMetrics.tftMae.toFixed(2)}` : ""}</small>
             </div>
           </div>
 
@@ -200,7 +195,7 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.full} formatter={(v, name) => [`${Number(v).toFixed(1)} µg/m³`, name]} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="observed" name="Observed (OpenAQ)" stroke="#1d2320" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="nbeats" name="V4_NBEATS" stroke="#2f6f5e" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="lstm" name="V4_LSTM" stroke="#2f6f5e" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="b0" name="B0 Persistence" stroke="#9aa09b" strokeWidth={1.4} strokeDasharray="4 4" dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -246,7 +241,7 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
       )}
 
       <p className="note span-2">
-        Phần trên hiển thị số liệu thời gian thực từ Open-Meteo cho 12 quận nội thành; phần dưới là kết quả kiểm thử và suy luận thực tế từ mô hình chuỗi tự huấn luyện của dự án (PyTorch V4 N-BEATS / LSTM / TFT) trên dữ liệu trạm OpenAQ Hà Nội.
+        Phần trên hiển thị số liệu thời gian thực từ Open-Meteo cho 12 quận nội thành; phần dưới là kết quả kiểm thử và suy luận thực tế từ mô hình chuỗi LSTM tự huấn luyện của dự án trên dữ liệu trạm OpenAQ Hà Nội.
       </p>
     </div>
   );

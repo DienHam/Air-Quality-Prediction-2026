@@ -192,6 +192,24 @@ Giá trị cao nhất trong train là 681,85 µg/m³ tại Minh Khai ngày 16/05
 
 Trong diagnostic của lần chạy V4 bổ sung, N-BEATS có MAE 9,160, bias −2,824 và dự báo thấp hơn thực tế ở 61,7% trong 791 target >55. Đây là artifact/run khác với số liệu phía trên (MAE 9,271; 61,4%), nên không gộp hai kết quả. Dù N-BEATS tốt hơn LSTM/TFT ở nhóm cao trong diagnostic, vẫn có xu hướng đánh thấp đỉnh; chưa có recall/false-negative theo ngưỡng cảnh báo để kết luận mức sẵn sàng vận hành.
 
+#### Biểu đồ chẩn đoán V4 bổ sung
+
+**MAE theo trạm:** so sánh B0 với LSTM, N-BEATS và TFT. Kết quả không đồng đều giữa các trạm; lợi ích nhỏ ở Lưu Quang Vũ và Minh Khai.
+
+![MAE test theo trạm của B0 và các mô hình V4 trong run data_test_v4](./data_test_v4/mae_by_station.png)
+
+**MAE theo giờ trong ngày:** sai số và mức cải thiện so với B0 thay đổi theo giờ.
+
+![MAE test theo giờ trong ngày của B0 và các mô hình V4 trong run data_test_v4](./data_test_v4/mae_by_hour.png)
+
+**Đường cong train/validation:** train MAE tiếp tục giảm trong khi validation MAE chững lại, dấu hiệu cần theo dõi về overfitting.
+
+![Đường cong train và validation MAE của các mô hình V4 trong run data_test_v4](./data_test_v4/training_curves.png)
+
+**Ví dụ dự báo:** 336 giờ hợp lệ cuối cùng tại OceanPark; biểu đồ minh họa mức độ bám theo quan trắc, không đại diện cho toàn bộ test set.
+
+![Dự báo PM2.5 t+1 tại OceanPark của B0 và các mô hình V4 trong run data_test_v4](./data_test_v4/forecast_sample_timeseries.png)
+
 Theo mức thay đổi so với persistence, mô hình chuỗi có thể kém B0 khi target gần như không đổi nhưng cải thiện khi biến động lớn; phần cải thiện vẫn để lại sai số đáng kể (N-BEATS MAE 12,284 khi thay đổi >10 µg/m³). Lưu Quang Vũ chỉ có 122 target OpenAQ test và lợi ích so với B0 rất nhỏ; Nguyễn Văn Cừ không có nhãn OpenAQ trong validation/test nên không thể kết luận hiệu năng tại đây. Khi gap OpenAQ vượt giới hạn fill, cửa sổ bị loại thay vì điền xa hoặc trộn nguồn.
 
 ### 7.3 Future holdout và giới hạn

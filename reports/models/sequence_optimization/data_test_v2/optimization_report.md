@@ -43,6 +43,34 @@ Theo trạm, checkpoint seed 123 cũng giảm MAE trên cả ba trạm trong t�
 | ĐHBK | 1.124 | 7,527 | 7,343 |
 | OceanPark | 1.339 | 6,262 | 6,197 |
 
+## Biểu đồ kết quả
+
+Các hình dưới đây là biểu đồ chẩn đoán được tạo cho lần chạy **N-BEATS seq48, seed 123**. Chúng minh họa kết quả của checkpoint ứng viên, không phải biểu đồ so sánh trực tiếp seq24 với seq48; so sánh định lượng seq24/seq48 dùng chung 3.741 target được trình bày trong các bảng phía trên.
+
+### Đường cong huấn luyện
+
+MAE train tiếp tục giảm, trong khi validation MAE chững lại và dao động nhẹ sau khoảng epoch 11. Checkpoint được lựa chọn theo validation MAE tốt nhất.
+
+![N-BEATS seq48 seed 123: MAE trên train và validation](./seq48_seed123/training_curves.png)
+
+### MAE theo trạm
+
+Biểu đồ cho thấy MAE của N-BEATS so với baseline persistence B0 tại từng trạm trong báo cáo đánh giá của run.
+
+![N-BEATS seq48 seed 123: MAE theo trạm so với B0](./seq48_seed123/mae_by_station.png)
+
+### MAE theo giờ trong ngày
+
+Sai số thay đổi theo giờ; N-BEATS có MAE thấp hơn B0 ở phần lớn các giờ trong biểu đồ. Đây là phân rã theo giờ của run, không thay thế phép so sánh ghép target seq24/seq48 ở bảng kết quả.
+
+![N-BEATS seq48 seed 123: MAE theo giờ trong ngày](./seq48_seed123/mae_by_hour.png)
+
+### Ví dụ chuỗi dự báo
+
+Ví dụ này hiển thị 336 giờ hợp lệ cuối cùng của trạm OceanPark: PM2.5 quan trắc, persistence B0 và dự báo N-BEATS. Đây là một đoạn minh họa, không đại diện cho toàn bộ test set.
+
+![N-BEATS seq48 seed 123: dự báo PM2.5 tại OceanPark](./seq48_seed123/forecast_sample_timeseries.png)
+
 ## Độ phủ và lựa chọn
 
 Seq24 có 3.880 target OpenAQ trong test; seq48 có 3.741, giảm **139 target (3,6%)** do yêu cầu lịch sử dài hơn. Vì vậy không dùng metric trên toàn bộ các test row để so trực tiếp; bảng trên đã ghép đúng timestamp/trạm. Trên tập ghép, seq48 cải thiện ở cả ba trạm, nhưng mức cải thiện khác nhau; DHBK vẫn có MAE cao nhất.

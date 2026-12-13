@@ -1,4 +1,4 @@
-"""End-to-end training pipeline for V4 sequence models (LSTM / N-BEATS / TFT)."""
+"""End-to-end training pipeline for V4 recurrent sequence models."""
 
 from __future__ import annotations
 
@@ -85,6 +85,8 @@ def _train_single_model(
         n_stations=n_stations,
         hidden_dim=args.hidden_dim,
         dropout=args.dropout,
+        num_layers=args.num_layers,
+        station_emb_dim=args.station_emb_dim,
         residual_from_b0=not args.no_residual_b0,
     ).to(device)
 
@@ -122,7 +124,7 @@ def _train_single_model(
             loss_vec = loss_fn(pred, y_b) * w_b
             loss = loss_vec.sum() / w_b.sum().clamp(min=1e-6)
             loss.backward()
-            nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            nn.utils.clip_grad_norm_(model.parameters(), max_norm=args.grad_clip_norm)
             optimizer.step()
 
             total_loss += float(loss_vec.sum().item())
@@ -155,14 +157,28 @@ def _train_single_model(
 
     model.load_state_dict(best_state)
     ckpt_path = models_dir / f"v4_{arch}_{args.dataset}.pt"
-    torch.save({"arch": arch, "state_dict": best_state, "best_epoch": best_epoch, "best_valid_mae": best_valid_mae}, ckpt_path)
+    torch.save(
+        {
+            "arch": arch,
+            "state_dict": best_state,
+            "best_epoch": best_epoch,
+            "best_valid_mae": best_valid_mae,
+            "hidden_dim": args.hidden_dim,
+            "num_layers": args.num_layers,
+            "station_emb_dim": args.station_emb_dim,
+            "dropout": args.dropout,
+            "grad_clip_norm": args.grad_clip_norm,
+            "residual_from_b0": not args.no_residual_b0,
+        },
+        ckpt_path,
+    )
     return model, history, best_epoch, best_valid_mae
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Train V4 sequence models (LSTM / N-BEATS / TFT) for PM2.5 t+1.")
+    parser = argparse.ArgumentParser(description="Train V4 recurrent sequence models (LSTM/GRU) for PM2.5 t+1.")
     parser.add_argument("--dataset", choices=["openaq", "mixed_six"], default="openaq")
-    parser.add_argument("--models", nargs="+", choices=["lstm", "nbeats", "tft"], default=["lstm", "nbeats", "tft"])
+    parser.add_argument("--models", nargs="+", choices=["lstm", "gru"], default=["lstm"])
     parser.add_argument("--seq-len", type=int, default=24)
     parser.add_argument("--window-mode", choices=["strict", "causal_ffill"], default="strict")
     parser.add_argument("--max-ffill-gap", type=int, default=2)
@@ -175,6 +191,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--clip-train-quantile", type=float, default=None)
     parser.add_argument("--owm-weight", type=float, default=0.25, help="Sample weight for non-OpenAQ rows in mixed_six train")
     parser.add_argument("--hidden-dim", type=int, default=64)
+    parser.add_argument("--num-layers", type=int, default=2, help="Number of stacked recurrent layers")
+    parser.add_argument("--station-emb-dim", type=int, default=8, help="Station embedding dimension")
     parser.add_argument("--dropout", type=float, default=0.2)
     parser.add_argument("--no-residual-b0", action="store_true")
     parser.add_argument("--loss", choices=["mae", "huber"], default="mae")
@@ -182,6 +200,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
+    parser.add_argument("--grad-clip-norm", type=float, default=1.0, help="Maximum gradient norm")
     parser.add_argument("--patience", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--data-dir", type=Path, default=Path("data/interim"))
@@ -191,6 +210,8 @@ def parse_args() -> argparse.Namespace:
     args = parser.parse_args()
     if args.no_exogenous and args.feature_set not in (None, "pm_only"):
         parser.error("--no-exogenous conflicts with --feature-set; use --feature-set pm_only.")
+    if not np.isfinite(args.grad_clip_norm) or args.grad_clip_norm <= 0:
+        parser.error("--grad-clip-norm must be a finite value greater than 0.")
     return args
 
 
