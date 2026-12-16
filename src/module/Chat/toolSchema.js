@@ -5,14 +5,14 @@ export const DASHBOARD_VIEWS = ["Overview", "Map", "Stations", "Air Quality", "F
 
 const station = {
   type: "string",
-  description: "Tên khu vực, ví dụ \"Cầu Giấy\" hoặc \"Hoan Kiem\". Bỏ trống để lấy cả Hà Nội."
+  description: "Tên trạm, ví dụ \"Nhân Chính\" hoặc \"DHBK\". Bỏ trống để lấy cả Hà Nội."
 };
 
 export const TOOL_DECLARATIONS = [
   {
     name: "get_current_readings",
     description:
-      "PM2.5 và PM10 hiện tại (µg/m³) của một khu vực, hoặc của cả 12 khu vực kèm trung bình Hà Nội nếu không truyền station.",
+      "PM2.5 và PM10 hiện tại (µg/m³) của một trạm, hoặc của tất cả các trạm kèm trung bình Hà Nội nếu không truyền station.",
     parametersJsonSchema: { type: "object", properties: { station }, additionalProperties: false }
   },
   {
@@ -30,17 +30,17 @@ export const TOOL_DECLARATIONS = [
   },
   {
     name: "get_forecast",
-    description: "Dự báo PM2.5 giờ tiếp theo (nguồn Open-Meteo) và mức thay đổi so với hiện tại.",
+    description: "PM2.5 giờ tiếp theo (nhãn t+1 trong dữ liệu crawl, chưa phải mô hình) và mức thay đổi so với hiện tại.",
     parametersJsonSchema: { type: "object", properties: { station }, additionalProperties: false }
   },
   {
     name: "rank_stations",
-    description: "Xếp hạng các khu vực theo PM2.5 hiện tại.",
+    description: "Xếp hạng các trạm theo PM2.5 mới nhất.",
     parametersJsonSchema: {
       type: "object",
       properties: {
         order: { type: "string", enum: ["highest", "lowest"], description: "highest = ô nhiễm nhất trước. Mặc định highest." },
-        limit: { type: "integer", minimum: 1, maximum: 12, description: "Số khu vực trả về. Mặc định 5." }
+        limit: { type: "integer", minimum: 1, maximum: 12, description: "Số trạm trả về. Mặc định 5." }
       },
       additionalProperties: false
     }

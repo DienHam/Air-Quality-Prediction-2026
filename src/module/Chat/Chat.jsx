@@ -6,7 +6,7 @@ import { TOOL_LABELS, runTool } from "./tools";
 import "./Chat.css";
 
 const SUGGESTIONS = [
-  "Khu vực nào đang cao nhất?",
+  "Trạm nào đang cao nhất?",
   "PM2.5 trung bình Hà Nội?",
   "Dự báo giờ tới",
   "Có nên ra ngoài không?"
@@ -40,7 +40,7 @@ function reply(question, { stations, selected, nearest, outside }) {
   const named = stations.find((s) => q.includes(normalize(s.name)));
 
   if (outside && !named && !q.includes("ha noi") && hasAny(q, PERSONAL)) {
-    return "Mình chỉ hỗ trợ Hà Nội, và bạn đang ở ngoài Hà Nội nên mình không có số liệu cho chỗ bạn. Bạn có thể hỏi về một khu vực cụ thể của Hà Nội, ví dụ “Cầu Giấy thế nào?”.";
+    return "Mình chỉ hỗ trợ Hà Nội, và bạn đang ở ngoài Hà Nội nên mình không có số liệu cho chỗ bạn. Bạn có thể hỏi về một khu vực cụ thể của Hà Nội, ví dụ “Nhân Chính thế nào?”.";
   }
   const target = named ?? nearest ?? selected;
   const where = (s) => (s === nearest && !named ? `${s.name} (khu vực gần bạn nhất)` : s.name);
@@ -58,7 +58,7 @@ function reply(question, { stations, selected, nearest, outside }) {
     if (now == null || next == null) return `Chưa có số liệu dự báo cho ${target?.name ?? "khu vực này"}.`;
     const diff = Number(next) - Number(now);
     const trend = Math.abs(diff) < 0.5 ? "gần như không đổi" : diff > 0 ? `tăng ${diff.toFixed(1)}` : `giảm ${Math.abs(diff).toFixed(1)}`;
-    return `Giờ tới tại ${where(target)}, PM2.5 dự kiến khoảng ${next} µg/m³ (${trend} so với hiện tại ${now}).\nSố liệu dự báo lấy từ Open-Meteo.`;
+    return `Giờ tới tại ${where(target)}, PM2.5 dự kiến khoảng ${next} µg/m³ (${trend} so với hiện tại ${now}).\nSố liệu t+1 lấy từ nhãn crawl (pm25_next).`;
   }
 
   if (hasAny(q, ["cao nhat", "te nhat", "o nhiem nhat", "nhieu bui nhat", "highest"])) {
@@ -103,7 +103,7 @@ function reply(question, { stations, selected, nearest, outside }) {
 
   if (hasAny(q, ["cam on", "thanks"])) return "Không có gì! Cần xem thêm gì cứ hỏi mình nhé.";
 
-  return "Mình chưa hiểu câu này. Bạn có thể hỏi về một khu vực (ví dụ “Cầu Giấy”), mức cao nhất/thấp nhất, trung bình, dự báo giờ tới hoặc lời khuyên khi ra ngoài.";
+  return "Mình chưa hiểu câu này. Bạn có thể hỏi về một khu vực (ví dụ “Nhân Chính”), mức cao nhất/thấp nhất, trung bình, dự báo giờ tới hoặc lời khuyên khi ra ngoài.";
 }
 
 function LocationBar({ location, onShow }) {
@@ -164,7 +164,7 @@ export default function Chat({ stations, selected, city, cityAvg, lastUpdate, vi
     {
       id: 0,
       from: "bot",
-      text: "Xin chào! Mình trả lời về chất lượng không khí 12 khu vực Hà Nội dựa trên số liệu đang hiển thị. Thử một gợi ý bên dưới nhé."
+      text: "Xin chào! Mình trả lời về chất lượng không khí tại các trạm OpenAQ Hà Nội dựa trên số liệu crawl đang hiển thị. Thử một gợi ý bên dưới nhé."
     }
   ]);
   const [draft, setDraft] = useState("");

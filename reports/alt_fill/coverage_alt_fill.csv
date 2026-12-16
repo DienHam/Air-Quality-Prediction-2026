@@ -1,0 +1,4 @@
+location_id,station,hours,openaq_coverage,openweather_fills_gaps,coverage_if_owm_fill,coverage_if_owm_then_cams,meets_60_with_owm,meets_60_openaq_only,source_counts
+2161306,Minh Khai,10104,0.1727,8133,0.9776,1.0,True,False,"{'openweather': 8133, 'openaq': 1745, 'cams_openmeteo': 226}"
+2161292,Luu Quang Vu,10104,0.3999,5866,0.9805,1.0,True,False,"{'openweather': 5866, 'openaq': 4041, 'cams_openmeteo': 197}"
+4946811,Nguyen Van Cu,10104,0.5738,4145,0.9841,1.0,True,False,"{'openaq': 5798, 'openweather': 4145, 'cams_openmeteo': 161}"

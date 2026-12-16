@@ -32,7 +32,7 @@ function findStation(ctx, name) {
   const key = normalizeName(name);
   const station = ctx.stationValues.find((s) => normalizeName(s.name) === key);
   if (station) return { station };
-  return { error: `Không có khu vực "${name}". Các khu vực: ${ctx.stationValues.map((s) => s.name).join(", ")}.` };
+  return { error: `Không có trạm "${name}". Các trạm hiện có: ${ctx.stationValues.map((s) => s.name).join(", ")}.` };
 }
 
 /** Facts the model tends to drop from the prompt are attached to the data it quotes. */
@@ -102,7 +102,7 @@ const TOOLS = {
     const stats = summarize(points);
     if (!stats) return { error: "Chưa có số liệu lịch sử." };
     return {
-      scope: station ? station.name : "Hà Nội (trung bình 12 khu vực)",
+      scope: station ? station.name : `Hà Nội (trung bình ${ctx.stationValues.length} trạm)`,
       window_hours: span,
       unit: "µg/m³",
       ...stats,
@@ -113,7 +113,7 @@ const TOOLS = {
   get_forecast(ctx, { station: name }) {
     const { station, error } = findStation(ctx, name);
     if (error) return { error };
-    const source = "Open-Meteo (chưa phải mô hình của nhóm)";
+    const source = "nhãn t+1 (pm25_next) trong dữ liệu crawl OpenAQ, chưa phải mô hình của nhóm";
     if (station) {
       if (station.pm25 == null || station.nextHourPM25 == null) return { error: `Chưa có dự báo cho ${station.name}.` };
       return {
@@ -131,7 +131,7 @@ const TOOLS = {
       .map((s) => s.nextHourPM25 - s.pm25);
     if (ctx.city.avg25 == null || ctx.city.avgNext == null) return { error: "Chưa có dự báo." };
     return {
-      scope: "Hà Nội (trung bình 12 khu vực)",
+      scope: `Hà Nội (trung bình ${ctx.stationValues.length} trạm)`,
       now: round(ctx.city.avg25),
       next_hour: round(ctx.city.avgNext),
       change: round(ctx.city.avgNext - ctx.city.avg25),
@@ -200,7 +200,7 @@ export const TOOL_LABELS = {
   get_current_readings: "Đang đọc số liệu hiện tại…",
   get_history_stats: "Đang xem lịch sử…",
   get_forecast: "Đang xem dự báo…",
-  rank_stations: "Đang xếp hạng khu vực…",
+  rank_stations: "Đang xếp hạng các trạm…",
   get_insights: "Đang tổng hợp nhận định…",
   get_health_advice: "Đang tra lời khuyên sức khỏe…",
   control_dashboard: "Đang mở giao diện…"

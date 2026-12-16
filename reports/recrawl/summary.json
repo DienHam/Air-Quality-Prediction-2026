@@ -1,0 +1,66 @@
+{
+  "start": "2025-10-01",
+  "end": "2026-11-25",
+  "expected_hours_per_station": 10104,
+  "stations": 6,
+  "train_stations": 3,
+  "rows": 60624,
+  "model_v1_rows": 26490,
+  "s3_files": 1936,
+  "coverage": [
+    {
+      "location_id": 2161306,
+      "name": "Minh Khai",
+      "pm25_coverage": 0.1727,
+      "n_gaps": 150,
+      "max_gap_hours": 2808,
+      "in_train": false,
+      "n_files": 182
+    },
+    {
+      "location_id": 2161292,
+      "name": "Luu Quang Vu",
+      "pm25_coverage": 0.3999,
+      "n_gaps": 195,
+      "max_gap_hours": 859,
+      "in_train": false,
+      "n_files": 297
+    },
+    {
+      "location_id": 4946811,
+      "name": "Nguyen Van Cu",
+      "pm25_coverage": 0.5738,
+      "n_gaps": 104,
+      "max_gap_hours": 3198,
+      "in_train": false,
+      "n_files": 262
+    },
+    {
+      "location_id": 4946812,
+      "name": "Nhan Chinh",
+      "pm25_coverage": 0.9454,
+      "n_gaps": 58,
+      "max_gap_hours": 95,
+      "in_train": true,
+      "n_files": 410
+    },
+    {
+      "location_id": 4946813,
+      "name": "DHBK",
+      "pm25_coverage": 0.9139,
+      "n_gaps": 144,
+      "max_gap_hours": 160,
+      "in_train": true,
+      "n_files": 410
+    },
+    {
+      "location_id": 6123215,
+      "name": "OceanPark",
+      "pm25_coverage": 0.874,
+      "n_gaps": 44,
+      "max_gap_hours": 925,
+      "in_train": true,
+      "n_files": 375
+    }
+  ]
+}

@@ -5,9 +5,9 @@ import Orbit from "./Orbit";
 import "./Landing.css";
 
 const FEATURES = [
-  { Icon: IconMap, title: "Bản đồ và heatmap", text: "Bụi mịn PM2.5 của 12 khu vực nội thành, phủ màu liên tục lên bản đồ để thấy chỗ nào đang nặng." },
+      { Icon: IconMap, title: "Bản đồ và heatmap", text: "Bụi mịn PM2.5 tại các trạm OpenAQ, phủ màu liên tục lên bản đồ để thấy chỗ nào đang nặng." },
   { Icon: IconForecast, title: "Dự báo giờ tới", text: "Giờ sau tăng hay giảm so với bây giờ, từng khu vực một, kèm biểu đồ đo thực tế và dự báo." },
-  { Icon: IconHistory, title: "Lịch sử 7 ngày", text: "Xem lại theo giờ, so với mức trung bình cả thành phố, và tải về CSV để tự phân tích." },
+  { Icon: IconHistory, title: "Lịch sử 30 ngày", text: "Xem lại theo giờ, so với mức trung bình các trạm, và tải về CSV để tự phân tích." },
   { Icon: IconSpark, title: "Trợ lý hỏi đáp", text: "Hỏi “khu nào cao nhất”, “có nên ra ngoài không” và nhận câu trả lời từ số liệu đang hiển thị." }
 ];
 
@@ -101,13 +101,17 @@ export default function Landing({ user, onStart, onLogin }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // One small request so the hero can show today's real number for Hoan Kiem.
+  // Hero chip reads the crawled OpenAQ snapshot (default / Nhan Chinh).
   useEffect(() => {
     let cancelled = false;
-    fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=21.0285&longitude=105.8542&current=pm2_5&timezone=Asia%2FBangkok")
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((data) => {
-        if (!cancelled && data?.current?.pm2_5 != null) setLive(data.current.pm2_5);
+    Promise.all([fetch("/data/stations.json"), fetch("/data/air.json")])
+      .then(async ([stationsRes, airRes]) => {
+        if (!stationsRes.ok || !airRes.ok) throw new Error("static data");
+        const meta = await stationsRes.json();
+        const air = await airRes.json();
+        const id = meta.defaultStationId ?? 4946812;
+        const row = air[String(id)];
+        if (!cancelled && row?.pm25 != null) setLive(row.pm25);
       })
       .catch(() => {});
     return () => {
@@ -143,7 +147,7 @@ export default function Landing({ user, onStart, onLogin }) {
             Hà Nội thở thế nào <em>hôm nay?</em>
           </h1>
           <p>
-            PM2.5 từng giờ ở 12 khu vực, bản đồ nhiệt bụi mịn và một trợ lý để hỏi trước khi bạn bước ra đường.
+            PM2.5 từng giờ tại các trạm OpenAQ Hà Nội, bản đồ nhiệt bụi mịn và một trợ lý để hỏi trước khi bạn bước ra đường.
           </p>
           <div className="lp-actions">
             <button type="button" className="lp-cta" onClick={onStart}>
@@ -157,7 +161,7 @@ export default function Landing({ user, onStart, onLogin }) {
         <div className="lp-live" aria-live="polite">
           <span className="lp-live-dot" style={{ background: live == null ? "#9aa09b" : status.color }} />
           <div>
-            <small>Hoàn Kiếm, ngay bây giờ</small>
+            <small>Trạm OpenAQ · số đo chốt crawl</small>
             <strong>
               {live == null ? "Đang tải…" : <>{formatValue(live)} <span>µg/m³</span> · {status.label}</>}
             </strong>
@@ -176,11 +180,11 @@ export default function Landing({ user, onStart, onLogin }) {
           <p>
             Đồ án dự báo nồng độ PM2.5 ở giờ tiếp theo tại Hà Nội từ số đo theo giờ. Kết quả dùng để cảnh báo ngắn hạn, không thay thế trạm quan trắc.
           </p>
-          <p>Dữ liệu hiện lấy từ Open-Meteo cho 12 khu vực nội thành và làm mới mỗi 30 phút.</p>
+          <p>Dashboard đang đọc snapshot crawl OpenAQ (6 trạm, 30 ngày gần nhất), không gọi Open-Meteo live.</p>
           <dl className="lp-facts">
-            <div><dt>12</dt><dd>khu vực</dd></div>
-            <div><dt>7</dt><dd>ngày lịch sử</dd></div>
-            <div><dt>+1h</dt><dd>dự báo</dd></div>
+            <div><dt>6</dt><dd>trạm OpenAQ</dd></div>
+            <div><dt>30</dt><dd>ngày lịch sử</dd></div>
+            <div><dt>+1h</dt><dd>nhãn t+1</dd></div>
           </dl>
         </Reveal>
 
@@ -235,7 +239,7 @@ export default function Landing({ user, onStart, onLogin }) {
             <div className="lp-wide-shade" />
             <div className="lp-wide-text">
               <h3>Số liệu rõ nguồn, nói đúng giới hạn</h3>
-              <p>Dự báo hiện lấy từ Open-Meteo, chưa phải mô hình tự huấn luyện của dự án. Điều đó được ghi rõ ngay trong giao diện.</p>
+              <p>Nhãn giờ tới lấy từ crawl (pm25_next), chưa phải mô hình đã train của dự án. Điều đó được ghi rõ ngay trong giao diện.</p>
             </div>
           </Reveal>
         </div>
@@ -278,7 +282,7 @@ export default function Landing({ user, onStart, onLogin }) {
       <footer className="lp-footer">
         <div>
           <strong>Hanoi Air · Air Quality Prediction 2026</strong>
-          <p>Dữ liệu: Open-Meteo Air Quality API. Bản đồ: OpenStreetMap contributors.</p>
+          <p>Dữ liệu: OpenAQ archive + export crawl. Bản đồ: OpenStreetMap contributors.</p>
         </div>
         <p>
           Ảnh từ Wikimedia Commons (CC0): Hanoi skyline with Ba Vi Mountain, Hoan Kiem Lake (DSC03685), Long Bien Bridge, One Pillar Pagoda (DSC03500), Flower market (DSC03681).
