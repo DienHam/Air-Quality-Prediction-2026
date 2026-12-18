@@ -15,7 +15,26 @@ dist-ssr
 # Local crawl artifacts and secrets (exported JSON lives in public/data)
 data/raw/
 .env
+.env.*
+!.env.example
 .envrc
+*.pem
+*.key
+*credentials*.json
+*secret*
+
+# Heavy / downloaded datasets and parquet artifacts
+*.parquet
+Data v2-*/
+data/interim/splits_v2/
+
+# Old archives and superseded V3 draft runs (keep V3-Clean + extra_checks)
+archive_old/
+archive_v2/
+reports/v3_unified/
+scripts/run_v3_smoke_test.py
+scripts/run_v3_v1_linear.py
+scripts/run_v3_v2_lgbm.py
 
 # Python ML environment & caches
 .venv/
@@ -34,5 +53,5 @@ catboost_info/
 *.sln
 *.sw?
 
-# Trained binary model weights (reproducible via scripts/run_all.py)
+# Trained binary model weights (reproducible via scripts)
 /models/
