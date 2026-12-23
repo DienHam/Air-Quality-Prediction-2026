@@ -1,0 +1,247 @@
+{
+  "n_strict": 4424,
+  "quantiles": {
+    "b0_median": 5.4,
+    "ens_median": 3.78,
+    "b0_p95": 25.13,
+    "ens_p95": 17.31,
+    "b0_gt25_pct": 5.15,
+    "ens_gt25_pct": 1.47
+  },
+  "by_concentration_tier": [
+    {
+      "tier": "0 - 25 ug/m3 (Tot)",
+      "n": 1526,
+      "b0_mae": 6.46,
+      "xgb_mae": 4.28,
+      "cat_mae": 4.31,
+      "ens_mae": 4.27,
+      "skill_ens_pct": 33.9,
+      "bias_ens": 2.14
+    },
+    {
+      "tier": "25 - 50 ug/m3 (Trung binh)",
+      "n": 1877,
+      "b0_mae": 7.2,
+      "xgb_mae": 5.16,
+      "cat_mae": 5.13,
+      "ens_mae": 5.12,
+      "skill_ens_pct": 28.8,
+      "bias_ens": -0.46
+    },
+    {
+      "tier": "50 - 80 ug/m3 (Kem)",
+      "n": 769,
+      "b0_mae": 9.84,
+      "xgb_mae": 7.12,
+      "cat_mae": 7.02,
+      "ens_mae": 7.05,
+      "skill_ens_pct": 28.4,
+      "bias_ens": -1.97
+    },
+    {
+      "tier": "> 80 ug/m3 (Xau)",
+      "n": 252,
+      "b0_mae": 15.54,
+      "xgb_mae": 12.37,
+      "cat_mae": 12.24,
+      "ens_mae": 12.25,
+      "skill_ens_pct": 21.1,
+      "bias_ens": -7.34
+    }
+  ],
+  "by_1h_jump_bucket": [
+    {
+      "bucket": "<= 5 ug/m3 (On dinh)",
+      "n": 2105,
+      "share_pct": 47.6,
+      "b0_mae": 2.2,
+      "xgb_mae": 2.88,
+      "cat_mae": 2.86,
+      "ens_mae": 2.84,
+      "skill_ens_pct": -29.0,
+      "err_share_pct": 24.3
+    },
+    {
+      "bucket": "5 - 15 ug/m3 (Bien dong vua)",
+      "n": 1646,
+      "share_pct": 37.2,
+      "b0_mae": 8.81,
+      "xgb_mae": 5.57,
+      "cat_mae": 5.52,
+      "ens_mae": 5.52,
+      "skill_ens_pct": 37.3,
+      "err_share_pct": 36.9
+    },
+    {
+      "bucket": "15 - 25 ug/m3 (Bien dong manh)",
+      "n": 445,
+      "share_pct": 10.1,
+      "b0_mae": 19.2,
+      "xgb_mae": 11.02,
+      "cat_mae": 11.03,
+      "ens_mae": 11.01,
+      "skill_ens_pct": 42.7,
+      "err_share_pct": 19.9
+    },
+    {
+      "bucket": "> 25 ug/m3 (Dot bien manh)",
+      "n": 228,
+      "share_pct": 5.2,
+      "b0_mae": 31.35,
+      "xgb_mae": 20.43,
+      "cat_mae": 20.47,
+      "ens_mae": 20.45,
+      "skill_ens_pct": 34.8,
+      "err_share_pct": 18.9
+    }
+  ],
+  "top50_worst_errors": {
+    "min_abs_err_in_top50": 26.89,
+    "by_station": {
+      "OceanPark": 27,
+      "DHBK": 18,
+      "Minh Khai": 5
+    },
+    "night_00_05_count": 27,
+    "hour_counts_top3": {
+      "0": 12,
+      "6": 5,
+      "7": 4
+    },
+    "under_predict_count": 28,
+    "over_predict_count": 22,
+    "top10_examples": [
+      {
+        "hour": "2026-10-15 08:00:00+07:00",
+        "station": "Minh Khai",
+        "pm25_now": 101.3,
+        "target_next": 53.5,
+        "xgb_pred": 103.8,
+        "cat_pred": 101.9,
+        "ens_pred": 103.1,
+        "ens_err": 49.6,
+        "wind_speed_10m": 5.2,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 69.3
+      },
+      {
+        "hour": "2026-10-15 02:00:00+07:00",
+        "station": "Minh Khai",
+        "pm25_now": 94.2,
+        "target_next": 47.3,
+        "xgb_pred": 96.5,
+        "cat_pred": 93.9,
+        "ens_pred": 95.4,
+        "ens_err": 48.2,
+        "wind_speed_10m": 5.2,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 78.1
+      },
+      {
+        "hour": "2026-11-12 00:00:00+07:00",
+        "station": "DHBK",
+        "pm25_now": 50.9,
+        "target_next": 100.2,
+        "xgb_pred": 53.4,
+        "cat_pred": 51.0,
+        "ens_pred": 52.4,
+        "ens_err": -47.7,
+        "wind_speed_10m": 4.9,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 49.4
+      },
+      {
+        "hour": "2026-10-11 20:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 116.5,
+        "target_next": 72.6,
+        "xgb_pred": 117.6,
+        "cat_pred": 114.7,
+        "ens_pred": 116.5,
+        "ens_err": 43.9,
+        "wind_speed_10m": 12.7,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 62.0
+      },
+      {
+        "hour": "2026-10-12 07:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 111.0,
+        "target_next": 135.9,
+        "xgb_pred": 95.5,
+        "cat_pred": 96.6,
+        "ens_pred": 95.9,
+        "ens_err": -40.0,
+        "wind_speed_10m": 5.2,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 64.5
+      },
+      {
+        "hour": "2026-10-09 03:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 92.5,
+        "target_next": 133.3,
+        "xgb_pred": 93.3,
+        "cat_pred": 97.1,
+        "ens_pred": 94.8,
+        "ens_err": -38.5,
+        "wind_speed_10m": 3.5,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 67.7
+      },
+      {
+        "hour": "2026-10-17 06:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 71.6,
+        "target_next": 109.2,
+        "xgb_pred": 71.6,
+        "cat_pred": 70.7,
+        "ens_pred": 71.3,
+        "ens_err": -37.9,
+        "wind_speed_10m": 1.7,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 36.7
+      },
+      {
+        "hour": "2026-10-12 18:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 46.9,
+        "target_next": 91.5,
+        "xgb_pred": 54.3,
+        "cat_pred": 54.1,
+        "ens_pred": 54.2,
+        "ens_err": -37.3,
+        "wind_speed_10m": 7.5,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 39.5
+      },
+      {
+        "hour": "2026-10-21 18:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 37.1,
+        "target_next": 75.4,
+        "xgb_pred": 38.2,
+        "cat_pred": 38.0,
+        "ens_pred": 38.1,
+        "ens_err": -37.3,
+        "wind_speed_10m": 4.0,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 36.3
+      },
+      {
+        "hour": "2026-11-14 21:00:00+07:00",
+        "station": "OceanPark",
+        "pm25_now": 86.0,
+        "target_next": 113.2,
+        "xgb_pred": 76.0,
+        "cat_pred": 77.6,
+        "ens_pred": 76.6,
+        "ens_err": -36.6,
+        "wind_speed_10m": 6.8,
+        "precipitation": 0.0,
+        "pure_others_mean_pm25": 49.4
+      }
+    ]
+  }
+}
