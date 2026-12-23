@@ -17,6 +17,12 @@ data/raw/
 .env
 .envrc
 
+# Python ML environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+catboost_info/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -27,3 +33,9 @@ data/raw/
 *.njsproj
 *.sln
 *.sw?
+
+# Trained binary model weights (keep tracked V1/V2/V3 JSON/CBM releases & README; ignore duplicate UBJ/temp files)
+/models/*
+!/models/README.md
+!/models/xgb_v*.json
+!/models/cat_v*.cbm
