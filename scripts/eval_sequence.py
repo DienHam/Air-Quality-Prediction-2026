@@ -137,6 +137,35 @@ def generate_reports(
     }
 
 
+def generate_valid_only_reports(
+    valid_summary: pd.DataFrame,
+    histories: dict[str, list[dict]],
+    audit: dict,
+    feature_names: list[str],
+    run_args: dict,
+    out_dir: Path,
+) -> pd.DataFrame:
+    """Save validation-only metrics, metadata JSON, and training curves without touching test."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    valid_summary.to_csv(out_dir / "metrics_valid.csv", index=False)
+
+    metadata = {
+        "audit": audit,
+        "features": feature_names,
+        "run_args": run_args,
+        "git_commit": _git_commit_hash(),
+        "versions": {
+            "torch": torch.__version__,
+            "pandas": pd.__version__,
+            "numpy": np.__version__,
+            "scikit_learn": sklearn.__version__,
+        },
+    }
+    (out_dir / "run_metadata.json").write_text(json.dumps(metadata, indent=2, default=str), encoding="utf-8")
+    _plot_training_curves(histories, out_dir / "training_curves.png")
+    return valid_summary
+
+
 def _plot_training_curves(histories: dict[str, list[dict]], path: Path) -> None:
     if not histories:
         return

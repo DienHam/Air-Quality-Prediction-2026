@@ -150,9 +150,9 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
         <article className="card span-2">
           <div className="card-head">
             <div>
-              <span className="eyebrow">SELF-TRAINED SEQUENCE MODEL · {v4Data.bestModel} (SEQ {v4Data.seqLen}H)</span>
+              <span className="eyebrow">SELF-TRAINED SEQUENCE MODEL · {v4Data.bestModel}</span>
               <h3>Dự báo chuỗi thời gian PyTorch — {v4Station.name}</h3>
-              <p>Dự báo từ checkpoint đã train trên 3 trạm OpenAQ; không thay thế dữ liệu realtime của 12 khu vực bên trên.</p>
+              <p>Mô hình đọc {v4Data.seqLen} giờ gần nhất để dự báo giờ tiếp theo. Đây là kết quả trên dữ liệu đã lưu, không phải dự báo trực tiếp.</p>
             </div>
             <select
               className="select"
@@ -166,22 +166,22 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
 
           <div className="stat-row">
             <div>
-              <span className="eyebrow">SNAPSHOT +1H (LSTM)</span>
-              <strong>{latest ? `${formatValue(latest.currentPm25)} → ${formatValue(latest.predLstm)}` : "--"}</strong>
+              <span className="eyebrow">LATEST DATA → +1H</span>
+              <strong>{latest ? `${formatValue(latest.currentPm25)} → ${formatValue(latest.pred)}` : "--"}</strong>
               <small>
                 {latest
-                  ? `${latest.deltaLstm > 0 ? "+" : ""}${latest.deltaLstm.toFixed(1)} µg/m³ · ${timeParts(latest.targetHour).full}`
+                  ? `${latest.delta > 0 ? "+" : ""}${latest.delta.toFixed(1)} µg/m³ · ${timeParts(latest.targetHour).full}`
                   : "Chưa có cửa sổ hợp lệ"}
               </small>
             </div>
             <div>
               <span className="eyebrow">STATION TEST MAE</span>
-              <strong>{stMetrics ? `${stMetrics.lstmMae.toFixed(2)} µg/m³` : "--"}</strong>
+              <strong>{stMetrics ? `${stMetrics.mae.toFixed(2)} µg/m³` : "--"}</strong>
               <small>{stMetrics ? `B0 persistence: ${stMetrics.b0Mae.toFixed(2)} (n=${stMetrics.n})` : ""}</small>
             </div>
             <div>
               <span className="eyebrow">SKILL VS B0</span>
-              <strong>{stMetrics ? `+${(stMetrics.lstmSkill * 100).toFixed(1)}%` : "--"}</strong>
+              <strong>{stMetrics ? `+${(stMetrics.skillVsB0 * 100).toFixed(1)}%` : "--"}</strong>
               <small>{overallBest ? `Toàn tập: +${(overallBest.skillVsB0 * 100).toFixed(1)}% (MAE ${overallBest.mae.toFixed(2)})` : ""}</small>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(_, p) => p?.[0]?.payload?.full} formatter={(v, name) => [`${Number(v).toFixed(1)} µg/m³`, name]} />
                 <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="observed" name="Observed (OpenAQ)" stroke="#1d2320" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="lstm" name="V4_LSTM" stroke="#2f6f5e" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="pred" name={v4Data.bestModel} stroke="#2f6f5e" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="b0" name="B0 Persistence" stroke="#9aa09b" strokeWidth={1.4} strokeDasharray="4 4" dot={false} />
               </LineChart>
             </ResponsiveContainer>
@@ -207,8 +207,8 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
         <article className="card span-2">
           <div className="card-head">
             <div>
-              <h3>Đối chiếu mô hình chuỗi V4 vs tham khảo bảng V1/V2</h3>
-              <p>Đánh giá trên cùng tập test OpenAQ thuần (n = {v4Data.benchmark[0]?.n}, ngưỡng từ sau 23/09/2026)</p>
+              <h3>So sánh mô hình với mốc B0</h3>
+              <p>Cùng {v4Data.benchmark[0]?.n} giờ test OpenAQ tại 3 trạm, sau 23/09/2026</p>
             </div>
           </div>
           <div className="table-wrap">
@@ -241,7 +241,7 @@ export default function Forecast({ city, stationValues, selectedId, onSelect, ci
       )}
 
       <p className="note span-2">
-        Phần trên hiển thị số liệu thời gian thực từ Open-Meteo cho 12 quận nội thành; phần dưới là kết quả kiểm thử và suy luận thực tế từ mô hình chuỗi LSTM tự huấn luyện của dự án trên dữ liệu trạm OpenAQ Hà Nội.
+        Phần trên hiển thị số liệu thời gian thực từ Open-Meteo cho 12 quận nội thành; phần dưới là kết quả kiểm thử và suy luận trên dữ liệu đã lưu từ mô hình GRU tự huấn luyện của dự án, với số đo trạm OpenAQ Hà Nội.
       </p>
     </div>
   );

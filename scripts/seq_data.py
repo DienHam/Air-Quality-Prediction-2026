@@ -327,7 +327,7 @@ def run_leakage_checks(
         assert tr_m["target_hour"].max() < va_m["target_hour"].min()
     if len(va_m) > 0 and len(te_m) > 0:
         assert va_m["target_hour"].max() < te_m["target_hour"].min()
-    checks.append("Strict temporal ordering of target_hour across train < valid < test verified.")
+    checks.append("Strict temporal ordering across populated splits (train < valid < test where present) verified.")
 
     for sp_name, sp in (("train", prepared.train), ("valid", prepared.valid), ("test", prepared.test)):
         if len(sp.y) == 0:
@@ -355,6 +355,7 @@ def load_sequence_dataset(
     split_dir: Path | str | None = None,
     feature_set: str | None = None,
     pm25_input_source: str = "auto",
+    include_test_split: bool = True,
 ) -> PreparedDataset:
     """Load parquet, build causal windows, and scale using train only."""
     data_dir = Path(data_dir)
@@ -377,7 +378,8 @@ def load_sequence_dataset(
         valid_end_ts = pd.Timestamp(cut_points["valid_end"])
 
         split_frames = []
-        for split_name in ("train", "valid", "test"):
+        split_names = ("train", "valid") if not include_test_split else ("train", "valid", "test")
+        for split_name in split_names:
             split_path = split_dir / f"{split_name}.parquet"
             if not split_path.is_file():
                 raise FileNotFoundError(f"Required {split_name} split not found: {split_path}")
@@ -524,7 +526,7 @@ def load_sequence_dataset(
     audit = {
         "source_file": str(path).replace("\\", "/"),
         "provided_split_files": (
-            [str(Path(split_dir) / f"{name}.parquet").replace("\\", "/") for name in ("train", "valid", "test")]
+            [str(Path(split_dir) / f"{name}.parquet").replace("\\", "/") for name in split_names]
             if split_dir is not None
             else None
         ),

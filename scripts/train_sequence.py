@@ -15,7 +15,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from eval_sequence import compute_metrics, generate_reports
+from eval_sequence import compute_metrics, generate_reports, generate_valid_only_reports
 from seq_data import DEFAULT_TRAIN_END, DEFAULT_VALID_END, SplitData, load_sequence_dataset
 from seq_models import build_sequence_model
 
@@ -66,6 +66,36 @@ def _predict(model: nn.Module, loader: DataLoader, device: torch.device) -> np.n
     return np.concatenate(preds, axis=0)
 
 
+def _metrics_rows(split_name, y, b0, pred, is_oaq, model):
+    rows = []
+    for label, mask in (("all", np.ones(len(y), dtype=bool)), ("openaq_only", is_oaq)):
+        if not mask.any():
+            continue
+        yy, bb, pp = y[mask], b0[mask], pred[mask]
+        b0_res = compute_metrics(yy, bb)
+        res = compute_metrics(yy, pp, mae_b0=b0_res["mae"])
+        rows.append({
+            "split": split_name, "subset": label, "model": model,
+            "n": int(mask.sum()), "mae": res["mae"], "rmse": res["rmse"],
+            "skill_vs_b0": res["skill_vs_b0"], "b0_mae": b0_res["mae"],
+        })
+    return rows
+
+
+def _concat_splits(a: SplitData, b: SplitData) -> SplitData:
+    """Concatenate two splits (used when test is added to the training split)."""
+    return SplitData(
+        X=np.concatenate([a.X, b.X], axis=0),
+        station_idx=np.concatenate([a.station_idx, b.station_idx], axis=0),
+        y=np.concatenate([a.y, b.y], axis=0),
+        b0=np.concatenate([a.b0, b.b0], axis=0),
+        b1=np.concatenate([a.b1, b.b1], axis=0),
+        b2_3h=np.concatenate([a.b2_3h, b.b2_3h], axis=0),
+        b2_24h=np.concatenate([a.b2_24h, b.b2_24h], axis=0),
+        meta=pd.concat([a.meta, b.meta], ignore_index=True),
+    )
+
+
 def _train_single_model(
     arch: str,
     train_split: SplitData,
@@ -74,6 +104,7 @@ def _train_single_model(
     args: argparse.Namespace,
     device: torch.device,
     models_dir: Path,
+    init_from: Path | None = None,
 ) -> tuple[nn.Module, list[dict], int, float]:
     """Train one sequence architecture with early stopping on valid MAE."""
     set_seed(args.seed)
@@ -89,6 +120,11 @@ def _train_single_model(
         station_emb_dim=args.station_emb_dim,
         residual_from_b0=not args.no_residual_b0,
     ).to(device)
+
+    if init_from is not None:
+        init_ckpt = torch.load(init_from, map_location=device)
+        model.load_state_dict(init_ckpt["state_dict"], strict=True)
+        print(f"Initialized {arch.upper()} from {init_from} (best_valid_mae={init_ckpt.get('best_valid_mae', float('nan')):.6f})")
 
     train_loader = _make_loader(train_split, args.batch_size, shuffle=True, owm_weight=args.owm_weight)
     valid_loader = _make_loader(valid_split, args.batch_size, shuffle=False)
@@ -206,8 +242,26 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data-dir", type=Path, default=Path("data/interim"))
     parser.add_argument("--split-dir", type=Path, default=None, help="Use prepared train/valid/test parquet files.")
     parser.add_argument("--models-dir", type=Path, default=Path("models"))
+    parser.add_argument(
+        "--init-from",
+        type=Path,
+        default=None,
+        help="Optional checkpoint to initialize weights from before fine-tuning.",
+    )
     parser.add_argument("--out-dir", type=Path, default=Path("reports/models"))
+    parser.add_argument(
+        "--train-valid-only",
+        action="store_true",
+        help="Read and use only train/valid splits; do not load or evaluate test data.",
+    )
+    parser.add_argument(
+        "--include-test-in-train",
+        action="store_true",
+        help="Append the test split to the training split (test is no longer a holdout).",
+    )
     args = parser.parse_args()
+    if args.train_valid_only and args.split_dir is None:
+        parser.error("--train-valid-only requires --split-dir so the test split can be excluded.")
     if args.no_exogenous and args.feature_set not in (None, "pm_only"):
         parser.error("--no-exogenous conflicts with --feature-set; use --feature-set pm_only.")
     if not np.isfinite(args.grad_clip_norm) or args.grad_clip_norm <= 0:
@@ -241,6 +295,7 @@ def main() -> None:
         split_dir=args.split_dir,
         feature_set=feature_set,
         pm25_input_source=args.pm25_input_source,
+        include_test_split=not args.train_valid_only,
     )
 
     print("Leakage checks passed:")
@@ -254,13 +309,19 @@ def main() -> None:
     with open(args.models_dir / f"scaler_{args.dataset}_seq{args.seq_len}.pkl", "wb") as f:
         pickle.dump({"scaler": prepared.scaler, "features": prepared.feature_names, "station_ids": prepared.station_ids}, f)
 
-    test_loader = _make_loader(prepared.test, args.batch_size, shuffle=False)
-    pred_df = prepared.test.meta.copy()
-    pred_df["y_true"] = prepared.test.y
-    pred_df["B0_persistence"] = prepared.test.b0
-    pred_df["B1_seasonal"] = prepared.test.b1
-    pred_df["B2_ma3h"] = prepared.test.b2_3h
-    pred_df["B2_ma24h"] = prepared.test.b2_24h
+    test_loader = None if args.train_valid_only else _make_loader(prepared.test, args.batch_size, shuffle=False)
+    pred_df = None if args.train_valid_only else prepared.test.meta.copy()
+    if pred_df is not None:
+        pred_df["y_true"] = prepared.test.y
+        pred_df["B0_persistence"] = prepared.test.b0
+        pred_df["B1_seasonal"] = prepared.test.b1
+        pred_df["B2_ma3h"] = prepared.test.b2_3h
+        pred_df["B2_ma24h"] = prepared.test.b2_24h
+
+    train_fit = prepared.train
+    if args.include_test_in_train and not args.train_valid_only:
+        train_fit = _concat_splits(prepared.train, prepared.test)
+        print(f"Test split appended to training: train n={prepared.train.X.shape[0]} + test n={prepared.test.X.shape[0]} -> {train_fit.X.shape[0]}")
 
     # Report valid B0 reference before training.
     va_oaq = (prepared.valid.meta["pm25_source_next"] == "openaq").to_numpy()
@@ -272,25 +333,67 @@ def main() -> None:
 
     histories: dict[str, list[dict]] = {}
     best_summary: dict[str, dict] = {}
+    valid_rows: list[dict] = []
+    models: dict[str, nn.Module] = {}
     for arch in args.models:
         print(f"\nTraining V4 sequence model: {arch.upper()}")
         model, hist, best_ep, best_va = _train_single_model(
             arch=arch,
-            train_split=prepared.train,
+            train_split=train_fit,
             valid_split=prepared.valid,
             n_stations=len(prepared.station_ids),
             args=args,
             device=device,
             models_dir=args.models_dir,
+            init_from=args.init_from,
         )
+        models[arch] = model
         histories[f"V4_{arch.upper()}"] = hist
         best_summary[arch] = {"best_epoch": best_ep, "best_valid_mae": best_va}
-        # Single final evaluation on test set using best checkpoint.
-        pred_df[f"V4_{arch.upper()}"] = _predict(model, test_loader, device)
+        valid_skill = float(1.0 - best_va / va_b0_mae) if va_b0_mae > 0 else np.nan
+        valid_rows.append(
+            {
+                "model": f"V4_{arch.upper()}",
+                "best_epoch": best_ep,
+                "valid_mae": best_va,
+                "valid_b0_mae": va_b0_mae,
+                "valid_skill_vs_b0": valid_skill,
+            }
+        )
+        if pred_df is not None and test_loader is not None:
+            # Single final evaluation on test set using best checkpoint.
+            pred_df[f"V4_{arch.upper()}"] = _predict(model, test_loader, device)
+
+    if args.include_test_in_train and not args.train_valid_only:
+        args.out_dir.mkdir(parents=True, exist_ok=True)
+        rows: list[dict] = []
+        for arch, model in models.items():
+            for split_name in ("train", "valid", "test"):
+                split = getattr(prepared, split_name)
+                loader = _make_loader(split, args.batch_size, shuffle=False)
+                pred = _predict(model, loader, device)
+                is_oaq = (split.meta["pm25_source_next"] == "openaq").to_numpy()
+                rows.extend(_metrics_rows(split_name, split.y, split.b0, pred, is_oaq, f"V4_{arch.upper()}"))
+        pd.DataFrame(rows).to_csv(args.out_dir / "metrics_eval.csv", index=False)
+        print(f"\nWrote train/valid/test metrics to {args.out_dir / 'metrics_eval.csv'}")
 
     run_args = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()}
     run_args["feature_set"] = feature_set
     run_args["best_checkpoints"] = best_summary
+
+    if args.train_valid_only:
+        valid_df = generate_valid_only_reports(
+            valid_summary=pd.DataFrame(valid_rows),
+            histories=histories,
+            audit=prepared.audit,
+            feature_names=prepared.feature_names,
+            run_args=run_args,
+            out_dir=args.out_dir,
+        )
+        print("\n=== VALIDATION RESULTS (TEST SKIPPED) ===")
+        print(valid_df.to_string(index=False))
+        print(f"\nSaved validation reports to {args.out_dir}/ and checkpoints to {args.models_dir}/")
+        return
 
     reports = generate_reports(
         pred_df=pred_df,

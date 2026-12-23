@@ -1,0 +1,2 @@
+model,best_epoch,valid_mae,valid_b0_mae,valid_skill_vs_b0
+V4_GRU,14,5.804831027984619,7.712467193603516,0.2473444771604386

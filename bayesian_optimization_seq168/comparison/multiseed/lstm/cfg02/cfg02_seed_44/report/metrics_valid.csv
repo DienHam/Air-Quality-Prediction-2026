@@ -1,0 +1,2 @@
+model,best_epoch,valid_mae,valid_b0_mae,valid_skill_vs_b0
+V4_LSTM,8,5.993069648742676,7.712467193603516,0.22293742089261082
