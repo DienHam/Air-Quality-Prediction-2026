@@ -24,7 +24,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from live_local_features import prepare_local_hourly_features
 from official_v3.common_data import prepare_hourly_features
-from saved_model_infer import load_lgbm_meta, predict_lgbm, predict_official_trees, predict_v4_trees
+from saved_model_infer import load_lgbm_meta, predict_lgbm, predict_official_trees
 from services.mongo.config import FOUNDATION_BATCH_SIZE, FOUNDATION_CONTEXT_LENGTH, FOUNDATION_DEVICE
 from services.mongo.foundation_live import predict_chronos2, predict_timesfm3
 
@@ -37,9 +37,6 @@ DASHBOARD_TREE_MODELS = [
     "catboost_v3",
     "ensemble_v3",
     "lightgbm_v2",
-    "xgboost_v4",
-    "catboost_v4",
-    "ensemble_v4",
 ]
 
 
@@ -119,14 +116,6 @@ def predict_saved_trees(history: pd.DataFrame, as_of: pd.DataFrame) -> tuple[lis
             frames.append(_pack(live_local, "lightgbm_v2", predict_lgbm(live_local, meta)))
         except Exception as exc:  # noqa: BLE001
             errors["lightgbm_v2"] = str(exc)
-        try:
-            from common_data import get_feature_sets
-
-            v4 = predict_v4_trees(live_local, get_feature_sets()["V3"])
-            for model_id, values in v4.items():
-                frames.append(_pack(live_local, model_id, values))
-        except Exception as exc:  # noqa: BLE001
-            errors["ensemble_v4"] = str(exc)
     except Exception as exc:  # noqa: BLE001
         errors["local_features"] = str(exc)
 

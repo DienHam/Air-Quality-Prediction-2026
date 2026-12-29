@@ -38,6 +38,19 @@ CRAWL_STATION_IDS = [
 ]
 SENTINEL_MAX = -900.0
 
+# After each crawl, write t+1 predictions for these model_ids into predictions_hourly.
+PREDICT_MODELS = [
+    x.strip()
+    for x in os.environ.get(
+        "PREDICT_MODELS",
+        "b0,b1,ridge_v1,lightgbm_v1,timesfm3,chronos2",
+    ).split(",")
+    if x.strip()
+]
+PREDICT_CONTEXT_HOURS = int(os.environ.get("PREDICT_CONTEXT_HOURS", "168"))
+# 1 = also run heavy zero-shot models (timesfm3/chronos2) when listed in PREDICT_MODELS
+PREDICT_HEAVY = os.environ.get("PREDICT_HEAVY", "1").strip() in {"1", "true", "True", "yes"}
+
 # Hourly infer (Atlas predict trigger → worker)
 PREDICT_MODEL_ID = os.environ.get("PREDICT_MODEL_ID", "lightgbm_v2")
 PREDICT_MODEL_IDS = [

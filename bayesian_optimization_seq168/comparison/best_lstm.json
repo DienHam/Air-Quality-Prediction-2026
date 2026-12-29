@@ -1,0 +1,22 @@
+{
+  "model": "lstm",
+  "selection": "lowest mean validation MAE across multi-seed runs",
+  "config_index": 1,
+  "params": {
+    "batch_size": 64,
+    "dropout": 0.1,
+    "grad_clip_norm": 1.0,
+    "hidden_dim": 64,
+    "lr": 0.001163581076401388,
+    "num_layers": 2,
+    "seq_len": 168,
+    "weight_decay": 0.0005442581354804961
+  },
+  "n_seeds": 3,
+  "mean_valid_mae": 5.949710051218669,
+  "std_valid_mae": 0.06284589928016104,
+  "mean_valid_rmse": 8.134663899739584,
+  "std_valid_rmse": 0.05065708889773565,
+  "mean_train_time_s": 821.1871529420217,
+  "best_single_valid_mae": 5.902344226837158
+}

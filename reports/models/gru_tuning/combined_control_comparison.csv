@@ -1,0 +1,3 @@
+run,best_epoch,validation_mae,test_mae,test_rmse,skill_vs_b0_pct,hidden_dim,dropout,learning_rate,weight_decay,grad_clip_norm,max_epochs,patience,category,n_openaq_test,run_dir
+"Default control, 100/15",15,5.763523,6.308076,8.941172,21.432111,64,0.200000,0.001000,0.000100,1.000000,100,15,,,
+high_skill,7,5.907532,6.543174,9.340976,18.503931,64,0.200000,0.005000,0.000030,0.100000,100,15,combined,3880.000000,reports\models\gru_tuning\combined\high_skill

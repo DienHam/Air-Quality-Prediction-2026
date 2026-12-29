@@ -1,0 +1,32 @@
+{
+  "feature_set": "g1_5",
+  "n_features": 78,
+  "target_mode": "residual",
+  "objective": "regression_l1",
+  "params": {
+    "n_estimators": 5000,
+    "learning_rate": 0.05,
+    "max_depth": -1,
+    "num_leaves": 63,
+    "min_child_samples": 50,
+    "colsample_bytree": 0.8,
+    "subsample": 1.0,
+    "subsample_freq": 0,
+    "reg_lambda": 0.0,
+    "reg_alpha": 0.0,
+    "objective": "regression_l1",
+    "random_state": 42,
+    "n_jobs": 4,
+    "deterministic": true,
+    "force_row_wise": true,
+    "verbose": -1
+  },
+  "early_stopping_rounds": 80,
+  "early_stopping_scope": "valid_openaq_strict",
+  "best_iteration": 1492,
+  "fit_time_sec_3runs": 18.71507130000585,
+  "valid_mae_openaq_strict": 5.632944622816223,
+  "valid_mae_all": 4.062034399199901,
+  "lightgbm_v1_f4_fit_time_sec_3runs": 2.1801308666472323,
+  "lightgbm_v1_f4_best_iteration": 547
+}

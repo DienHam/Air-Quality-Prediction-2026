@@ -1,0 +1,182 @@
+{
+  "audit": {
+    "source_file": "data_test",
+    "provided_split_files": [
+      "data_test/train.parquet",
+      "data_test/valid.parquet",
+      "data_test/test.parquet"
+    ],
+    "split_summary_cut_points": {
+      "train_end": "2026-07-22 15:00:00+07:00",
+      "valid_end": "2026-09-23 18:00:00+07:00",
+      "test_start": "2026-09-23 19:00:00+07:00",
+      "test_end": "2026-11-25 23:00:00+07:00"
+    },
+    "dataset_mode": "mixed_six",
+    "pm25_input_source": "mixed",
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 0,
+    "feature_set": "all",
+    "include_exogenous": true,
+    "include_nontrain_stations": false,
+    "station_ids": [
+      2161292,
+      2161306,
+      4946811,
+      4946812,
+      4946813,
+      6123215
+    ],
+    "station_names": [
+      "Luu Quang Vu",
+      "Minh Khai",
+      "Nguyen Van Cu",
+      "Nhan Chinh",
+      "DHBK",
+      "OceanPark"
+    ],
+    "negative_values_cleaned": 57,
+    "negative_input_values_cleaned": 57,
+    "feature_sentinels_cleaned": {},
+    "clip_train_upper_quantile": null,
+    "clip_threshold": null,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "splits": {
+      "train": {
+        "n_samples": 42203,
+        "pm25_source_t": {
+          "openaq": 29564,
+          "openweather": 12318,
+          "cams_openmeteo": 321
+        },
+        "pm25_source_next": {
+          "openaq": 29562,
+          "openweather": 12320,
+          "cams_openmeteo": 321
+        },
+        "pm25_input_source_t": {
+          "openaq": 29564,
+          "openweather": 12318,
+          "cams_openmeteo": 321
+        },
+        "pm25_input_observed_t": {
+          "true": 42203
+        }
+      },
+      "valid": {
+        "n_samples": 9090,
+        "pm25_source_t": {
+          "openaq": 4979,
+          "openweather": 3867,
+          "cams_openmeteo": 244
+        },
+        "pm25_source_next": {
+          "openaq": 4979,
+          "openweather": 3867,
+          "cams_openmeteo": 244
+        },
+        "pm25_input_source_t": {
+          "openaq": 4979,
+          "openweather": 3867,
+          "cams_openmeteo": 244
+        },
+        "pm25_input_observed_t": {
+          "true": 9090
+        }
+      },
+      "test": {
+        "n_samples": 9102,
+        "pm25_source_t": {
+          "openaq": 4518,
+          "openweather": 4507,
+          "cams_openmeteo": 77
+        },
+        "pm25_source_next": {
+          "openaq": 4515,
+          "openweather": 4510,
+          "cams_openmeteo": 77
+        },
+        "pm25_input_source_t": {
+          "openaq": 4518,
+          "openweather": 4507,
+          "cams_openmeteo": 77
+        },
+        "pm25_input_observed_t": {
+          "true": 9102
+        }
+      }
+    },
+    "leakage_checks": [
+      "Feature list contains zero future columns and excludes cams_pm10.",
+      "Strict temporal ordering of target_hour across train < valid < test verified.",
+      "All splits have finite features, non-negative targets, and exact 1h horizon."
+    ]
+  },
+  "features": [
+    "pm25_seq",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "surface_pressure",
+    "wind_speed_10m",
+    "wind_u",
+    "wind_v",
+    "precipitation",
+    "boundary_layer_height",
+    "cams_pm25",
+    "cams_no2",
+    "cams_o3",
+    "cams_dust",
+    "cams_aod",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_dry_season"
+  ],
+  "run_args": {
+    "dataset": "mixed_six",
+    "models": [
+      "nbeats"
+    ],
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 2,
+    "pm25_input_source": "mixed",
+    "feature_set": "all",
+    "include_nontrain_stations": false,
+    "no_exogenous": false,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "clip_train_quantile": null,
+    "owm_weight": 0.25,
+    "hidden_dim": 64,
+    "dropout": 0.2,
+    "no_residual_b0": false,
+    "loss": "mae",
+    "epochs": 30,
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "patience": 7,
+    "seed": 7,
+    "data_dir": "data\\interim",
+    "split_dir": "data_test",
+    "models_dir": "models\\robustness_data_test\\seed_7",
+    "out_dir": "reports\\models\\robustness_data_test\\seed_7",
+    "best_checkpoints": {
+      "nbeats": {
+        "best_epoch": 18,
+        "best_valid_mae": 5.9426164627075195
+      }
+    }
+  },
+  "git_commit": "c3739f2",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  }
+}

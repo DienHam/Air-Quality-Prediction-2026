@@ -1,0 +1,182 @@
+{
+  "audit": {
+    "source_file": "C:/Users/dkhan/.copilot/session-state/2838fa3b-c48f-47a5-8f13-ba72ccd00ea0/files/rolling_origin_folds/fold_1",
+    "provided_split_files": [
+      "C:/Users/dkhan/.copilot/session-state/2838fa3b-c48f-47a5-8f13-ba72ccd00ea0/files/rolling_origin_folds/fold_1/train.parquet",
+      "C:/Users/dkhan/.copilot/session-state/2838fa3b-c48f-47a5-8f13-ba72ccd00ea0/files/rolling_origin_folds/fold_1/valid.parquet",
+      "C:/Users/dkhan/.copilot/session-state/2838fa3b-c48f-47a5-8f13-ba72ccd00ea0/files/rolling_origin_folds/fold_1/test.parquet"
+    ],
+    "split_summary_cut_points": {
+      "train_end": "2026-04-30 23:00:00+07:00",
+      "valid_end": "2026-05-31 23:00:00+07:00",
+      "test_start": "2026-06-01 00:00:00+07:00",
+      "test_end": "2026-07-31 23:00:00+07:00"
+    },
+    "dataset_mode": "mixed_six",
+    "pm25_input_source": "mixed",
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 0,
+    "feature_set": "all",
+    "include_exogenous": true,
+    "include_nontrain_stations": false,
+    "station_ids": [
+      2161292,
+      2161306,
+      4946811,
+      4946812,
+      4946813,
+      6123215
+    ],
+    "station_names": [
+      "Luu Quang Vu",
+      "Minh Khai",
+      "Nguyen Van Cu",
+      "Nhan Chinh",
+      "DHBK",
+      "OceanPark"
+    ],
+    "negative_values_cleaned": 57,
+    "negative_input_values_cleaned": 57,
+    "feature_sentinels_cleaned": {},
+    "clip_train_upper_quantile": null,
+    "clip_threshold": null,
+    "train_end": "2026-04-30 23:00:00+07:00",
+    "valid_end": "2026-05-31 23:00:00+07:00",
+    "splits": {
+      "train": {
+        "n_samples": 30299,
+        "pm25_source_t": {
+          "openaq": 21702,
+          "openweather": 8414,
+          "cams_openmeteo": 183
+        },
+        "pm25_source_next": {
+          "openaq": 21701,
+          "openweather": 8415,
+          "cams_openmeteo": 183
+        },
+        "pm25_input_source_t": {
+          "openaq": 21702,
+          "openweather": 8414,
+          "cams_openmeteo": 183
+        },
+        "pm25_input_observed_t": {
+          "true": 30299
+        }
+      },
+      "valid": {
+        "n_samples": 4464,
+        "pm25_source_t": {
+          "openaq": 3404,
+          "openweather": 970,
+          "cams_openmeteo": 90
+        },
+        "pm25_source_next": {
+          "openaq": 3405,
+          "openweather": 969,
+          "cams_openmeteo": 90
+        },
+        "pm25_input_source_t": {
+          "openaq": 3404,
+          "openweather": 970,
+          "cams_openmeteo": 90
+        },
+        "pm25_input_observed_t": {
+          "true": 4464
+        }
+      },
+      "test": {
+        "n_samples": 8784,
+        "pm25_source_t": {
+          "openaq": 5150,
+          "openweather": 3586,
+          "cams_openmeteo": 48
+        },
+        "pm25_source_next": {
+          "openaq": 5148,
+          "openweather": 3588,
+          "cams_openmeteo": 48
+        },
+        "pm25_input_source_t": {
+          "openaq": 5150,
+          "openweather": 3586,
+          "cams_openmeteo": 48
+        },
+        "pm25_input_observed_t": {
+          "true": 8784
+        }
+      }
+    },
+    "leakage_checks": [
+      "Feature list contains zero future columns and excludes cams_pm10.",
+      "Strict temporal ordering of target_hour across train < valid < test verified.",
+      "All splits have finite features, non-negative targets, and exact 1h horizon."
+    ]
+  },
+  "features": [
+    "pm25_seq",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "surface_pressure",
+    "wind_speed_10m",
+    "wind_u",
+    "wind_v",
+    "precipitation",
+    "boundary_layer_height",
+    "cams_pm25",
+    "cams_no2",
+    "cams_o3",
+    "cams_dust",
+    "cams_aod",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_dry_season"
+  ],
+  "run_args": {
+    "dataset": "mixed_six",
+    "models": [
+      "nbeats"
+    ],
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 2,
+    "pm25_input_source": "mixed",
+    "feature_set": "all",
+    "include_nontrain_stations": false,
+    "no_exogenous": false,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "clip_train_quantile": null,
+    "owm_weight": 0.25,
+    "hidden_dim": 64,
+    "dropout": 0.2,
+    "no_residual_b0": false,
+    "loss": "mae",
+    "epochs": 30,
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "patience": 7,
+    "seed": 42,
+    "data_dir": "data\\interim",
+    "split_dir": "C:\\Users\\dkhan\\.copilot\\session-state\\2838fa3b-c48f-47a5-8f13-ba72ccd00ea0\\files\\rolling_origin_folds\\fold_1",
+    "models_dir": "models\\rolling_origin_data_test\\fold_1",
+    "out_dir": "reports\\models\\rolling_origin_data_test\\fold_1",
+    "best_checkpoints": {
+      "nbeats": {
+        "best_epoch": 14,
+        "best_valid_mae": 6.292847633361816
+      }
+    }
+  },
+  "git_commit": "c3739f2",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "audit": {
+    "source_file": "data/interim/hourly_train_six.parquet",
+    "dataset_mode": "mixed_six",
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 0,
+    "include_exogenous": true,
+    "include_nontrain_stations": false,
+    "station_ids": [
+      2161292,
+      2161306,
+      4946811,
+      4946812,
+      4946813,
+      6123215
+    ],
+    "station_names": [
+      "Luu Quang Vu",
+      "Minh Khai",
+      "Nguyen Van Cu",
+      "Nhan Chinh",
+      "DHBK",
+      "OceanPark"
+    ],
+    "negative_values_cleaned": 57,
+    "clip_train_upper_quantile": null,
+    "clip_threshold": null,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "splits": {
+      "train": {
+        "n_samples": 42203,
+        "pm25_source_t": {
+          "openaq": 29564,
+          "openweather": 12318,
+          "cams_openmeteo": 321
+        },
+        "pm25_source_next": {
+          "openaq": 29562,
+          "openweather": 12320,
+          "cams_openmeteo": 321
+        }
+      },
+      "valid": {
+        "n_samples": 9090,
+        "pm25_source_t": {
+          "openaq": 4979,
+          "openweather": 3867,
+          "cams_openmeteo": 244
+        },
+        "pm25_source_next": {
+          "openaq": 4979,
+          "openweather": 3867,
+          "cams_openmeteo": 244
+        }
+      },
+      "test": {
+        "n_samples": 9102,
+        "pm25_source_t": {
+          "openaq": 4518,
+          "openweather": 4507,
+          "cams_openmeteo": 77
+        },
+        "pm25_source_next": {
+          "openaq": 4515,
+          "openweather": 4510,
+          "cams_openmeteo": 77
+        }
+      }
+    },
+    "leakage_checks": [
+      "Feature list contains zero future columns and excludes cams_pm10.",
+      "Strict temporal ordering of target_hour across train < valid < test verified.",
+      "All splits have finite features, non-negative targets, and exact 1h horizon."
+    ]
+  },
+  "features": [
+    "pm25_seq",
+    "temperature_2m",
+    "relative_humidity_2m",
+    "surface_pressure",
+    "wind_speed_10m",
+    "wind_u",
+    "wind_v",
+    "precipitation",
+    "boundary_layer_height",
+    "cams_pm25",
+    "cams_no2",
+    "cams_o3",
+    "cams_dust",
+    "cams_aod",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "is_dry_season"
+  ],
+  "run_args": {
+    "dataset": "mixed_six",
+    "models": [
+      "lstm",
+      "nbeats"
+    ],
+    "seq_len": 24,
+    "window_mode": "strict",
+    "max_ffill_gap": 2,
+    "include_nontrain_stations": false,
+    "no_exogenous": false,
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "clip_train_quantile": null,
+    "owm_weight": 0.25,
+    "hidden_dim": 64,
+    "dropout": 0.2,
+    "no_residual_b0": false,
+    "loss": "mae",
+    "epochs": 25,
+    "batch_size": 256,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "patience": 6,
+    "seed": 42,
+    "data_dir": "data\\interim",
+    "models_dir": "models\\ablation_mixed_six",
+    "out_dir": "reports\\models\\ablation_mixed_six",
+    "best_checkpoints": {
+      "lstm": {
+        "best_epoch": 10,
+        "best_valid_mae": 5.9600677490234375
+      },
+      "nbeats": {
+        "best_epoch": 17,
+        "best_valid_mae": 5.999255657196045
+      }
+    }
+  },
+  "git_commit": "c3739f2",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1"
+  }
+}

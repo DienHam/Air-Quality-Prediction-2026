@@ -1,0 +1,236 @@
+{
+  "source": "data/interim/hourly_train_six.parquet",
+  "method": "time_ordered_unique_hours_fixed_cuts",
+  "fixes": [
+    "OpenAQ / OWM / CAMS values <= -900 set to NA before fill",
+    "OpenAQ sentinel hours not imputed and removed from train/valid/test",
+    "pm25_train rebuilt as OpenAQ -> OpenWeather -> CAMS on remaining hours",
+    "pm25_lag1, pm25_lag24, pm25_lag168, pm25_next recomputed from cleaned pm25_train",
+    "pm25_lag23 / b1_seasonal added for B1: yhat(t+1) = PM2.5(t-23)",
+    "rolling stats recomputed with min_periods equal to window"
+  ],
+  "sentinel_removed_from_openaq": 57,
+  "sentinel_rows_dropped": 57,
+  "sentinel_rows_dropped_lqv": 57,
+  "dropped_list": "data/interim/splits_v2/dropped_openaq_sentinel_hours.csv",
+  "ratios": {
+    "train": 0.7,
+    "valid": 0.15,
+    "test": 0.15
+  },
+  "unique_hours_total": 10104,
+  "unique_hours_by_split": {
+    "train": 7072,
+    "valid": 1515,
+    "test": 1517
+  },
+  "cut_points": {
+    "train_end": "2026-07-22 15:00:00+07:00",
+    "valid_end": "2026-09-23 18:00:00+07:00",
+    "test_start": "2026-09-23 19:00:00+07:00",
+    "test_end": "2026-11-25 23:00:00+07:00"
+  },
+  "outputs": {
+    "combined": "data/interim/hourly_train_six_split_v2.parquet",
+    "train": "data/interim/splits_v2/train.parquet",
+    "valid": "data/interim/splits_v2/valid.parquet",
+    "test": "data/interim/splits_v2/test.parquet"
+  },
+  "splits": {
+    "train": {
+      "rows": 42375,
+      "stations": 6,
+      "unique_hours": 7072,
+      "hour_start": "2025-10-01 00:00:00+07:00",
+      "hour_end": "2026-07-22 15:00:00+07:00",
+      "model_v1_ok": 42205,
+      "model_v1_ok_openaq": 29074,
+      "sentinel_remaining": 0,
+      "pm25_source": {
+        "openaq": 29650,
+        "openweather": 12404,
+        "cams_openmeteo": 321
+      },
+      "rows_by_station": [
+        {
+          "location_id": 2161292,
+          "station_name": "Luu Quang Vu",
+          "rows": 7015,
+          "openaq_hours": 3526,
+          "model_v1_ok": 6965,
+          "model_v1_ok_openaq": 3336
+        },
+        {
+          "location_id": 2161306,
+          "station_name": "Minh Khai",
+          "rows": 7072,
+          "openaq_hours": 1069,
+          "model_v1_ok": 7048,
+          "model_v1_ok_openaq": 977
+        },
+        {
+          "location_id": 4946811,
+          "station_name": "Nguyen Van Cu",
+          "rows": 7072,
+          "openaq_hours": 5798,
+          "model_v1_ok": 7048,
+          "model_v1_ok_openaq": 5680
+        },
+        {
+          "location_id": 4946812,
+          "station_name": "Nhan Chinh",
+          "rows": 7072,
+          "openaq_hours": 6709,
+          "model_v1_ok": 7048,
+          "model_v1_ok_openaq": 6643
+        },
+        {
+          "location_id": 4946813,
+          "station_name": "DHBK",
+          "rows": 7072,
+          "openaq_hours": 6615,
+          "model_v1_ok": 7048,
+          "model_v1_ok_openaq": 6543
+        },
+        {
+          "location_id": 6123215,
+          "station_name": "OceanPark",
+          "rows": 7072,
+          "openaq_hours": 5933,
+          "model_v1_ok": 7048,
+          "model_v1_ok_openaq": 5895
+        }
+      ]
+    },
+    "valid": {
+      "rows": 9090,
+      "stations": 6,
+      "unique_hours": 1515,
+      "hour_start": "2026-07-22 16:00:00+07:00",
+      "hour_end": "2026-09-23 18:00:00+07:00",
+      "model_v1_ok": 9090,
+      "model_v1_ok_openaq": 4872,
+      "sentinel_remaining": 0,
+      "pm25_source": {
+        "openaq": 4979,
+        "openweather": 3867,
+        "cams_openmeteo": 244
+      },
+      "rows_by_station": [
+        {
+          "location_id": 2161292,
+          "station_name": "Luu Quang Vu",
+          "rows": 1515,
+          "openaq_hours": 336,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 308
+        },
+        {
+          "location_id": 2161306,
+          "station_name": "Minh Khai",
+          "rows": 1515,
+          "openaq_hours": 313,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 288
+        },
+        {
+          "location_id": 4946811,
+          "station_name": "Nguyen Van Cu",
+          "rows": 1515,
+          "openaq_hours": 0,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 0
+        },
+        {
+          "location_id": 4946812,
+          "station_name": "Nhan Chinh",
+          "rows": 1515,
+          "openaq_hours": 1469,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 1467
+        },
+        {
+          "location_id": 4946813,
+          "station_name": "DHBK",
+          "rows": 1515,
+          "openaq_hours": 1350,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 1300
+        },
+        {
+          "location_id": 6123215,
+          "station_name": "OceanPark",
+          "rows": 1515,
+          "openaq_hours": 1511,
+          "model_v1_ok": 1515,
+          "model_v1_ok_openaq": 1509
+        }
+      ]
+    },
+    "test": {
+      "rows": 9102,
+      "stations": 6,
+      "unique_hours": 1517,
+      "hour_start": "2026-09-23 19:00:00+07:00",
+      "hour_end": "2026-11-25 23:00:00+07:00",
+      "model_v1_ok": 9096,
+      "model_v1_ok_openaq": 4424,
+      "sentinel_remaining": 0,
+      "pm25_source": {
+        "openaq": 4515,
+        "openweather": 4510,
+        "cams_openmeteo": 77
+      },
+      "rows_by_station": [
+        {
+          "location_id": 2161292,
+          "station_name": "Luu Quang Vu",
+          "rows": 1517,
+          "openaq_hours": 122,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 106
+        },
+        {
+          "location_id": 2161306,
+          "station_name": "Minh Khai",
+          "rows": 1517,
+          "openaq_hours": 363,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 331
+        },
+        {
+          "location_id": 4946811,
+          "station_name": "Nguyen Van Cu",
+          "rows": 1517,
+          "openaq_hours": 0,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 0
+        },
+        {
+          "location_id": 4946812,
+          "station_name": "Nhan Chinh",
+          "rows": 1517,
+          "openaq_hours": 1374,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 1370
+        },
+        {
+          "location_id": 4946813,
+          "station_name": "DHBK",
+          "rows": 1517,
+          "openaq_hours": 1269,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 1233
+        },
+        {
+          "location_id": 6123215,
+          "station_name": "OceanPark",
+          "rows": 1517,
+          "openaq_hours": 1387,
+          "model_v1_ok": 1516,
+          "model_v1_ok_openaq": 1384
+        }
+      ]
+    }
+  }
+}

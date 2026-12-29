@@ -1,250 +1,75 @@
-đọc phát biết cài luôn
+# Dự báo PM2.5 Hà Nội (`t+1`)
 
-## 🛠️ Technologies
+Dashboard React/Vite cho 6 trạm OpenAQ tại Hà Nội, kèm pipeline crawl, huấn luyện và suy luận mô hình.
 
-- React
-- Vite
-- JavaScript
-- React Leaflet
-- Leaflet
-- Recharts
-- Open-Meteo Air Quality API
-- CSS
+Mô hình chính trên web: **Ensemble V3** (`0.6053 × XGBoost_V3 + 0.3947 × CatBoost_V3`). Giao diện mặc định tiếng Việt, có chuyển English.
 
-## 📋 Requirements
+## Trạm
 
-Trước khi chạy project, cần cài:
+| Trạm | OpenAQ ID |
+| --- | --- |
+| Lưu Quang Vũ | 2161292 |
+| Minh Khai | 2161306 |
+| Nguyễn Văn Cừ | 4946811 |
+| Nhân Chính | 4946812 |
+| Đại học Bách khoa | 4946813 |
+| Ocean Park | 6123215 |
 
-- **Node.js**
-- **npm**
-- Git
+Train chính thức dùng 3 trạm sạch: Nhân Chính, ĐH Bách khoa, Ocean Park.
 
-Kiểm tra phiên bản:
+## Chạy dashboard
 
-```bash
-node -v
-npm -v
-git --version
-```
-
-Khuyến nghị sử dụng Node.js phiên bản LTS.
-
-## 🚀 Installation
-
-### 1. Clone repository
-
-```bash
-git clone <REPOSITORY_URL>
-```
-
-Ví dụ:
-
-```bash
-git clone https://github.com/DienHam/Air-Quality-Prediction-2026.git
-```
-
-Di chuyển vào thư mục project:
-
-```bash
-cd Air-Quality-Prediction-2026
-```
-
-Nếu project nằm trong một branch cụ thể:
-
-```bash
-git checkout dashboard_test
-```
-
-Hoặc nếu branch chưa được tải về local:
-
-```bash
-git fetch origin
-git checkout -b dashboard_test origin/dashboard_test
-```
-
-### 2. Cài dependencies
-
-Không cần tự cài React, Vite hay các thư viện khác từng cái một.
-
-Chỉ cần:
+Cần Node.js LTS và npm.
 
 ```bash
 npm install
+copy .env.example .env.local
 ```
 
-npm sẽ đọc `package.json` và tự động cài các dependencies cần thiết.
-
-Sau khi cài đặt, thư mục `node_modules/` sẽ được tạo tự động.
-
-### 3. Chạy project
+Điền `GEMINI_API_KEY` trong `.env.local` nếu dùng chatbot, rồi:
 
 ```bash
 npm run dev
 ```
 
-Terminal sẽ hiển thị địa chỉ local, ví dụ:
-
-```text
-Local: http://localhost:5173/
-```
-
-Mở địa chỉ đó trên trình duyệt.
-
-## 🔄 Development
-
-Sau khi chạy:
+Mở `http://localhost:5173/`. Hash routes: `#/` giới thiệu, `#/login`, `#/app` dashboard.
 
 ```bash
-npm run dev
-```
-
-có thể tiếp tục chỉnh sửa code trong VS Code.
-
-Vite hỗ trợ **Hot Module Replacement (HMR)**, vì vậy khi lưu file:
-
-```text
-VS Code
-   ↓
-Ctrl + S
-   ↓
-Vite phát hiện thay đổi
-   ↓
-Browser tự cập nhật
-```
-
-Không cần chạy lại `npm run dev` sau mỗi lần sửa code.
-
-## 🧪 Build Production
-
-Để tạo bản build production:
-
-```bash
+npm run lint
 npm run build
-```
-
-Các file build sẽ được tạo trong:
-
-```text
-dist/
-```
-
-Có thể kiểm tra bản build bằng:
-
-```bash
 npm run preview
 ```
 
-## ⚠️ Troubleshooting
+## Dữ liệu và mô hình
 
-### `npm` không được nhận diện
+1. Crawl / bù giờ thiếu: `scripts/recrawl_six_stations.py`, `scripts/backfill_openaq_api_recent.py`, `scripts/fill_missing_station_hours.py`
+2. Xuất JSON web: `scripts/export_dashboard_data.py`, `scripts/export_dashboard_models.py`
+3. Dự báo live từ trọng số đã lưu: `scripts/run_dashboard_live_forecasts.py`
+4. Train cây: `scripts/train_xgboost.py`, `scripts/train_catboost.py`, `scripts/train_v2_lightgbm.py`
+5. Train chuỗi / foundation: `scripts/train_sequence.py`, `scripts/foundation_ts/run_benchmark.py`
 
-Kiểm tra:
+Trọng số V1–V3 nằm trong `models/`. LightGBM (`models/lgbm_v2.txt`) copy sau khi train hoặc chạy `scripts/restore_lgbm_v2.py`.
 
-```bash
-node -v
-npm -v
-```
+Khi một trạm thiếu số đo OpenAQ, dashboard lấy OpenWeather rồi CAMS. WAQI `iaqi.pm25` là AQI, không dùng làm µg/m³.
 
-Nếu không có version, hãy cài Node.js LTS rồi mở lại terminal.
+## MongoDB (tùy chọn)
 
-### `npm install` bị lỗi
-
-Thử:
-
-```bash
-npm cache verify
-npm install
-```
-
-Nếu vẫn lỗi, kiểm tra phiên bản Node.js:
+Dashboard production đọc `public/data/*.json`. Mongo dùng cho pipeline local/Atlas:
 
 ```bash
-node -v
+docker compose -f docker-compose.mongo.yml up -d
+pip install -r requirements-mongo.txt
+python -m services.mongo.ensure_indexes
+python -m services.mongo.pipeline_scheduler --interval-minutes 60
 ```
 
-### Localhost không hiển thị
+## Cấu trúc chính
 
-Kiểm tra terminal xem Vite có đang chạy không:
+- `src/` giao diện dashboard
+- `api/chat.js` chatbot Vercel
+- `scripts/` crawl, train, export
+- `services/` Mongo crawl/predict
+- `reports/` kết quả thí nghiệm theo từng nhóm mô hình
+- `docs/` nguồn dữ liệu, split, API, Mongo
 
-```bash
-npm run dev
-```
-
-Sau đó mở URL được Vite cung cấp, ví dụ:
-
-```text
-http://localhost:5173/
-```
-
-### Map không hiển thị
-
-Kiểm tra:
-
-- Browser có Internet không.
-- Leaflet đã được cài chưa.
-- CSS của Leaflet đã được import.
-- Browser Console có báo lỗi JavaScript không.
-
-### API không trả dữ liệu
-
-Kiểm tra Internet và thử mở API endpoint trong trình duyệt.
-
-API trả về JSON là bình thường; endpoint API không phải một trang web có giao diện.
-
-## 🤝 Development Workflow
-
-Khi làm việc nhóm:
-
-```bash
-git pull
-```
-
-Sau khi chỉnh sửa:
-
-```bash
-git add .
-git commit -m "Describe your changes"
-git push
-```
-
-Khuyến nghị tạo branch riêng cho từng feature:
-
-```bash
-git checkout -b feature/your-feature
-```
-
-Ví dụ:
-
-```bash
-git checkout -b feature/areas
-```
-
-Sau đó push:
-
-```bash
-git push -u origin feature/areas
-```
-
-## 🚫 Files Not Committed
-
-Không commit các thư mục/file được tạo tự động:
-
-```text
-node_modules/
-dist/
-```
-
-Các dependency cần thiết được quản lý thông qua:
-
-```text
-package.json
-package-lock.json
-```
-
-Người khác chỉ cần chạy:
-
-```bash
-npm install
-```
-
-để tạo lại `node_modules`.
+Không commit `.env`, `.env.local`, `catboost_info/`, `.vercel/`.

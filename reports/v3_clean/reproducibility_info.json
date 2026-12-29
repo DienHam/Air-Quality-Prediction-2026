@@ -1,0 +1,15 @@
+{
+  "python": "3.12.10",
+  "packages": {
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "scikit_learn": "1.9.1",
+    "lightgbm": "4.7.0"
+  },
+  "splits_v2_sha256_12": {
+    "train.parquet": "f53852f7ceb7",
+    "valid.parquet": "e38887d0abd4",
+    "test.parquet": "74f64a9d892d"
+  },
+  "git_commit": "8621ab8"
+}

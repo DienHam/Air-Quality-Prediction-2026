@@ -1,0 +1,58 @@
+{
+  "V1_Linear_Doc": {
+    "model_path": "models\\v1_linear_doc.joblib",
+    "feature_set": "V1_doc",
+    "features": [
+      "pm25_lag1_clean",
+      "pm25_lag24_clean",
+      "wind_speed_10m"
+    ],
+    "estimator": "LinearRegression",
+    "alpha": null,
+    "target_mode": "direct",
+    "train_regime": "all_uniform",
+    "valid_openaq_mae": 11.481631137693215,
+    "valid_openaq_rmse": 14.841583294233928,
+    "valid_openaq_r2": 0.36629621957466085,
+    "valid_skill_vs_b0": -0.5578691431748848,
+    "notes": "V1_doc|LinearRegression|direct|all_uniform"
+  },
+  "V1_Linear": {
+    "model_path": "models\\v1_linear.joblib",
+    "feature_set": "V1",
+    "features": [
+      "pm25_now",
+      "pm25_lag1_clean",
+      "pm25_lag24_clean",
+      "wind_speed_10m"
+    ],
+    "estimator": "LinearRegression",
+    "alpha": null,
+    "target_mode": "direct",
+    "train_regime": "openaq_strict_only",
+    "valid_openaq_mae": 7.0486590848226855,
+    "valid_openaq_rmse": 9.28031840517445,
+    "valid_openaq_r2": 0.7522283662946012,
+    "valid_skill_vs_b0": 0.04361250093157365,
+    "notes": "V1|LinearRegression|direct|openaq_strict_only"
+  },
+  "V1_Ridge": {
+    "model_path": "models\\v1_ridge.joblib",
+    "feature_set": "V1",
+    "features": [
+      "pm25_now",
+      "pm25_lag1_clean",
+      "pm25_lag24_clean",
+      "wind_speed_10m"
+    ],
+    "estimator": "Ridge",
+    "alpha": 0.01,
+    "target_mode": "residual",
+    "train_regime": "openaq_strict_only",
+    "valid_openaq_mae": 7.048659916947166,
+    "valid_openaq_rmse": 9.280319239597734,
+    "valid_openaq_r2": 0.7522283217387098,
+    "valid_skill_vs_b0": 0.04361238802592149,
+    "notes": "V1|Ridge|alpha=0.01|residual|openaq_strict_only"
+  }
+}

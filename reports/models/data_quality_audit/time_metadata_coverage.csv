@@ -1,0 +1,10 @@
+split,source,rows,time_utc_present,time_utc_missing,time_utc_coverage_pct
+train,cams_openmeteo,321,0,321,0.0
+train,openaq,29650,18647,11003,62.89038785834739
+train,openweather,12404,1921,10483,15.486939696871977
+valid,cams_openmeteo,244,0,244,0.0
+valid,openaq,4979,4046,933,81.26129744928701
+valid,openweather,3867,211,3656,5.456426170157745
+test,cams_openmeteo,77,0,77,0.0
+test,openaq,4515,3974,541,88.01771871539313
+test,openweather,4510,505,4005,11.197339246119734

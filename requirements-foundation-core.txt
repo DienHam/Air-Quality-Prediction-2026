@@ -1,0 +1,4 @@
+# Train-from-scratch deep baselines used in the foundation-ts branch.
+neuralforecast>=1.7.0
+pytorch-lightning>=2.0
+torch>=2.2

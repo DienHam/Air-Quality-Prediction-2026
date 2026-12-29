@@ -1,0 +1,12 @@
+# Optional zero-shot foundation models. Heavy downloads from Hugging Face.
+# CPU works; GPU strongly preferred for TimesFM-3 / Chronos-2 / Moirai.
+chronos-forecasting>=2.0
+timesfm>=1.3.0
+# Moirai 2.0 via Uni2TS — install from GitHub if PyPI lags:
+# pip install "uni2ts @ git+https://github.com/SalesforceAIResearch/uni2ts.git"
+uni2ts>=2.0.0
+nixtla>=0.6.0
+huggingface_hub>=0.24
+transformers>=4.41
+accelerate>=1.1.0
+einops>=0.7.0
