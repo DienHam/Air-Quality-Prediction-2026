@@ -77,25 +77,40 @@ def owm_current(appid: str, lat: float, lon: float) -> dict:
 def owm_history_chunked(appid: str, lat: float, lon: float, start_ts: int, end_ts: int) -> pd.DataFrame:
     rows = []
     cursor = start_ts
-    step = 7 * 24 * 3600
+    step = 1 * 24 * 3600
     while cursor < end_ts:
         stop = min(cursor + step, end_ts)
-        r = requests.get(
-            "https://api.openweathermap.org/data/2.5/air_pollution/history",
-            params={"lat": lat, "lon": lon, "start": cursor, "end": stop, "appid": appid},
-            timeout=120,
-        )
-        if r.status_code != 200:
-            raise RuntimeError(f"OWM history HTTP {r.status_code}: {r.text[:160]}")
-        for item in r.json().get("list") or []:
-            comp = item.get("components") or {}
-            rows.append(
-                {
-                    "time_utc": pd.to_datetime(item["dt"], unit="s", utc=True),
-                    "owm_pm25": comp.get("pm2_5"),
-                    "owm_pm10": comp.get("pm10"),
-                }
-            )
+        payload = None
+        last_status = None
+        last_text = ""
+        for attempt in range(4):
+            try:
+                r = requests.get(
+                    "https://api.openweathermap.org/data/2.5/air_pollution/history",
+                    params={"lat": lat, "lon": lon, "start": cursor, "end": stop, "appid": appid},
+                    timeout=25,
+                )
+                last_status = r.status_code
+                last_text = r.text[:160]
+                if r.status_code == 200:
+                    payload = r.json()
+                    break
+            except requests.RequestException as exc:
+                last_status = "request"
+                last_text = str(exc)[:160]
+            time.sleep(1.5 * (attempt + 1))
+        if payload is None:
+            print(f"  OWM chunk failed {cursor}->{stop}: {last_status} {last_text}", flush=True)
+        else:
+            for item in payload.get("list") or []:
+                comp = item.get("components") or {}
+                rows.append(
+                    {
+                        "time_utc": pd.to_datetime(item["dt"], unit="s", utc=True),
+                        "owm_pm25": comp.get("pm2_5"),
+                        "owm_pm10": comp.get("pm10"),
+                    }
+                )
         cursor = stop
         time.sleep(0.2)
     frame = pd.DataFrame(rows)
@@ -129,11 +144,23 @@ def build_train(appid: str) -> dict:
     train_ids = stations.loc[stations["in_train"], "location_id"].astype(int).tolist()
     start_ts = int(hours["hour"].min().tz_convert("UTC").timestamp())
     end_ts = int(hours["hour"].max().tz_convert("UTC").timestamp())
+    cached_train = INTERIM / "hourly_train_six.parquet"
+    cached = pd.DataFrame()
+    if cached_train.exists():
+        cached = pd.read_parquet(cached_train)
+        cached["hour"] = pd.to_datetime(cached["hour"], utc=True).dt.tz_convert(TZ)
     owm_train_parts = []
     for row in stations[stations["location_id"].isin(train_ids)].itertuples(index=False):
         print(f"OWM history train station {row.name} ({row.location_id})", flush=True)
-        hist = owm_history_chunked(appid, float(row.lat), float(row.lon), start_ts, end_ts)
-        hist["location_id"] = int(row.location_id)
+        station_start = int((hours["hour"].max() - pd.Timedelta(days=4)).tz_convert("UTC").timestamp())
+        prev = cached[cached["location_id"] == int(row.location_id)] if not cached.empty and "owm_pm25" in cached.columns else pd.DataFrame()
+        hist = owm_history_chunked(appid, float(row.lat), float(row.lon), station_start, end_ts)
+        if not hist.empty:
+            hist["location_id"] = int(row.location_id)
+        if not prev.empty:
+            keep = prev[["location_id", "hour", "owm_pm25", "owm_pm10"]].copy()
+            hist = pd.concat([keep, hist], ignore_index=True) if not hist.empty else keep
+            hist = hist.drop_duplicates(["location_id", "hour"], keep="last")
         owm_train_parts.append(hist)
         print(f"  {len(hist)} hours", flush=True)
 

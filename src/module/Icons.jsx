@@ -135,3 +135,18 @@ export const IconHome = (p) => (
     <path d="M6 10v10h12V10" />
   </Icon>
 );
+
+export const IconGlobe = (p) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" />
+  </Icon>
+);
+
+export const IconSatellite = (p) => (
+  <Icon {...p}>
+    <path d="m9 7-4-4-3 3 4 4M17 15l4 4-3 3-4-4" />
+    <path d="m8 12 4-4 4 4-4 4z" />
+    <path d="M16 20a4 4 0 0 0 4-4M16 23a7 7 0 0 0 7-7" />
+  </Icon>
+);

@@ -1,9 +1,9 @@
 {
-  "source": "openaq+era5+cams crawl",
+  "source": "openaq labels + openweather/cams fill for missing station hours",
   "timezone": "Asia/Ho_Chi_Minh",
-  "asOf": "2026-10-24T22:00:00+07:00",
+  "asOf": "2026-12-24T16:00:00+07:00",
   "historyHours": 720,
-  "defaultStationId": 6123215,
+  "defaultStationId": 4946812,
   "stations": [
     {
       "id": 2161306,
@@ -11,7 +11,7 @@
       "lat": 21.05,
       "lng": 105.74,
       "in_train": false,
-      "pm25_coverage": 0.1755
+      "pm25_coverage": 0.2128
     },
     {
       "id": 2161292,
@@ -19,7 +19,7 @@
       "lat": 21.0152,
       "lng": 105.7999,
       "in_train": false,
-      "pm25_coverage": 0.3874
+      "pm25_coverage": 0.4222
     },
     {
       "id": 4946811,
@@ -27,15 +27,15 @@
       "lat": 21.0491,
       "lng": 105.8831,
       "in_train": false,
-      "pm25_coverage": 0.5991
+      "pm25_coverage": 0.5383
     },
     {
-      "id": 6123215,
-      "name": "OceanPark",
-      "lat": 20.9933,
-      "lng": 105.9441,
+      "id": 4946812,
+      "name": "Nhan Chinh",
+      "lat": 21.0031,
+      "lng": 105.7947,
       "in_train": true,
-      "pm25_coverage": 0.9353
+      "pm25_coverage": 0.9489
     },
     {
       "id": 4946813,
@@ -43,15 +43,15 @@
       "lat": 21.0052,
       "lng": 105.8418,
       "in_train": true,
-      "pm25_coverage": 0.9274
+      "pm25_coverage": 0.8605
     },
     {
-      "id": 4946812,
-      "name": "Nhan Chinh",
-      "lat": 21.0031,
-      "lng": 105.79470000000002,
+      "id": 6123215,
+      "name": "OceanPark",
+      "lat": 20.9933,
+      "lng": 105.9441,
       "in_train": true,
-      "pm25_coverage": 0.9498
+      "pm25_coverage": 0.8733
     }
   ]
 }

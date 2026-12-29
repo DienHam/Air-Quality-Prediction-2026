@@ -243,6 +243,58 @@ h1, h2, h3, p {
   gap: 10px;
 }
 
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.lang-switch button {
+  min-width: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+
+.lang-switch button.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.lang-switch.light {
+  border-color: rgba(255, 255, 255, .45);
+  background: rgba(255, 255, 255, .12);
+}
+
+.lang-switch.light button {
+  color: rgba(255, 255, 255, .82);
+}
+
+.lang-switch.light button.on {
+  background: #fff;
+  color: #0b2a1f;
+}
+
+.lp-nav-actions,
+.auth-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.auth-tools {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
 .update-chip {
   display: flex;
   align-items: center;
@@ -833,4 +885,14 @@ h1, h2, h3, p {
     top: 10px;
     bottom: auto;
   }
+}
+
+.map-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #071a13;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
 }

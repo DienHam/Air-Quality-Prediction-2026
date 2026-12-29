@@ -1,0 +1,132 @@
+/* Space is drawn on .space-bg (stars, Milky Way) behind the transparent map canvas. */
+.globe-map {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #00030a;
+}
+
+.space-bg,
+.orbit-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.space-bg {
+  z-index: 0;
+}
+
+.orbit-layer {
+  z-index: 2;
+}
+
+.globe-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: filter 0.6s ease;
+}
+
+/* From orbit: a touch more colour, no blur. */
+.globe-map.far .globe-canvas {
+  filter: saturate(1.15) contrast(1.04);
+}
+
+.globe-map .maplibregl-canvas:focus-visible {
+  outline: none;
+}
+
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.globe-map.intro .intro-overlay {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.intro-skip {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 4;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(5, 15, 11, 0.55);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 12px;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.globe-map.intro .intro-skip {
+  opacity: 1;
+}
+
+/* Hide the controls while the satellite intro plays. */
+.globe-map .map-controls {
+  transition: opacity 0.3s;
+}
+
+.globe-map.intro .map-controls,
+.globe-map.intro .maplibregl-ctrl-bottom-right {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Ping left where the satellite pointed. */
+.map-ping {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.map-ping::before,
+.map-ping::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #2f6f5e;
+  border-radius: 50%;
+  content: "";
+  animation: map-ping 1.4s ease-out 3 both;
+}
+
+.map-ping::after {
+  animation-delay: 0.45s;
+}
+
+@keyframes map-ping {
+  from { opacity: 0.9; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(3.4); }
+}
+
+/* Popup in the dashboard's style. */
+.aq-popup .maplibregl-popup-content {
+  padding: 12px 14px;
+  border-radius: 14px 14px 14px 4px;
+  box-shadow: 0 8px 28px rgba(29, 35, 32, 0.16);
+}
+
+.globe-map .maplibregl-ctrl-attrib {
+  font-size: 10.5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-ping::before,
+  .map-ping::after {
+    animation: none;
+  }
+}

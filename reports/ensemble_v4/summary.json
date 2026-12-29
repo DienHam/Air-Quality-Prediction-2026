@@ -1,0 +1,112 @@
+{
+  "protocol": {
+    "feature_set": "V3",
+    "n_features": 82,
+    "selection_metric": "valid_mae_openaq_strict",
+    "test_scored_once": true,
+    "split_cuts": {
+      "train": [
+        "2025-10-02 00:00:00+07:00",
+        "2026-07-22 15:00:00+07:00"
+      ],
+      "valid": [
+        "2026-07-22 16:00:00+07:00",
+        "2026-09-23 18:00:00+07:00"
+      ],
+      "test": [
+        "2026-09-23 19:00:00+07:00",
+        "2026-11-25 22:00:00+07:00"
+      ]
+    },
+    "openaq_strict_rows": {
+      "train": 29074,
+      "valid": 4872,
+      "test": 4424
+    }
+  },
+  "xgboost_v4": {
+    "config": {
+      "target_mode": "residual",
+      "objective": "reg:pseudohubererror",
+      "train_regime": "openaq_strict_only",
+      "learning_rate": 0.04,
+      "n_estimators": 6000,
+      "early_stopping_rounds": 150,
+      "max_depth": 10,
+      "min_child_weight": 8.0,
+      "subsample": 0.8,
+      "colsample_bytree": 0.75,
+      "colsample_bylevel": 1.0,
+      "reg_alpha": 0.5,
+      "reg_lambda": 8.0,
+      "gamma": 0.05,
+      "max_delta_step": 0.0,
+      "stage": "xgb_locked"
+    },
+    "best_iteration": 2204,
+    "valid_openaq_mae": 5.370729824007622
+  },
+  "catboost_v4": {
+    "config": {
+      "target_mode": "residual",
+      "loss_function": "Huber:delta=5",
+      "train_regime": "openaq_strict_only",
+      "learning_rate": 0.045,
+      "iterations": 5000,
+      "early_stopping_rounds": 150,
+      "depth": 7,
+      "l2_leaf_reg": 30.0,
+      "min_data_in_leaf": 1,
+      "random_strength": 1.5,
+      "bagging_temperature": 0.0,
+      "rsm": 0.75,
+      "border_count": 64,
+      "max_ctr_complexity": 4,
+      "has_time": false,
+      "boosting_type": "Ordered",
+      "stage": "cat_locked"
+    },
+    "best_iteration": 3600,
+    "valid_openaq_mae": 5.290304313450413
+  },
+  "ensemble_v4": {
+    "w_xgb": 0.21,
+    "w_cat": 0.79
+  },
+  "reference": {
+    "ensemble_v3_test_mae": 5.569651887347543,
+    "timesfm3_test_mae": 5.7092,
+    "chronos2_test_mae": 5.8125,
+    "b0_test_mae": 7.874820865836745
+  },
+  "test_openaq_strict": [
+    {
+      "model": "B0_Persistence",
+      "n": 4424,
+      "mae": 7.874820865836745,
+      "rmse": 11.190970276997081,
+      "skill_vs_b0": 0.0
+    },
+    {
+      "model": "XGBoost_V4",
+      "n": 4424,
+      "mae": 5.991806007029066,
+      "rmse": 8.587972529951864,
+      "skill_vs_b0": 0.2391184372176316
+    },
+    {
+      "model": "CatBoost_V4",
+      "n": 4424,
+      "mae": 5.897044191562486,
+      "rmse": 8.484198747184179,
+      "skill_vs_b0": 0.25115195735491935
+    },
+    {
+      "model": "Ensemble_V4",
+      "n": 4424,
+      "mae": 5.889290687583664,
+      "rmse": 8.476885220246448,
+      "skill_vs_b0": 0.25213655168549765
+    }
+  ]
+}

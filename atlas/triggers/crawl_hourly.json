@@ -1,0 +1,11 @@
+{
+  "name": "crawl_hourly",
+  "type": "SCHEDULED",
+  "disabled": false,
+  "config": {
+    "schedule": "0 * * * *",
+    "skip_catchup_events": true
+  },
+  "function_name": "invokeCrawl",
+  "event_processors": {}
+}

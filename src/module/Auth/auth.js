@@ -22,7 +22,7 @@ function write(storage, key, value) {
 const toHex = (buffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 async function hashPassword(password, salt) {
-  if (!globalThis.crypto?.subtle) throw new Error("Trình duyệt này không hỗ trợ mã hóa mật khẩu. Hãy mở trang qua localhost hoặc HTTPS.");
+  if (!globalThis.crypto?.subtle) throw new Error("errCrypto");
   const data = new TextEncoder().encode(`${salt}:${password}`);
   return toHex(await crypto.subtle.digest("SHA-256", data));
 }
@@ -48,7 +48,7 @@ export function clearSession() {
 export async function registerAccount({ name, email, password }) {
   const accounts = read(localStorage, ACCOUNTS_KEY, {});
   const key = email.trim().toLowerCase();
-  if (accounts[key]) throw new Error("Email này đã có tài khoản. Hãy đăng nhập.");
+  if (accounts[key]) throw new Error("errExists");
   const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
   accounts[key] = { name: name.trim(), email: key, salt, hash: await hashPassword(password, salt) };
   write(localStorage, ACCOUNTS_KEY, accounts);
@@ -58,7 +58,7 @@ export async function registerAccount({ name, email, password }) {
 export async function loginAccount({ email, password }) {
   const accounts = read(localStorage, ACCOUNTS_KEY, {});
   const account = accounts[email.trim().toLowerCase()];
-  if (!account) throw new Error("Chưa có tài khoản với email này. Hãy chuyển sang Đăng ký.");
-  if ((await hashPassword(password, account.salt)) !== account.hash) throw new Error("Mật khẩu chưa đúng.");
+  if (!account) throw new Error("errMissing");
+  if ((await hashPassword(password, account.salt)) !== account.hash) throw new Error("errWrong");
   return { name: account.name, email: account.email };
 }

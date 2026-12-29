@@ -15,7 +15,27 @@ dist-ssr
 # Local crawl artifacts and secrets (exported JSON lives in public/data)
 data/raw/
 .env
+.env.local
+.env.*
+!.env.example
 .envrc
+
+# Python ML environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+catboost_info/
+
+# Generated live dashboard artifacts
+reports/live/
+reports/imported_models/
+
+# Trained boosters (copy after train); keep example meta in git
+models/*.txt
+models/lgbm_meta.json
+!models/lgbm_meta.example.json
+models/ensemble_v4/
+models/ensemble_v4_3st/
 
 # Editor directories and files
 .vscode/*
@@ -27,3 +47,5 @@ data/raw/
 *.njsproj
 *.sln
 *.sw?
+
+.vercel

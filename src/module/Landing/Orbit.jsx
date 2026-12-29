@@ -3,16 +3,12 @@ import { geoDistance, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
 import { formatValue, statusFor } from "../aqi";
 import { IconArrowRight } from "../Icons";
+import { useLanguage } from "../../i18n/LanguageContext";
 import "./Orbit.css";
 
 const HANOI = [105.8342, 21.0285];
 
-const BEATS = [
-  { at: 0, tag: "Từ không gian", title: "Một hành tinh, một lớp khí quyển mỏng.", text: "Mọi thứ chúng ta hít vào đều đi qua lớp khí này." },
-  { at: 0.24, tag: "Đông Nam Á", title: "Bụi mịn không biết đến biên giới.", text: "Gió mang nó đi xa hơn nhiều so với nơi nó sinh ra." },
-  { at: 0.46, tag: "Việt Nam", title: "Và ở đây, không khí đổi từng giờ.", text: "Hãy cùng bay xuống một thành phố." },
-  { at: 0.76, tag: "Hà Nội · 21.03°N 105.83°E", title: "Đây là nơi hành trình bắt đầu.", text: "Các trạm OpenAQ, từng giờ, đang được theo dõi." }
-];
+const BEAT_AT = [0, 0.24, 0.46, 0.76];
 
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -38,16 +34,25 @@ function prepare(topo) {
 }
 
 export default function Orbit({ live, onStart }) {
+  const { t } = useLanguage();
+  const beats = t("orbit.beats").map((beat, i) => ({ ...beat, at: BEAT_AT[i] }));
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const progress = useRef(0);
   const world = useRef({ lo: null, hi: null });
   const liveRef = useRef(live);
+  const cityRef = useRef(t("orbit.city"));
+  const tRef = useRef(t);
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
     liveRef.current = live;
   }, [live]);
+
+  useEffect(() => {
+    cityRef.current = t("orbit.city");
+    tRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -77,8 +82,8 @@ export default function Orbit({ live, onStart }) {
       const total = rect.height - window.innerHeight;
       progress.current = total > 0 ? clamp(-rect.top / total) : 0;
       let index = 0;
-      BEATS.forEach((b, i) => {
-        if (progress.current >= b.at) index = i;
+      BEAT_AT.forEach((at, i) => {
+        if (progress.current >= at) index = i;
       });
       setBeat((prev) => (prev === index ? prev : index));
     };
@@ -228,7 +233,7 @@ export default function Orbit({ live, onStart }) {
       const [mx, my] = projection(HANOI) ?? [];
       const facing = geoDistance(HANOI, [lon, lat]) < 1.45;
       if (mx != null && facing) {
-        const color = statusFor(liveRef.current).color;
+        const color = statusFor(liveRef.current, tRef.current).color;
         const scale = 1 + 0.7 * z;
         for (let i = 0; i < 3; i += 1) {
           const phase = reduced ? 0.4 + i * 0.2 : ((t / 1800 + i / 3) % 1);
@@ -251,7 +256,7 @@ export default function Orbit({ live, onStart }) {
         if (e > 0.25) {
           ctx.globalAlpha = clamp((e - 0.25) / 0.4);
           ctx.font = '700 14px "Be Vietnam Pro", system-ui, sans-serif';
-          const label = "Hà Nội";
+          const label = cityRef.current;
           const tw = ctx.measureText(label).width;
           const lx = mx + 16 * scale;
           const ly = my - 30 * scale;
@@ -308,9 +313,9 @@ export default function Orbit({ live, onStart }) {
     };
   }, []);
 
-  const current = BEATS[beat];
-  const last = beat === BEATS.length - 1;
-  const status = statusFor(live);
+  const current = beats[beat];
+  const last = beat === beats.length - 1;
+  const status = statusFor(live, t);
 
   return (
     <section className="orbit" id="orbit" ref={sectionRef}>
@@ -326,28 +331,28 @@ export default function Orbit({ live, onStart }) {
               <div className="orbit-live">
                 <i style={{ background: live == null ? "#9aa09b" : status.color }} />
                 <div>
-                  <small>PM2.5 tại Hoàn Kiếm, ngay bây giờ</small>
-                  <strong>{live == null ? "Đang tải…" : <>{formatValue(live)} <span>µg/m³ · {status.label}</span></>}</strong>
+                  <small>{t("orbit.liveSmall")}</small>
+                  <strong>{live == null ? t("landing.loading") : <>{formatValue(live)} <span>µg/m³ · {status.label}</span></>}</strong>
                 </div>
               </div>
               <button type="button" className="lp-cta" onClick={onStart}>
-                Mở bản đồ Hà Nội
+                {t("orbit.openMap")}
                 <IconArrowRight size={20} />
               </button>
             </div>
           )}
         </div>
 
-        <ol className="orbit-steps" aria-label="Tiến trình bay">
-          {BEATS.map((b, i) => (
+        <ol className="orbit-steps" aria-label={t("orbit.progress")}>
+          {beats.map((b, i) => (
             <li key={b.tag} className={i === beat ? "on" : i < beat ? "done" : ""}>
               <i />
-              <span>{["Trái Đất", "Đông Nam Á", "Việt Nam", "Hà Nội"][i]}</span>
+              <span>{t("orbit.steps")[i]}</span>
             </li>
           ))}
         </ol>
 
-        {beat === 0 && <div className="orbit-hint">Cuộn xuống để bay tới Hà Nội <span>↓</span></div>}
+        {beat === 0 && <div className="orbit-hint">{t("orbit.hint")} <span>↓</span></div>}
       </div>
 
       <svg className="orbit-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">

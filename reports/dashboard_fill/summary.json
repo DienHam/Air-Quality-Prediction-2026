@@ -1,0 +1,107 @@
+{
+  "checked_at": "2026-12-24T10:23:40.333187+00:00",
+  "asOf": "2026-12-24T16:00:00+07:00",
+  "priority": [
+    "openaq",
+    "openweather",
+    "cams_openmeteo"
+  ],
+  "skipped": {
+    "waqi": "iaqi.pm25 is AQI, nearest feeds stale",
+    "google_air_quality": "GOOGLE_MAPS_API_KEY missing",
+    "iqair": "IQAIR_API_KEY missing",
+    "airgradient": "public endpoint requires token"
+  },
+  "stations": {
+    "2161306": {
+      "name": "Minh Khai",
+      "openaq_last": {
+        "hour": "2026-12-20T08:00:00+07:00",
+        "pm25": 2.31
+      },
+      "asOf_pm25": 83.11,
+      "asOf_source": "openweather",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openweather": 8176,
+        "openaq": 2304,
+        "cams_openmeteo": 320
+      }
+    },
+    "2161292": {
+      "name": "Luu Quang Vu",
+      "openaq_last": {
+        "hour": "2026-12-20T08:00:00+07:00",
+        "pm25": 6.3
+      },
+      "asOf_pm25": 83.11,
+      "asOf_source": "openweather",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openweather": 5908,
+        "openaq": 4566,
+        "cams_openmeteo": 326
+      }
+    },
+    "4946811": {
+      "name": "Nguyen Van Cu",
+      "openaq_last": {
+        "hour": "2026-12-19T09:00:00+07:00",
+        "pm25": 16.34
+      },
+      "asOf_pm25": 88.09,
+      "asOf_source": "openweather",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openaq": 5814,
+        "openweather": 4279,
+        "cams_openmeteo": 707
+      }
+    },
+    "4946812": {
+      "name": "Nhan Chinh",
+      "openaq_last": {
+        "hour": "2026-12-24T16:00:00+07:00",
+        "pm25": 52.3
+      },
+      "asOf_pm25": 52.3,
+      "asOf_source": "openaq",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openaq": 10336,
+        "openweather": 449,
+        "cams_openmeteo": 15
+      }
+    },
+    "4946813": {
+      "name": "DHBK",
+      "openaq_last": {
+        "hour": "2026-12-24T16:00:00+07:00",
+        "pm25": 66.1
+      },
+      "asOf_pm25": 66.1,
+      "asOf_source": "openaq",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openaq": 9354,
+        "openweather": 874,
+        "cams_openmeteo": 572
+      }
+    },
+    "6123215": {
+      "name": "OceanPark",
+      "openaq_last": {
+        "hour": "2026-12-24T07:00:00+07:00",
+        "pm25": 48.0
+      },
+      "asOf_pm25": 93.75,
+      "asOf_source": "openweather",
+      "filled_hours": 10800,
+      "source_counts": {
+        "openaq": 9469,
+        "openweather": 1273,
+        "cams_openmeteo": 58
+      }
+    }
+  }
+}

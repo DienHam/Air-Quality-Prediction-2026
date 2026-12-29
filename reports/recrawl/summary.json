@@ -1,66 +1,66 @@
 {
   "start": "2025-10-01",
-  "end": "2026-11-25",
-  "expected_hours_per_station": 10104,
+  "end": "2026-12-24",
+  "expected_hours_per_station": 10800,
   "stations": 6,
   "train_stations": 3,
-  "rows": 60624,
-  "model_v1_rows": 26490,
-  "s3_files": 1936,
+  "rows": 64800,
+  "model_v1_rows": 27794,
+  "s3_files": 2053,
   "coverage": [
     {
       "location_id": 2161306,
       "name": "Minh Khai",
-      "pm25_coverage": 0.1727,
-      "n_gaps": 150,
+      "pm25_coverage": 0.2128,
+      "n_gaps": 172,
       "max_gap_hours": 2808,
       "in_train": false,
-      "n_files": 182
+      "n_files": 209
     },
     {
       "location_id": 2161292,
       "name": "Luu Quang Vu",
-      "pm25_coverage": 0.3999,
-      "n_gaps": 195,
+      "pm25_coverage": 0.4222,
+      "n_gaps": 213,
       "max_gap_hours": 859,
       "in_train": false,
-      "n_files": 297
+      "n_files": 324
     },
     {
       "location_id": 4946811,
       "name": "Nguyen Van Cu",
-      "pm25_coverage": 0.5738,
-      "n_gaps": 104,
-      "max_gap_hours": 3198,
+      "pm25_coverage": 0.5383,
+      "n_gaps": 106,
+      "max_gap_hours": 3743,
       "in_train": false,
-      "n_files": 262
+      "n_files": 264
     },
     {
       "location_id": 4946812,
       "name": "Nhan Chinh",
-      "pm25_coverage": 0.9454,
+      "pm25_coverage": 0.9489,
       "n_gaps": 58,
       "max_gap_hours": 95,
       "in_train": true,
-      "n_files": 410
+      "n_files": 439
     },
     {
       "location_id": 4946813,
       "name": "DHBK",
-      "pm25_coverage": 0.9139,
-      "n_gaps": 144,
-      "max_gap_hours": 160,
+      "pm25_coverage": 0.8605,
+      "n_gaps": 152,
+      "max_gap_hours": 694,
       "in_train": true,
-      "n_files": 410
+      "n_files": 413
     },
     {
       "location_id": 6123215,
       "name": "OceanPark",
-      "pm25_coverage": 0.874,
-      "n_gaps": 44,
+      "pm25_coverage": 0.8733,
+      "n_gaps": 51,
       "max_gap_hours": 925,
       "in_train": true,
-      "n_files": 375
+      "n_files": 404
     }
   ]
 }

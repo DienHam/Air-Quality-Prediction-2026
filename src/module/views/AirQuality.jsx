@@ -1,21 +1,23 @@
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
-import { ADVICE, BANDS, formatValue, statusFor } from "../aqi";
+import { BANDS, adviceFor, formatValue, statusFor } from "../aqi";
 import { axisTick, tooltipStyle } from "./chartStyle";
+import { useLanguage } from "../../i18n/LanguageContext";
 
-// WHO 2021 air quality guidelines, 24-hour mean.
 const WHO_PM25 = 15;
 const WHO_PM10 = 45;
 
 export default function AirQuality({ city, stationValues }) {
+  const { t } = useLanguage();
   const withData = stationValues.filter((s) => s.pm25 != null);
   const total = withData.length || 1;
   const counts = BANDS.map((band) => ({
     ...band,
-    count: withData.filter((s) => statusFor(s.pm25).className === band.className).length
+    label: t(`bands.${band.className}`),
+    count: withData.filter((s) => statusFor(s.pm25, t).className === band.className).length
   }));
   const overPm25 = withData.filter((s) => s.pm25 > WHO_PM25).length;
   const overPm10 = stationValues.filter((s) => s.pm10 != null && s.pm10 > WHO_PM10).length;
-  const avgStatus = statusFor(city.avg25);
+  const avgStatus = statusFor(city.avg25, t);
 
   const compare = [...withData]
     .sort((a, b) => b.pm25 - a.pm25)
@@ -25,9 +27,9 @@ export default function AirQuality({ city, stationValues }) {
     <div className="view-grid two">
       <article className="card">
         <div className="card-head">
-          <div><h3>Status distribution</h3><p>Số khu vực theo từng mức PM2.5</p></div>
+          <div><h3>{t("air.distTitle")}</h3><p>{t("air.distSub")}</p></div>
         </div>
-        <div className="band-bar" role="img" aria-label="Phân bố mức PM2.5">
+        <div className="band-bar" role="img" aria-label={t("air.distAria")}>
           {counts.map((b) => b.count > 0 && <i key={b.className} style={{ flex: b.count, background: b.color }} />)}
         </div>
         <ul className="band-list">
@@ -44,28 +46,28 @@ export default function AirQuality({ city, stationValues }) {
 
       <article className="card">
         <div className="card-head">
-          <div><h3>Versus WHO guideline</h3><p>Ngưỡng trung bình 24 giờ (WHO 2021)</p></div>
+          <div><h3>{t("air.whoTitle")}</h3><p>{t("air.whoSub")}</p></div>
         </div>
         <div className="who-row">
           <div>
             <span className="eyebrow">PM2.5 &gt; {WHO_PM25}</span>
-            <div className="stat-number">{overPm25}<small>/ {withData.length} khu vực</small></div>
+            <div className="stat-number">{overPm25}<small>/ {withData.length} {t("air.areas")}</small></div>
           </div>
           <div>
             <span className="eyebrow">PM10 &gt; {WHO_PM10}</span>
-            <div className="stat-number">{overPm10}<small>/ {withData.length} khu vực</small></div>
+            <div className="stat-number">{overPm10}<small>/ {withData.length} {t("air.areas")}</small></div>
           </div>
         </div>
         <p className="note">
           {city.avg25 == null
-            ? "Chưa có số liệu."
-            : `PM2.5 trung bình hiện là ${formatValue(city.avg25)} µg/m³, bằng ${(city.avg25 / WHO_PM25).toFixed(1)} lần ngưỡng khuyến nghị.`}
+            ? t("air.noData")
+            : t("air.whoNote", { value: formatValue(city.avg25), times: (city.avg25 / WHO_PM25).toFixed(1) })}
         </p>
       </article>
 
       <article className="card span-2">
         <div className="card-head">
-          <div><h3>PM2.5 vs PM10 by area</h3><p>Sắp theo PM2.5 giảm dần</p></div>
+          <div><h3>{t("air.compareTitle")}</h3><p>{t("air.compareSub")}</p></div>
         </div>
         <div className="chart-box bars">
           <ResponsiveContainer width="100%" height="100%">
@@ -83,8 +85,8 @@ export default function AirQuality({ city, stationValues }) {
       </article>
 
       <article className="card span-2 advice-card">
-        <span className="eyebrow">HEALTH GUIDANCE · {avgStatus.label.toUpperCase()}</span>
-        <p>{ADVICE[avgStatus.className]}</p>
+        <span className="eyebrow">{t("air.health", { level: avgStatus.label })}</span>
+        <p>{adviceFor(avgStatus.className, t)}</p>
       </article>
     </div>
   );

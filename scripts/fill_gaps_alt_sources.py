@@ -88,24 +88,34 @@ def haversine_km(lat1, lon1, lat2, lon2) -> float:
 
 
 def openweather_history(appid: str, lat: float, lon: float, start_ts: int, end_ts: int) -> list[dict]:
-    # API allows up to large ranges; chunk by ~7 days to be gentle
+    # 7-day windows currently 504 on OpenWeather; 2-day chunks stay reliable.
     rows = []
     cursor = start_ts
-    chunk = 7 * 24 * 3600
+    chunk = 1 * 24 * 3600
     while cursor < end_ts:
         stop = min(cursor + chunk, end_ts)
-        r = requests.get(
-            "https://api.openweathermap.org/data/2.5/air_pollution/history",
-            params={"lat": lat, "lon": lon, "start": cursor, "end": stop, "appid": appid},
-            timeout=120,
-        )
-        if r.status_code != 200:
-            rows.append({"_error": r.status_code, "text": r.text[:200], "start": cursor, "end": stop})
-            break
-        payload = r.json()
-        rows.extend(payload.get("list") or [])
+        payload = None
+        last_error = None
+        for attempt in range(4):
+            try:
+                r = requests.get(
+                    "https://api.openweathermap.org/data/2.5/air_pollution/history",
+                    params={"lat": lat, "lon": lon, "start": cursor, "end": stop, "appid": appid},
+                    timeout=25,
+                )
+                if r.status_code == 200:
+                    payload = r.json()
+                    break
+                last_error = {"_error": r.status_code, "text": r.text[:200], "start": cursor, "end": stop}
+            except requests.RequestException as exc:
+                last_error = {"_error": "request", "text": str(exc)[:200], "start": cursor, "end": stop}
+            time.sleep(1.5 * (attempt + 1))
+        if payload is None:
+            rows.append(last_error or {"_error": "unknown", "start": cursor, "end": stop})
+        else:
+            rows.extend(payload.get("list") or [])
         cursor = stop
-        time.sleep(0.25)
+        time.sleep(0.2)
     return rows
 
 
@@ -177,11 +187,19 @@ def main() -> None:
     # --- OpenWeather history for full window at each point ---
     owm_key = env.get("OPENWEATHER_API_KEY", "")
     owm_frames = {}
+    cached_alt = INTERIM / "hourly_nontrain_alt_fill.parquet"
+    cached = pd.DataFrame()
+    if cached_alt.exists():
+        cached = pd.read_parquet(cached_alt)
+        cached["hour"] = pd.to_datetime(cached["hour"], utc=True).dt.tz_convert(TZ)
     if owm_key:
         for row in stations.itertuples(index=False):
             g = hours[hours["location_id"] == row.location_id]
             start_ts = int(g["hour"].min().tz_convert("UTC").timestamp())
             end_ts = int(g["hour"].max().tz_convert("UTC").timestamp())
+            prev = cached[cached["location_id"] == int(row.location_id)] if not cached.empty else pd.DataFrame()
+            recent_start = int((g["hour"].max() - pd.Timedelta(days=4)).tz_convert("UTC").timestamp())
+            start_ts = max(start_ts, recent_start)
             print(f"OpenWeather history {row.name} {start_ts}->{end_ts}", flush=True)
             raw_list = openweather_history(owm_key, float(row.lat), float(row.lon), start_ts, end_ts)
             save(f"openweather_raw_{row.location_id}", {"n": len(raw_list), "sample": raw_list[:2]})
@@ -202,6 +220,10 @@ def main() -> None:
             frame = pd.DataFrame(rows)
             if not frame.empty:
                 frame["hour"] = frame["time_utc"].dt.tz_convert(TZ).dt.floor("h")
+                frame = frame.drop_duplicates(["location_id", "hour"], keep="last")
+            if not prev.empty:
+                keep_cols = [c for c in ["location_id", "hour", "owm_pm25", "owm_pm10", "owm_aqi"] if c in prev.columns]
+                frame = pd.concat([prev[keep_cols], frame], ignore_index=True)
                 frame = frame.drop_duplicates(["location_id", "hour"], keep="last")
             owm_frames[int(row.location_id)] = frame
             print(f"  got {len(frame)} hourly points", flush=True)

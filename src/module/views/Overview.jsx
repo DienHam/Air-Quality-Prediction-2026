@@ -15,15 +15,17 @@ import {
 import { formatValue } from "../aqi";
 import { WHO_PM25, buildCitySeries, buildInsights, dayHourGrid, rgb } from "../insights";
 import { axisTick, tooltipStyle } from "./chartStyle";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const LEGEND_STOPS = [15, 22, 28, 35, 42, 52, 60].map((v) => rgb(v)).join(", ");
 const TONES = ["tone-a", "tone-b", "tone-c", "tone-d"];
 
 export default function Overview({ city, stationValues, cityAvg, onOpenStation }) {
-  const series = useMemo(() => buildCitySeries(stationValues, cityAvg), [stationValues, cityAvg]);
+  const { t } = useLanguage();
+  const series = useMemo(() => buildCitySeries(stationValues, cityAvg, t("overview.dow")), [stationValues, cityAvg, t]);
   const { headline, cards, profile, usualHour } = useMemo(
-    () => buildInsights({ city, stationValues, series }),
-    [city, stationValues, series]
+    () => buildInsights({ city, stationValues, series, t }),
+    [city, stationValues, series, t]
   );
   const grid = useMemo(() => dayHourGrid(series), [series]);
   const last = series[series.length - 1];
@@ -44,21 +46,21 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
     <div className="ov">
       <article className="ov-hero">
         <div className="ov-hero-text">
-          <span className="eyebrow">NHẬN ĐỊNH HÔM NAY</span>
+          <span className="eyebrow">{t("overview.kicker")}</span>
           <h2>{headline.title}</h2>
           <p>{headline.text}</p>
         </div>
         <dl className="ov-kpis">
           <div>
-            <dt>PM2.5 trung bình</dt>
+            <dt>{t("overview.avg")}</dt>
             <dd>{formatValue(last?.value ?? city.avg25)}<small>µg/m³</small></dd>
           </div>
           <div>
-            <dt>So với WHO</dt>
+            <dt>{t("overview.vsWho")}</dt>
             <dd>{headline.times == null ? "--" : `${headline.times.toFixed(1)}×`}</dd>
           </div>
           <div>
-            <dt>So với hôm qua</dt>
+            <dt>{t("overview.vsYesterday")}</dt>
             <dd className={headline.vsYesterday == null ? "" : headline.vsYesterday > 0.4 ? "up" : headline.vsYesterday < -0.4 ? "down" : ""}>
               {headline.vsYesterday == null ? "--" : `${headline.vsYesterday > 0 ? "+" : ""}${headline.vsYesterday.toFixed(1)}`}
             </dd>
@@ -80,8 +82,8 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
       <article className="card">
         <div className="card-head">
           <div>
-            <h3>Bụi mịn theo giờ, 7 ngày qua</h3>
-            <p>Mỗi ô là trung bình PM2.5 các trạm OpenAQ trong một giờ. Ô viền đen là giờ chốt dữ liệu.</p>
+            <h3>{t("overview.heatTitle")}</h3>
+            <p>{t("overview.heatSub")}</p>
           </div>
           <div className="cal-legend" aria-hidden="true">
             <span>15</span>
@@ -89,7 +91,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
             <span>60+</span>
           </div>
         </div>
-        <div className="cal" role="img" aria-label="Bản đồ nhiệt PM2.5 trung bình theo ngày và giờ">
+        <div className="cal" role="img" aria-label={t("overview.heatAria")}>
           <div className="cal-row head">
             <span />
             {Array.from({ length: 24 }, (_, h) => <span key={h} className="cal-hour">{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>)}
@@ -102,7 +104,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
                   key={h}
                   className={`cal-cell ${cell && last && cell.ts === last.ts ? "now" : ""}`}
                   style={{ background: cell?.value != null ? rgb(cell.value) : undefined }}
-                  title={cell?.value != null ? `${cell.full} · ${cell.value.toFixed(1)} µg/m³` : "Chưa có số liệu"}
+                  title={cell?.value != null ? `${cell.full} · ${cell.value.toFixed(1)} µg/m³` : t("overview.noData")}
                 />
               ))}
             </div>
@@ -113,7 +115,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
       <div className="ov-pair">
         <article className="card">
           <div className="card-head">
-            <div><h3>Giờ nào trong ngày cao nhất?</h3><p>Trung bình theo giờ, cột đậm là giờ hiện tại</p></div>
+            <div><h3>{t("overview.hourTitle")}</h3><p>{t("overview.hourSub")}</p></div>
           </div>
           <div className="chart-box bars">
             <ResponsiveContainer width="100%" height="100%">
@@ -121,7 +123,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
                 <CartesianGrid stroke="#eeebe3" vertical={false} />
                 <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={axisTick} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#f3f1ea" }} formatter={(v) => [`${v} µg/m³`, "PM2.5 trung bình"]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#f3f1ea" }} formatter={(v) => [`${v} µg/m³`, t("overview.avgPm25")]} />
                 <ReferenceLine y={WHO_PM25} stroke="#1d2320" strokeDasharray="4 4" label={{ value: "WHO 15", position: "insideTopRight", fill: "#6b726c", fontSize: 11 }} />
                 <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                   {profileData.map((p) => (
@@ -135,7 +137,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
 
         <article className="card">
           <div className="card-head">
-            <div><h3>Khu vực nào đang cao nhất?</h3><p>PM2.5 hiện tại, bấm để xem trên bản đồ</p></div>
+            <div><h3>{t("overview.rankTitle")}</h3><p>{t("overview.rankSub")}</p></div>
           </div>
           <div className="chart-box bars">
             <ResponsiveContainer width="100%" height="100%">
@@ -156,7 +158,7 @@ export default function Overview({ city, stationValues, cityAvg, onOpenStation }
 
       <article className="card">
         <div className="card-head">
-          <div><h3>Diễn biến cả thành phố</h3><p>Trung bình các trạm theo giờ, đường nét đứt là ngưỡng WHO</p></div>
+          <div><h3>{t("overview.cityTitle")}</h3><p>{t("overview.citySub")}</p></div>
         </div>
         <div className="chart-box tall">
           <ResponsiveContainer width="100%" height="100%">

@@ -9,6 +9,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 HOURS_PATH = ROOT / "data" / "interim" / "hourly_hanoi.parquet"
+DASHBOARD_PATH = ROOT / "data" / "interim" / "hourly_dashboard.parquet"
 STATIONS_PATH = ROOT / "data" / "interim" / "stations.csv"
 OUT = ROOT / "public" / "data"
 # Keep enough history for 24H / 7D / 30D views, plus one forecast hour.
@@ -36,13 +37,31 @@ def main() -> None:
         raise SystemExit("Missing data/interim/hourly_hanoi.parquet or stations.csv")
 
     stations = pd.read_csv(STATIONS_PATH)
-    hours = pd.read_parquet(HOURS_PATH)
+    source_path = DASHBOARD_PATH if DASHBOARD_PATH.exists() else HOURS_PATH
+    hours = pd.read_parquet(source_path)
     hours["hour"] = pd.to_datetime(hours["hour"], utc=True).dt.tz_convert("Asia/Ho_Chi_Minh")
     hours = hours.sort_values(["location_id", "hour"])
+    if "pm25_filled" in hours.columns:
+        hours["pm25_openaq"] = hours["pm25"]
+        hours["pm25"] = hours["pm25_filled"]
+        if "pm10_filled" in hours.columns:
+            hours["pm10"] = hours["pm10_filled"]
+        if "pm25_fill_source" not in hours.columns:
+            hours["pm25_fill_source"] = "openaq"
+    else:
+        hours["pm25_openaq"] = hours["pm25"]
+        hours["pm25_fill_source"] = hours["pm25"].apply(lambda v: "openaq" if pd.notna(v) else None)
 
-    end = hours["hour"].max()
+    observed = hours.dropna(subset=["pm25_openaq"])
+    end_obs = observed["hour"].max() if not observed.empty else hours["hour"].max()
+    # Keep one extra hour on the axis when the archive continues past the last OpenAQ label.
+    end = min(hours["hour"].max(), end_obs + pd.Timedelta(hours=1))
     start = end - pd.Timedelta(hours=HISTORY_HOURS - 1)
     window = hours[(hours["hour"] >= start) & (hours["hour"] <= end)].copy()
+    axis = pd.date_range(start=start, end=end, freq="h", tz="Asia/Ho_Chi_Minh")
+    current_index = int(axis.get_indexer([end_obs])[0])
+    if current_index < 0:
+        current_index = max(0, len(axis) - 2)
 
     station_rows = []
     air = {}
@@ -61,18 +80,20 @@ def main() -> None:
         )
         g = window[window["location_id"] == lid].sort_values("hour")
         # Full hourly axis so all stations share the same times for cityAvg.
-        axis = pd.date_range(start=start, end=end, freq="h", tz="Asia/Ho_Chi_Minh")
         indexed = g.set_index("hour")
         pm25 = indexed["pm25"].reindex(axis)
         pm10 = indexed["pm10"].reindex(axis) if "pm10" in indexed.columns else pd.Series(index=axis, dtype=float)
+        sources = (
+            indexed["pm25_fill_source"].reindex(axis)
+            if "pm25_fill_source" in indexed.columns
+            else pd.Series(index=axis, dtype=object)
+        )
         nxt = indexed["pm25_next"].reindex(axis) if "pm25_next" in indexed.columns else pd.Series(index=axis, dtype=float)
 
         times = [t.isoformat() for t in axis]
         pm25_hist = [None if pd.isna(v) else round(float(v), 2) for v in pm25.tolist()]
         pm10_hist = [None if pd.isna(v) else round(float(v), 2) for v in pm10.tolist()]
-        # Shared axis: treat the last hour as observed t+1 and the hour before as "now".
-        # (True pm25_next at the final archive hour is always empty.)
-        current_index = max(0, len(times) - 2)
+        source_hist = [None if pd.isna(v) else str(v) for v in sources.tolist()]
         next_hour = pm25_hist[current_index + 1] if current_index + 1 < len(pm25_hist) else None
         if next_hour is None and current_index < len(nxt):
             forecast = nxt.iloc[current_index]
@@ -82,23 +103,25 @@ def main() -> None:
             "times": times,
             "pm25History": pm25_hist,
             "pm10History": pm10_hist,
+            "pm25SourceHistory": source_hist,
             "currentIndex": current_index,
             "pm25": pm25_hist[current_index],
             "pm10": pm10_hist[current_index],
+            "pm25Source": source_hist[current_index],
             "nextHourPM25": next_hour,
         }
 
     # Prefer a train station with recent PM2.5 as default selection.
     default_id = next(
         (s["id"] for s in station_rows if s["in_train"] and air[str(s["id"])]["pm25"] is not None),
-        station_rows[0]["id"],
+        next((s["id"] for s in station_rows if air[str(s["id"])]["pm25"] is not None), station_rows[0]["id"]),
     )
 
     OUT.mkdir(parents=True, exist_ok=True)
     meta = {
-        "source": "openaq+era5+cams crawl",
+        "source": "openaq labels + openweather/cams fill for missing station hours",
         "timezone": "Asia/Ho_Chi_Minh",
-        "asOf": (end - pd.Timedelta(hours=1)).isoformat(),
+        "asOf": end_obs.isoformat(),
         "historyHours": HISTORY_HOURS,
         "defaultStationId": default_id,
         "stations": station_rows,
@@ -109,7 +132,7 @@ def main() -> None:
         json.dumps(
             {
                 "stations": len(station_rows),
-                "asOf": (end - pd.Timedelta(hours=1)).isoformat(),
+                "asOf": end_obs.isoformat(),
                 "historyHours": HISTORY_HOURS,
                 "out": str(OUT),
             },

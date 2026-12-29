@@ -1,11 +1,13 @@
 export const PAST_HOURS = 168;
 
 export const BANDS = [
-  { className: "good", label: "Good", range: "< 25", min: 0, max: 25, color: "#22c55e" },
-  { className: "moderate", label: "Moderate", range: "25 – 49", min: 25, max: 50, color: "#eab308" },
-  { className: "high", label: "High", range: "50 – 99", min: 50, max: 100, color: "#f97316" },
-  { className: "critical", label: "Very high", range: "100+", min: 100, max: Infinity, color: "#ef4444" }
+  { className: "good", range: "< 25", min: 0, max: 25, color: "#22c55e" },
+  { className: "moderate", range: "25 – 49", min: 25, max: 50, color: "#eab308" },
+  { className: "high", range: "50 – 99", min: 50, max: 100, color: "#f97316" },
+  { className: "critical", range: "100+", min: 100, max: Infinity, color: "#ef4444" }
 ];
+
+const VI_BANDS = { good: "Tốt", moderate: "Trung bình", high: "Cao", critical: "Rất cao", unknown: "Chưa có số liệu" };
 
 export const ADVICE = {
   good: "Không khí tốt, bạn có thể sinh hoạt ngoài trời bình thường.",
@@ -15,10 +17,20 @@ export const ADVICE = {
   unknown: "Hiện chưa có số liệu để đưa ra lời khuyên."
 };
 
-export function statusFor(value) {
-  if (value == null || Number.isNaN(Number(value))) return { label: "No data", className: "unknown", color: "#9aa09b" };
+export function bandLabel(className, t) {
+  return t ? t(`bands.${className}`) : VI_BANDS[className] ?? className;
+}
+
+export function adviceFor(className, t) {
+  return t ? t(`advice.${className}`) : ADVICE[className] ?? className;
+}
+
+export function statusFor(value, t) {
+  if (value == null || Number.isNaN(Number(value))) {
+    return { label: bandLabel("unknown", t), className: "unknown", color: "#9aa09b" };
+  }
   const band = BANDS.find((b) => value >= b.min && value < b.max) ?? BANDS[0];
-  return { label: band.label, className: band.className, color: band.color };
+  return { label: bandLabel(band.className, t), className: band.className, color: band.color };
 }
 
 export function formatValue(value) {
@@ -47,15 +59,18 @@ export function seriesFor(station, hours, cityAvg = []) {
     const { hm, day, full } = timeParts(station.times[i]);
     const value = station.pm25History?.[i] ?? null;
     const isForecast = i > station.currentIndex;
+    const prevPred = i > 0 ? station.modelHistory?.[i - 1] ?? null : null;
+    const forecastValue = isForecast ? (station.nextHourPM25 ?? prevPred ?? value) : value;
+    const overlay = prevPred ?? (i >= station.currentIndex ? (isForecast ? forecastValue : value) : null);
     points.push({
       ts: station.times[i],
       axis: hours > 24 ? day : hm,
       full,
-      pm25: value,
+      pm25: isForecast ? forecastValue : value,
       pm10: station.pm10History?.[i] ?? null,
       city: cityAvg[i] ?? null,
       hist: isForecast ? null : value,
-      fc: i >= station.currentIndex ? value : null,
+      fc: overlay,
       isForecast
     });
   }

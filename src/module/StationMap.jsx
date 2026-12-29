@@ -1,61 +1,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
-import { MapContainer, TileLayer, CircleMarker, Popup, ImageOverlay, Pane, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Circle, CircleMarker, Popup, ImageOverlay, Pane, Tooltip, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
-import { formatValue, heatColor, statusFor } from "./aqi";
+import { formatValue, statusFor } from "./aqi";
+import { HEAT_BOUNDS, buildHeatImage, heatPoints } from "./map/heat";
 import { IconExpand, IconLayers, IconMinus, IconPlus, IconShrink, IconTarget } from "./Icons";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const CENTER = [21.0285, 105.8342];
 
-// The heatmap is drawn once onto a canvas covering this box, then stretched by Leaflet.
-const HEAT_BOUNDS = [[20.84, 105.64], [21.22, 106.02]];
-const HEAT_SIZE = 256;
-const HEAT_FULL = 0.05; // degrees from a station where the colour is fully opaque
-const HEAT_FADE = 0.15; // degrees from a station where it has faded out
-const HEAT_ALPHA = 0.5;
-
-/** Inverse-distance-weighted PM2.5 surface between stations, as a PNG data URL. */
-function buildHeatImage(points) {
-  const canvas = document.createElement("canvas");
-  canvas.width = HEAT_SIZE;
-  canvas.height = HEAT_SIZE;
-  const ctx = canvas.getContext("2d");
-  const image = ctx.createImageData(HEAT_SIZE, HEAT_SIZE);
-  const [[south, west], [north, east]] = HEAT_BOUNDS;
-
-  for (let y = 0; y < HEAT_SIZE; y += 1) {
-    const lat = north - ((y + 0.5) / HEAT_SIZE) * (north - south);
-    for (let x = 0; x < HEAT_SIZE; x += 1) {
-      const lng = west + ((x + 0.5) / HEAT_SIZE) * (east - west);
-      let weightSum = 0;
-      let valueSum = 0;
-      let nearest = Infinity;
-      for (const p of points) {
-        const dist = Math.hypot(p.lat - lat, p.lng - lng);
-        if (dist < nearest) nearest = dist;
-        const weight = 1 / (dist * dist + 1e-6);
-        weightSum += weight;
-        valueSum += weight * p.value;
-      }
-      const t = Math.min(1, Math.max(0, (HEAT_FADE - nearest) / (HEAT_FADE - HEAT_FULL)));
-      const fade = t * t * (3 - 2 * t);
-      const [r, g, b] = heatColor(valueSum / weightSum);
-      const i = (y * HEAT_SIZE + x) * 4;
-      image.data[i] = r;
-      image.data[i + 1] = g;
-      image.data[i + 2] = b;
-      image.data[i + 3] = Math.round(255 * HEAT_ALPHA * fade);
-    }
-  }
-  ctx.putImageData(image, 0, 0);
-  return canvas.toDataURL("image/png");
-}
-
 function HeatLayer({ stations }) {
   const url = useMemo(() => {
-    const points = stations
-      .filter((s) => s.pm25 != null && Number.isFinite(Number(s.pm25)))
-      .map((s) => ({ lat: s.lat, lng: s.lng, value: Number(s.pm25) }));
+    const points = heatPoints(stations);
     return points.length ? buildHeatImage(points) : null;
   }, [stations]);
 
@@ -78,6 +34,7 @@ function FitHanoi({ zoom }) {
 }
 
 function MapControls({ zoom, expanded, onToggleExpand, heat, onToggleHeat }) {
+  const { t } = useLanguage();
   const map = useMap();
   const ref = useRef(null);
 
@@ -97,8 +54,8 @@ function MapControls({ zoom, expanded, onToggleExpand, heat, onToggleHeat }) {
   return (
     <div className="map-controls" ref={ref}>
       <div className="map-ctl-group">
-        <button type="button" onClick={() => map.zoomIn()} aria-label="Zoom in" title="Phóng to"><IconPlus size={20} /></button>
-        <button type="button" onClick={() => map.zoomOut()} aria-label="Zoom out" title="Thu nhỏ"><IconMinus size={20} /></button>
+        <button type="button" onClick={() => map.zoomIn()} aria-label={t("map.zoomIn")} title={t("map.zoomIn")}><IconPlus size={20} /></button>
+        <button type="button" onClick={() => map.zoomOut()} aria-label={t("map.zoomOut")} title={t("map.zoomOut")}><IconMinus size={20} /></button>
       </div>
       <div className="map-ctl-group">
         {onToggleHeat && (
@@ -107,15 +64,15 @@ function MapControls({ zoom, expanded, onToggleExpand, heat, onToggleHeat }) {
             className={heat ? "on" : ""}
             onClick={onToggleHeat}
             aria-pressed={heat}
-            aria-label="Heatmap"
-            title={heat ? "Tắt heatmap" : "Bật heatmap"}
+            aria-label={t("dash.heatmap")}
+            title={heat ? t("map.heatOn") : t("map.heatOff")}
           >
             <IconLayers size={20} />
           </button>
         )}
-        <button type="button" onClick={() => map.flyTo(CENTER, zoom, { duration: 0.6 })} aria-label="Reset view" title="Về giữa Hà Nội"><IconTarget size={20} /></button>
+        <button type="button" onClick={() => map.flyTo(CENTER, zoom, { duration: 0.6 })} aria-label={t("map.reset")} title={t("map.reset")}><IconTarget size={20} /></button>
         {onToggleExpand && (
-          <button type="button" onClick={onToggleExpand} aria-label={expanded ? "Exit full width" : "Full width"} title={expanded ? "Thu gọn (Esc)" : "Mở rộng bản đồ"}>
+          <button type="button" onClick={onToggleExpand} aria-label={expanded ? t("map.shrink") : t("map.expand")} title={expanded ? t("map.shrink") : t("map.expand")}>
             {expanded ? <IconShrink size={20} /> : <IconExpand size={20} />}
           </button>
         )}
@@ -124,7 +81,8 @@ function MapControls({ zoom, expanded, onToggleExpand, heat, onToggleHeat }) {
   );
 }
 
-export default function StationMap({ stations, selectedId, onSelect, compact = false, heat = false, onToggleHeat, expanded = false, onToggleExpand }) {
+export default function StationMap({ stations, selectedId, onSelect, compact = false, heat = false, onToggleHeat, expanded = false, onToggleExpand, userLocation = null }) {
+  const { t } = useLanguage();
   const zoom = compact ? 11.5 : 12;
   return (
     <MapContainer
@@ -150,7 +108,7 @@ export default function StationMap({ stations, selectedId, onSelect, compact = f
       />
       {heat && <HeatLayer stations={stations} />}
       {stations.map((station) => {
-        const status = statusFor(station.pm25);
+        const status = statusFor(station.pm25, t);
         const selected = station.id === selectedId;
         return (
           <CircleMarker
@@ -170,12 +128,32 @@ export default function StationMap({ stations, selectedId, onSelect, compact = f
                 <strong>{station.name}</strong>
                 <span>PM2.5 · {formatValue(station.pm25)} µg/m³</span>
                 <span>PM10 · {formatValue(station.pm10)} µg/m³</span>
+                {station.pm25Source && <span>{t(`stations.sources.${station.pm25Source}`)}</span>}
                 <em>{status.label}</em>
               </div>
             </Popup>
           </CircleMarker>
         );
       })}
+      {userLocation && (
+        <>
+          {userLocation.accuracy < 3000 && (
+            <Circle
+              center={[userLocation.lat, userLocation.lng]}
+              radius={userLocation.accuracy}
+              interactive={false}
+              pathOptions={{ color: "#2563eb", weight: 1, opacity: 0.5, fillColor: "#2563eb", fillOpacity: 0.08 }}
+            />
+          )}
+          <CircleMarker
+            center={[userLocation.lat, userLocation.lng]}
+            radius={7}
+            pathOptions={{ color: "#ffffff", weight: 3, fillColor: "#2563eb", fillOpacity: 1 }}
+          >
+            <Tooltip direction="top" offset={[0, -8]}>{t("map.you")}</Tooltip>
+          </CircleMarker>
+        </>
+      )}
     </MapContainer>
   );
 }

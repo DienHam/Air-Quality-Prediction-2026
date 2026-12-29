@@ -2,10 +2,22 @@ import { useMemo, useState } from "react";
 import { ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from "recharts";
 import { downloadCsv, formatValue, seriesFor } from "../aqi";
 import { axisTick, tooltipStyle } from "./chartStyle";
+import { useLanguage } from "../../i18n/LanguageContext";
 
-export default function Historical({ stationValues, selectedId, onSelect, cityAvg }) {
+export default function Historical({
+  stationValues,
+  selectedId,
+  onSelect,
+  cityAvg,
+  models = [],
+  selectedModelId,
+  onSelectModel,
+  modelLabel
+}) {
+  const { t } = useLanguage();
   const [hours, setHours] = useState(24);
   const selected = stationValues.find((s) => s.id === selectedId) ?? stationValues[0];
+  const lineName = modelLabel || t("history.modelT1");
 
   const series = useMemo(
     () => seriesFor(selected, hours, cityAvg).filter((p) => !p.isForecast),
@@ -27,25 +39,28 @@ export default function Historical({ stationValues, selectedId, onSelect, cityAv
     <div className="view-grid">
       <article className="card">
         <div className="card-head">
-          <div><h3>{selected?.name}</h3><p>PM2.5 và PM10 theo giờ</p></div>
+          <div><h3>{selected?.name}</h3><p>{t("history.sub", { model: modelLabel || t("history.model") })}</p></div>
           <div className="controls">
-            <select className="select" value={selectedId} onChange={(e) => onSelect(Number(e.target.value))} aria-label="Chọn khu vực">
+            <select className="select" value={selectedModelId} onChange={(e) => onSelectModel(e.target.value)} aria-label={t("history.pickModel")}>
+              {models.map((m) => <option key={m.model_id} value={m.model_id}>{m.display_name || m.model_id}</option>)}
+            </select>
+            <select className="select" value={selectedId} onChange={(e) => onSelect(Number(e.target.value))} aria-label={t("history.pickArea")}>
               {stationValues.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
-            <div className="segmented" role="group" aria-label="Khoảng thời gian">
+            <div className="segmented" role="group" aria-label={t("history.range")}>
               {[[24, "24H"], [168, "7D"], [720, "30D"]].map(([h, label]) => (
                 <button key={h} type="button" className={hours === h ? "on" : ""} onClick={() => setHours(h)}>{label}</button>
               ))}
             </div>
-            <button type="button" className="btn" onClick={exportCsv} disabled={!series.length}>Export CSV</button>
+            <button type="button" className="btn" onClick={exportCsv} disabled={!series.length}>{t("history.export")}</button>
           </div>
         </div>
 
         <div className="stat-row">
-          <div><span className="eyebrow">AVERAGE</span><strong>{formatValue(mean)}</strong></div>
-          <div><span className="eyebrow">PEAK</span><strong>{formatValue(peak?.pm25)}</strong><small>{peak?.full}</small></div>
-          <div><span className="eyebrow">LOWEST</span><strong>{formatValue(low?.pm25)}</strong><small>{low?.full}</small></div>
-          <div><span className="eyebrow">LATEST</span><strong>{formatValue(latest?.pm25)}</strong><small>{latest?.full}</small></div>
+          <div><span className="eyebrow">{t("history.average")}</span><strong>{formatValue(mean)}</strong></div>
+          <div><span className="eyebrow">{t("history.peak")}</span><strong>{formatValue(peak?.pm25)}</strong><small>{peak?.full}</small></div>
+          <div><span className="eyebrow">{t("history.lowest")}</span><strong>{formatValue(low?.pm25)}</strong><small>{low?.full}</small></div>
+          <div><span className="eyebrow">{t("history.latest")}</span><strong>{formatValue(latest?.pm25)}</strong><small>{latest?.full}</small></div>
         </div>
 
         <div className="chart-box tall">
@@ -64,7 +79,8 @@ export default function Historical({ stationValues, selectedId, onSelect, cityAv
               <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
               <Area type="monotone" dataKey="pm25" name="PM2.5" stroke="#2f6f5e" strokeWidth={2} fill="url(#pmFill)" connectNulls />
               <Line type="monotone" dataKey="pm10" name="PM10" stroke="#c9b27a" strokeWidth={1.6} dot={false} connectNulls />
-              <Line type="monotone" dataKey="city" name="Hanoi avg PM2.5" stroke="#1d2320" strokeWidth={1.4} strokeDasharray="4 4" dot={false} connectNulls />
+              <Line type="monotone" dataKey="city" name={t("history.cityAvg")} stroke="#1d2320" strokeWidth={1.4} strokeDasharray="4 4" dot={false} connectNulls />
+              <Line type="monotone" dataKey="fc" name={lineName} stroke="#e8833a" strokeWidth={1.6} strokeDasharray="5 4" dot={false} connectNulls />
             </ComposedChart>
           </ResponsiveContainer>
         </div>
@@ -72,11 +88,11 @@ export default function Historical({ stationValues, selectedId, onSelect, cityAv
 
       <article className="card">
         <div className="card-head">
-          <div><h3>Hourly values</h3><p>Mới nhất ở trên cùng</p></div>
+          <div><h3>{t("history.hourly")}</h3><p>{t("history.newest")}</p></div>
         </div>
         <div className="table-wrap short">
           <table className="data-table">
-            <thead><tr><th>Time</th><th className="num">PM2.5</th><th className="num">PM10</th></tr></thead>
+            <thead><tr><th>{t("history.time")}</th><th className="num">PM2.5</th><th className="num">PM10</th></tr></thead>
             <tbody>
               {[...series].reverse().map((p) => (
                 <tr key={p.ts}>

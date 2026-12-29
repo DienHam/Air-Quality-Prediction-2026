@@ -4,6 +4,7 @@ import Dashboard from "./Dashboard";
 import Landing from "./module/Landing/Landing";
 import Login from "./module/Auth/Login";
 import { clearSession, getSession, saveSession } from "./module/Auth/auth";
+import { useLanguage } from "./i18n/LanguageContext";
 
 // Tiny hash router: #/ (intro), #/login, #/app (dashboard).
 const routeFromHash = () => {
@@ -12,6 +13,7 @@ const routeFromHash = () => {
 };
 
 function App() {
+  const { t } = useLanguage();
   const [route, setRoute] = useState(routeFromHash);
   const [user, setUser] = useState(getSession);
 
@@ -48,7 +50,7 @@ function App() {
     return (
       <Login
         onSuccess={signIn}
-        onGuest={() => signIn({ name: "Khách", email: "", guest: true }, false)}
+        onGuest={() => signIn({ name: t("guest"), email: "", guest: true }, false)}
         onBack={() => go("")}
       />
     );

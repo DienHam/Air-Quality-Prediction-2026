@@ -1,0 +1,10 @@
+# Optional live foundation models for /jobs/predict (Chronos-2, TimesFM-3).
+# Heavy Hugging Face downloads. CPU works; GPU preferred.
+# TimesFM-3.0 weights are non-commercial — check license before production use.
+torch>=2.2
+chronos-forecasting>=2.0
+timesfm>=1.3.0
+huggingface_hub>=0.24
+transformers>=4.41
+accelerate>=1.1.0
+einops>=0.7.0

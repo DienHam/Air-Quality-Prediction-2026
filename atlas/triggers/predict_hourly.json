@@ -1,0 +1,11 @@
+{
+  "name": "predict_hourly",
+  "type": "SCHEDULED",
+  "disabled": false,
+  "config": {
+    "schedule": "10 * * * *",
+    "skip_catchup_events": true
+  },
+  "function_name": "invokePredict",
+  "event_processors": {}
+}

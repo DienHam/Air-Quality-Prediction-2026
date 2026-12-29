@@ -1,0 +1,648 @@
+% !TEX program = xelatex
+% Biên dịch (khuyến nghị XeLaTeX):
+%   xelatex main && biber main && xelatex main && xelatex main
+% hoặc:
+%   latexmk -xelatex main.tex
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setotherlanguage{english}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=0.92]
+
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  citecolor=blue!50!black,
+  urlcolor=blue!60!black
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Foundation TS: Chronos-2 \& TimesFM-3}
+\fancyhead[R]{\small PM2.5 Hà Nội}
+\fancyfoot[C]{\thepage}
+
+\title{%
+  Báo cáo chi tiết\\[0.4em]
+  \large Hai mô hình foundation time series\\
+  Chronos-2 và TimesFM-3:\\
+  kiến trúc, thử nghiệm zero-shot và triển khai live\\
+  trên dự án dự báo PM2.5 Hà Nội%
+}
+\author{Nhóm NMAI --- Air Quality Prediction 2026}
+\date{Tháng 3 năm 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Báo cáo trình bày hai mô hình foundation cho dự báo chuỗi thời gian ---
+\textbf{Amazon Chronos-2} (\texttt{amazon/chronos-2}) và
+\textbf{Google TimesFM-3.0} (\texttt{google/timesfm-3.0-pytorch}) ---
+trong ngữ cảnh bài toán dự báo PM2.5 giờ kế tiếp (\(t{+}1\)) tại các trạm
+quan trắc Hà Nội. Nội dung gồm: (i)~kiến trúc và khả năng zero-shot của từng
+mô hình; (ii)~giao thức thí nghiệm công bằng trên tập chia thời gian
+\texttt{splits\_v2} (nhãn OpenAQ nghiêm); (iii)~kết quả smoke/zero-shot đã ghi
+trên nhánh \texttt{experiment/foundation-ts-models}; (iv)~đối chiếu với
+baseline persistence và pipeline tabular LightGBM~V2; (v)~triển khai live
+trong worker Mongo/Atlas qua \texttt{PREDICT\_MODEL\_IDS} và module
+\texttt{services.mongo.foundation\_live}. Chronos-2 đạt MAE \(\approx 5{,}15\)
+và skill \(\approx +30\%\) so với B0 trên mẫu test \(n{=}500\); TimesFM-3 đạt
+MAE \(\approx 5{,}07\) và skill \(\approx +31\%\) trên cùng mask dự báo.
+Cả hai chạy không fine-tune, chỉ dùng context \(\approx 168\) giờ PM2.5.
+TimesFM-3.0 có giấy phép \emph{non-commercial} --- cần xác nhận trước khi
+đưa vào môi trường thương mại.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Giới thiệu và bối cảnh dự án}
+%======================================================================
+
+\subsection{Bài toán dự báo}
+
+Dự án \emph{Air Quality Prediction 2026} nhằm dự báo nồng độ PM2.5 tại giờ
+tiếp theo tại từng trạm / điểm theo dõi ở Hà Nội, đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\):
+\begin{equation}
+  \hat{y}_{s,t+1} = f\!\left(x_{s,t}\right),
+\end{equation}
+trong đó \(s\) là \texttt{location\_id}, \(t\) là giờ địa phương
+\texttt{Asia/Ho\_Chi\_Minh}, và \(x_{s,t}\) chỉ chứa thông tin có tại hoặc
+trước giờ \(t\) (không nhìn tương lai)~\cite{hanoiaq}.
+
+Metric chính: \textbf{MAE}, \textbf{RMSE}; so với baseline persistence
+\(B_0: \hat{y}_{t+1}=\mathrm{PM2.5}_t\) bằng
+\begin{equation}
+  \mathrm{skill} = 1 - \frac{\mathrm{MAE}_{\mathrm{model}}}{\mathrm{MAE}_{B_0}}.
+\end{equation}
+Nhãn chính thức chỉ tính trên giờ OpenAQ (\texttt{pm25\_source == "openaq"});
+nhãn mixed (\texttt{pm25\_train} = OpenAQ \(\to\) OpenWeather \(\to\) CAMS)
+dùng cho ablation / live context, không thay metric chính.
+
+\subsection{Vì sao dùng foundation model?}
+
+Pipeline chính của đồ án là \textbf{LightGBM~V2} (tabular, \(\sim\)70 feature
+ERA5/CAMS/lag/rolling). Foundation models bổ sung hướng tiếp cận khác:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Zero-shot}: không train lại trên dữ liệu Hà Nội; chỉ cần
+        chuỗi lịch sử ngắn (mặc định 168 giờ).
+  \item \textbf{Ít feature engineering}: Chronos-2 / TimesFM-3 trong live
+        chỉ nhận univariate PM2.5 (có thể mở rộng covariate sau).
+  \item \textbf{So sánh nghiên cứu}: kiểm tra xem kiến thức pretrain trên
+        corpus chuỗi thời gian lớn có chuyển được sang PM2.5 đô thị Việt Nam.
+\end{itemize}
+
+Hai mô hình được chọn vì đã có adapter sẵn trên nhánh
+\texttt{experiment/foundation-ts-models} / \texttt{feature/mongodb-data-pipeline}
+và đã được gắn vào job predict live trên worker hiện tại.
+
+%======================================================================
+\section{Chronos-2 --- Amazon}
+%======================================================================
+
+\subsection{Tổng quan}
+
+Chronos-2 là mô hình foundation \(\approx 120\mathrm{M}\) tham số của Amazon,
+phát hành kèm thư viện \texttt{chronos-forecasting}~$\geq$~2.0, checkpoint
+Hugging Face \texttt{amazon/chronos-2}~\cite{chronos2,chronos2hf}.
+Khác Chronos thế hệ trước (chủ yếu univariate tokenization)~\cite{chronos1},
+Chronos-2 hướng tới \emph{universal forecasting}: univariate, multivariate và
+covariate-informed trong một kiến trúc, hỗ trợ in-context learning (ICL).
+
+\subsection{Kiến trúc}
+
+Theo Ansari và cộng sự~\cite{chronos2}, pipeline gồm các khối chính:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Chuẩn hóa mạnh (robust scaling).}
+        Chuỗi được chuẩn hóa theo mean/std lịch sử rồi qua biến đổi
+        \(\sinh^{-1}\) để ổn định phương sai và giảm ảnh hưởng outlier:
+        \[
+          \tilde{v}_{t,d}
+          = \sinh^{-1}\!\left(\frac{v_{t,d}-\mu_d}{\sigma_d}\right).
+        \]
+  \item \textbf{Meta-features.} Mỗi chiều được gắn chỉ số thời gian tương đối
+        và mask quan sát / thiếu / covariate tương lai đã biết.
+  \item \textbf{Patching + embedding.} Chuỗi được cắt thành patch không chồng
+        (độ dài patch \(P{=}16\)), rồi đưa qua residual network thành embedding.
+  \item \textbf{Transformer encoder (kiểu T5).}
+        Mỗi block xen kẽ:
+        \begin{itemize}
+          \item \emph{Time self-attention} (RoPE) --- tổng hợp thông tin theo
+                trục thời gian trong một series;
+          \item \emph{Group attention} --- chia sẻ thông tin giữa các series
+                cùng group (multivariate / target+covariate / cross-learning).
+        \end{itemize}
+  \item \textbf{Đầu ra quantile.} Residual quantile head dự báo nhiều quantile
+        trên các patch tương lai (mặc định 21 mức), sau đó denormalize.
+\end{enumerate}
+
+Group attention là điểm then chốt: thay vì nối dài context bằng cách
+concatenate covariates, mô hình trao đổi thông tin theo trục batch trong nhóm,
+scale tốt hơn theo số biến \(V\).
+
+\subsection{Khả năng và hiệu năng công bố}
+
+\begin{itemize}[leftmargin=*]
+  \item Zero-shot univariate / multivariate / past-only \& known covariates /
+        categorical covariates / cross-learning.
+  \item Benchmark: fev-bench, GIFT-Eval, Chronos Benchmark~II --- SOTA đặc biệt
+        trên bài toán có covariate.
+  \item Thông lượng tham chiếu: \(\approx 300\) series/giây trên một GPU
+        mid-range (A10G) với context 2048, horizon 64~\cite{chronos2}.
+\end{itemize}
+
+\subsection{Cách dùng trong project}
+
+Checkpoint: \texttt{amazon/chronos-2}. API dùng trong code:
+\begin{lstlisting}
+from chronos import BaseChronosPipeline
+pipeline = BaseChronosPipeline.from_pretrained(
+    "amazon/chronos-2", device_map=device)
+quantiles, mean = pipeline.predict_quantiles(
+    inputs=tensor,          # (batch, n_variates, history_len)
+    prediction_length=1,
+    quantile_levels=[0.5],
+    batch_size=len(batch))
+\end{lstlisting}
+Với bài toán \(t{+}1\), project lấy phần tử đầu của \texttt{mean} làm
+\(\hat{y}\), rồi clip \(\geq 0\).
+
+%======================================================================
+\section{TimesFM-3 --- Google Research}
+%======================================================================
+
+\subsection{Tổng quan}
+
+TimesFM (Time Series Foundation Model) là dòng foundation decoder/mixing của
+Google Research~\cite{timesfm}. Bản \textbf{TimesFM~3.0} (PyTorch)
+phát hành trên Hugging Face với \(\approx 0{,}3\mathrm{B}\) tham số
+(\texttt{google/timesfm-3.0-pytorch})~\cite{timesfm3hf}. Package Python:
+\texttt{timesfm}~$\geq$~1.3 (module \texttt{timesfm3}).
+
+\subsection{Kiến trúc}
+
+Theo tài liệu checkpoint và mã nguồn \texttt{timesfm3}~\cite{timesfm3hf}:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Thành phần & Cấu hình TimesFM-3.0 \\
+\midrule
+Kiến trúc & Stacked Mixing Transformer \\
+& + Variate Attention + CPM Iterative RevIN \\
+Context patch length & 32 \\
+Forecast patch length & 64 \\
+Số lớp transformer & 20 \\
+Model dim / heads & 1280 / 16 \\
+Quantiles & \(0{,}1,\ldots,0{,}9\) (median index 4) \\
+Tham số & \(\approx 0{,}3\mathrm{B}\) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mỗi lớp Mixing Transformer xen kẽ:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Sequence (temporal) attention} --- causal, RoPE theo thời gian;
+  \item \textbf{Variate attention} --- trộn thông tin giữa các biến tại cùng
+        bước patch (khi bật multivariate);
+  \item \textbf{FFN} với chuẩn hóa RMS.
+\end{enumerate}
+Tiền xử lý gồm RevIN / iterative CPM refinement, linear detrending tùy chọn,
+và stitching khi decode horizon dài hơn một output patch. Đầu ra là linear head
+chiếu lên \(\texttt{output\_patch\_len} \times n_{\mathrm{quantiles}}\).
+
+\subsection{Dữ liệu pretrain và giấy phép}
+
+TimesFM-3.0 pretrain trên GiftEvalPretrain (loại dataset trùng fev-bench),
+Wikipedia Pageviews, Google Trends và dữ liệu synthetic~\cite{timesfm3hf}.
+\textbf{Giấy phép:} TimesFM Non-Commercial License v1.0 --- dùng thương mại
+cần kênh BigQuery / điều khoản Google Cloud. Project ghi rõ cảnh báo này trong
+\texttt{docs/atlas-schedulers.md} và \texttt{requirements-foundation-live.txt}.
+
+\subsection{Cách dùng trong project}
+
+\begin{lstlisting}
+from timesfm3 import ModelConfig, TimesFM3Evaluator
+config = ModelConfig(
+    checkpoint_path="google/timesfm-3.0-pytorch",
+    per_core_batch_size=batch_size,
+    device=device)
+forecaster = TimesFM3Evaluator(config)
+outputs = forecaster.predict_batch(
+    batch, horizon=1,
+    return_quantiles=False,
+    use_symmetric_averaging=False)
+\end{lstlisting}
+Lấy \texttt{out.forecast[0]} làm \(\hat{y}_{t+1}\).
+
+%======================================================================
+\section{So sánh hai mô hình}
+%======================================================================
+
+\begin{table}[ht]
+\centering
+\caption{Đối chiếu Chronos-2 và TimesFM-3 trong ngữ cảnh dự án.}
+\label{tab:compare-fm}
+\begin{tabular}{@{}p{3.2cm}p{5.4cm}p{5.4cm}@{}}
+\toprule
+Tiêu chí & Chronos-2 & TimesFM-3.0 \\
+\midrule
+Tổ chức & Amazon (AWS) & Google Research \\
+HF id & \texttt{amazon/chronos-2} & \texttt{google/timesfm-3.0-pytorch} \\
+Quy mô & \(\approx 120\mathrm{M}\) & \(\approx 300\mathrm{M}\) \\
+Backbone & Encoder T5 + group attn & Mixing Transformer (20 lớp) \\
+Patch & \(P{=}16\) & context 32 / forecast 64 \\
+Đầu ra & Quantile (multi) & Quantile (9 mức) \\
+Covariate / multi & ICL qua group attention & Variate attention \\
+Package & \texttt{chronos-forecasting} & \texttt{timesfm} / \texttt{timesfm3} \\
+License live & Theo HF / Apache-style package & \textbf{Non-commercial} weights \\
+CPU smoke & Khả thi & Chậm hơn rõ \\
+Artifact local train & Không cần & Không cần \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên bài toán live hiện tại, cả hai đều chạy \textbf{univariate zero-shot}
+PM2.5 với context 168 giờ --- chưa bật covariate ERA5/CAMS trong adapter live
+(dù cả hai kiến trúc đều hỗ trợ hướng đó).
+
+%======================================================================
+\section{Thiết kế thí nghiệm trên project}
+%======================================================================
+
+\subsection{Nhánh và mã nguồn}
+
+\begin{itemize}[leftmargin=*]
+  \item Benchmark offline: nhánh \texttt{experiment/foundation-ts-models}
+        (đồng bộ sang \texttt{feature/mongodb-data-pipeline}).
+  \item Script: \texttt{python -m scripts.foundation\_ts.run\_benchmark}.
+  \item Adapter: \texttt{scripts/foundation\_ts/adapters.py}
+        (\texttt{predict\_chronos2}, \texttt{predict\_timesfm3}).
+  \item Báo cáo số: \texttt{reports/foundation-ts/summary.json},
+        \texttt{metrics.csv}, \texttt{preds\_*\_test.csv}.
+  \item Tài liệu protocol: \texttt{docs/foundation-ts-benchmark.md}.
+\end{itemize}
+
+\subsection{Dữ liệu và giao thức công bằng}
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Horizon:} \(1\) giờ (\texttt{prediction\_length=1} /
+        \texttt{horizon=1}), khớp \texttt{pm25\_next}.
+  \item \textbf{Context:} mặc định \(168\) giờ (7 ngày) trước giờ \(t\).
+  \item \textbf{Nhãn:} chỉ giờ
+        \(\texttt{pm25\_source}=\texttt{pm25\_next\_source}=\texttt{"openaq"}\),
+        giá trị \(\geq 0\).
+  \item \textbf{Không leakage:} không đưa \texttt{pm25\_next} hay giá trị
+        tương lai vào context.
+  \item \textbf{Covariate} (nếu bật): chỉ feature biết tại \(t\) --- gió, nhiệt,
+        ẩm, CAMS, lịch sin/cos.
+  \item \textbf{Split:} giữ \texttt{splits\_v2} (train / valid / test theo thời gian).
+  \item \textbf{Metric:} MAE, RMSE (\(\mu\mathrm{g}/\mathrm{m}^3\)), skill vs B0
+        trên cùng mask.
+\end{enumerate}
+
+Context series được lấy từ lịch sử ghép train+valid+test theo
+\texttt{location\_id}, lấy \texttt{tail(context\_length)} của
+\texttt{pm25\_train} \(\geq 0\); bỏ mẫu nếu thiếu dưới
+\(\max(24,\,\mathrm{context}/4)\) điểm.
+
+\subsection{Cấu hình chạy smoke đã lưu}
+
+Theo \texttt{reports/foundation-ts/summary.json}:
+\begin{itemize}[leftmargin=*]
+  \item Split: \texttt{test}; \texttt{max\_rows}=500; \texttt{context\_length}=168.
+  \item Trạm lọc: \texttt{4946812}, \texttt{4946813}, \texttt{6123215}
+        (Nhân Chính, ĐHBK, OceanPark --- nhóm phủ OpenAQ tốt).
+  \item Device: CPU; \texttt{batch\_size}=8.
+\end{itemize}
+
+Lệnh tham chiếu:
+\begin{lstlisting}
+pip install -r requirements-foundation-extra.txt
+python -m scripts.foundation_ts.run_benchmark \
+  --models b0,b1,chronos2,timesfm3 \
+  --split test --max-rows 500 --device cpu
+\end{lstlisting}
+
+%======================================================================
+\section{Kết quả thử nghiệm}
+%======================================================================
+
+\subsection{Zero-shot foundation trên mẫu test \(n{=}500\)}
+
+Bảng~\ref{tab:fm-smoke} tổng hợp kết quả đã lưu trên nhánh foundation.
+Số TimesFM-3 được tính lại từ \texttt{preds\_timesfm3\_test.csv}
+(cùng \(n{=}500\), cùng mask B0) vì \texttt{summary.json} lúc chạy chỉ ghi
+Chronos-2 nhưng file dự báo TimesFM-3 đã tồn tại đầy đủ.
+
+\begin{table}[ht]
+\centering
+\caption{Smoke zero-shot trên test OpenAQ-strict (\(n{=}500\), 3 trạm,
+context 168h, CPU). Đơn vị MAE/RMSE: \(\mu\mathrm{g}/\mathrm{m}^3\).}
+\label{tab:fm-smoke}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & \(n\) & MAE & RMSE & Skill vs \(B_0\) \\
+\midrule
+\(B_0\) Persistence & 500 & 7{,}378 & 9{,}606 & 0{,}000 \\
+\(B_1\) Seasonal (t$-$23) & 500 & 12{,}951 & 17{,}721 & $-0{,}755$ \\
+\textbf{Chronos-2} (zero-shot) & 500 & \textbf{5{,}154} & \textbf{7{,}022} & \textbf{+0{,}301} \\
+\textbf{TimesFM-3} (zero-shot) & 500 & \textbf{5{,}067} & \textbf{6{,}816} & \textbf{+0{,}313} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+  \item Cả hai foundation \textbf{thắng rõ \(B_0\)} (\(\approx +30\%\) skill)
+        trên mẫu smoke --- cho thấy tín hiệu chuỗi vượt persistence dù không
+        fine-tune.
+  \item TimesFM-3 nhỉnh hơn Chronos-2 một chút trên mẫu này (MAE thấp hơn
+        \(\approx 0{,}09\,\mu\mathrm{g}/\mathrm{m}^3\)).
+  \item \(B_1\) kém xa \(B_0\): chu kỳ ngày không đủ thay cho tự tương quan
+        giờ-kề-giờ của PM2.5.
+\end{itemize}
+
+\subsection{Đối chiếu với LightGBM V2 (tham chiếu đầy đủ test)}
+
+Pipeline tabular trên nhánh \texttt{feature/v1-linear-v2-lightgbm}
+(\texttt{reports/v1\_v2\_lgbm/}), test \texttt{openaq\_strict} đầy đủ
+\(n{=}4424\):
+
+\begin{table}[ht]
+\centering
+\caption{Tham chiếu tabular trên \emph{toàn bộ} test OpenAQ-strict
+(\(n{=}4424\)). Không so tuyệt đối 1--1 với bảng~\ref{tab:fm-smoke}
+(\(n{=}500\)).}
+\label{tab:lgbm-ref}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & \(n\) & MAE & RMSE & Skill vs \(B_0\) \\
+\midrule
+\(B_0\) Persistence & 4424 & 7{,}875 & 11{,}191 & 0{,}000 \\
+V1 Linear & 4424 & 7{,}349 & 10{,}429 & +0{,}067 \\
+LightGBM V1 & 4424 & 7{,}300 & 10{,}452 & +0{,}073 \\
+LightGBM V2 & 4424 & 6{,}125 & 8{,}871 & +0{,}222 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lưu ý diễn giải:}
+\begin{enumerate}[leftmargin=*]
+  \item Foundation smoke dùng subset \(n{=}500\) trên 3 trạm; LightGBM dùng
+        \(n{=}4424\) nhiều trạm hơn --- \textbf{không kết luận ``FM thắng /
+        thua LGBM''} chỉ từ hai bảng trên.
+  \item LightGBM V2 dùng \(\sim\)70 feature (thời tiết, CAMS, diff/accel,\ldots);
+        FM live hiện chỉ univariate PM2.5.
+  \item Việc cần làm tiếp: chạy \texttt{run\_benchmark} \emph{full test}
+        OpenAQ-strict (không \texttt{--max-rows}) và/hoặc bật covariate để
+        so công bằng với V2.
+\end{enumerate}
+
+\subsection{Ý nghĩa thực tiễn}
+
+\begin{itemize}[leftmargin=*]
+  \item Foundation cho baseline mạnh ``không train'', hữu ích khi thiếu artifact
+        LightGBM hoặc cần ensemble.
+  \item Chi phí infer: lần đầu tải weight HF; CPU đủ cho số trạm nhỏ (6 trạm),
+        GPU khuyến nghị nếu tăng batch / horizon / covariate.
+  \item License TimesFM-3 hạn chế production thương mại; Chronos-2 linh hoạt hơn
+        cho triển khai mở.
+\end{itemize}
+
+%======================================================================
+\section{Triển khai live trên project hiện tại}
+%======================================================================
+
+\subsection{Kiến trúc hệ thống}
+
+Luồng production (Atlas Trigger \(\to\) worker Python \(\to\) MongoDB):
+
+\begin{center}
+\begin{tabular}{@{}c@{}}
+\texttt{Atlas predict\_hourly} (cron \texttt{10 * * * *} UTC)\\
+\(\downarrow\) POST \texttt{/jobs/predict}\\
+\texttt{services.jobs.app} (FastAPI)\\
+\(\downarrow\)\\
+\texttt{services.mongo.infer\_dispatch.run\_once}\\
+\(\rightarrow\) \texttt{lightgbm\_v2} \quad
+\texttt{chronos2} \quad
+\texttt{timesfm3}\\
+\(\downarrow\)\\
+\texttt{predictions\_hourly} + \texttt{model\_registry}
+\end{tabular}
+\end{center}
+
+Crawl chạy trước 10 phút (\texttt{0 * * * *}) để weather/CAMS kịp upsert trước
+khi dựng feature / context.
+
+\subsection{Module foundation live}
+
+File trung tâm: \texttt{services/mongo/foundation\_live.py}.
+
+\begin{itemize}[leftmargin=*]
+  \item \texttt{series\_context(...)} --- lấy \(\leq 168\) giờ
+        \texttt{pm25\_train} \(\geq 0\) đến giờ as-of.
+  \item \texttt{predict\_chronos2} / \texttt{predict\_timesfm3} --- zero-shot
+        horizon 1; pipeline HF cache bằng \texttt{lru\_cache}.
+  \item Clip \(\hat{y}\geq 0\); trả DataFrame
+        \texttt{location\_id}, \texttt{hour}, \texttt{target\_hour}, \texttt{y\_hat}.
+\end{itemize}
+
+Điều phối: \texttt{services/mongo/infer\_dispatch.py}
+\begin{itemize}[leftmargin=*]
+  \item Env \texttt{PREDICT\_MODEL\_IDS=lightgbm\_v2,chronos2,timesfm3}.
+  \item Soft-fail từng model: thiếu package HF \(\Rightarrow\)
+        \texttt{status=partial}, model khác vẫn upsert.
+  \item Registry: \texttt{mode=zero-shot-live},
+        \texttt{artifact=amazon/chronos-2} hoặc
+        \texttt{google/timesfm-3.0-pytorch}.
+\end{itemize}
+
+\subsection{Cấu hình môi trường}
+
+\begin{lstlisting}
+# .env (rút gọn)
+PREDICT_MODEL_IDS=lightgbm_v2,chronos2,timesfm3
+PREDICT_LOOKBACK_HOURS=200
+FOUNDATION_CONTEXT_LENGTH=168
+FOUNDATION_DEVICE=cpu          # hoặc cuda
+FOUNDATION_BATCH_SIZE=8
+JOBS_SHARED_SECRET=...
+MONGO_URI=mongodb+srv://...
+MONGO_DB=hanoi_aq
+\end{lstlisting}
+
+Cài phụ thuộc nặng (tùy chọn):
+\begin{lstlisting}
+pip install -r requirements-foundation-live.txt
+# torch, chronos-forecasting, timesfm, huggingface_hub, ...
+\end{lstlisting}
+
+Điều kiện dữ liệu: mỗi trạm cần \(\sim 168\) giờ \texttt{pm25\_train} trong
+Mongo (import \texttt{hourly\_train\_six\_split*.parquet} hoặc crawl dài).
+
+\subsection{Chạy thủ công / HTTP}
+
+\begin{lstlisting}
+# CLI
+python -m services.mongo.infer_dispatch
+
+# Worker
+uvicorn services.jobs.app:app --host 0.0.0.0 --port 8080
+curl -X POST http://127.0.0.1:8080/jobs/predict \
+  -H "Authorization: Bearer $JOBS_SHARED_SECRET"
+\end{lstlisting}
+
+Khóa lưu Mongo: \texttt{(model\_id, location\_id, target\_hour)} trong
+\texttt{predictions\_hourly} --- dashboard so sánh được nhiều mô hình song song.
+
+\subsection{Khác biệt live vs LightGBM}
+
+\begin{table}[ht]
+\centering
+\caption{So sánh vận hành live.}
+\label{tab:live-ops}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & LightGBM V2 & Chronos-2 / TimesFM-3 \\
+\midrule
+Input & \(\sim\)70 feature tại \(t\) & Chuỗi PM2.5 (context 168) \\
+Artifact & \texttt{models/lgbm\_v2.txt} & Weight HF (tải lần đầu) \\
+Train trên scheduler & Không & Không (zero-shot) \\
+Phụ thuộc & lightgbm, sklearn & torch + chronos/timesfm \\
+License đặc biệt & --- & TimesFM-3 non-commercial \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Hạn chế và hướng phát triển}
+%======================================================================
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Mẫu đánh giá FM còn nhỏ} (\(n{=}500\)) --- cần full-test
+        OpenAQ-strict và báo cáo theo trạm / giờ / mùa giống V2.
+  \item \textbf{Chưa dùng covariate} trong adapter live dù Chronos-2 và
+        TimesFM-3 đều hỗ trợ --- kỳ vọng cải thiện khi thêm gió, BLH, CAMS.
+  \item \textbf{ERA5 archive} là reanalysis cùng giờ \(t\); realtime production
+        cần weather forecast, không tái phân tích.
+  \item \textbf{License TimesFM-3} --- tách cấu hình
+        \texttt{PREDICT\_MODEL\_IDS=lightgbm\_v2,chronos2} nếu môi trường
+        thương mại.
+  \item \textbf{Ensemble:} trung bình / stacking LGBM + Chronos-2 + TimesFM-3
+        trên validation có thể giảm sai số đỉnh ô nhiễm.
+  \item \textbf{Fine-tune / LoRA} (tùy nghiên cứu) trên chuỗi OpenAQ Hà Nội
+        nếu zero-shot bão hòa.
+\end{enumerate}
+
+%======================================================================
+\section{Kết luận}
+%======================================================================
+
+Chronos-2 và TimesFM-3 đã được đưa vào dự án ở hai lớp:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Nghiên cứu / benchmark} --- zero-shot rolling \(t{+}1\) trên
+        \texttt{splits\_v2}, chứng minh skill \(\approx +30\%\) so với
+        persistence trên mẫu smoke \(n{=}500\).
+  \item \textbf{Triển khai live} --- cùng job \texttt{/jobs/predict} với
+        LightGBM~V2, ghi riêng \texttt{model\_id} vào Mongo để phục vụ web
+        so sánh mô hình.
+\end{enumerate}
+
+Với bài toán PM2.5 \(t{+}1\) Hà Nội, foundation models là nhánh bổ sung mạnh
+và dễ vận hành (không artifact train), trong khi LightGBM~V2 vẫn là mô hình
+tabular chính khi cần giải thích feature và tận dụng tín hiệu thời tiết/CAMS.
+Khuyến nghị báo cáo đồ án: luôn nêu rõ mask nhãn OpenAQ, kích thước mẫu, và
+giấy phép TimesFM-3 khi công bố số liệu.
+
+%----------------------------------------------------------------------
+\begin{thebibliography}{9}
+\bibitem{chronos1}
+A.~F.~Ansari et~al., ``Chronos: Learning the Language of Time Series,''
+arXiv:2403.07815, 2024.
+
+\bibitem{chronos2}
+A.~F.~Ansari, O.~Shchur, J.~K{\"u}ken, et~al.,
+``Chronos-2: From Univariate to Universal Forecasting,''
+arXiv:2510.15821, 2025.
+
+\bibitem{chronos2hf}
+Amazon Web Services, ``amazon/chronos-2,'' Hugging Face,
+\url{https://huggingface.co/amazon/chronos-2}, 2025.
+
+\bibitem{timesfm}
+A.~Das, W.~Kong, R.~Sen, and Y.~Zhou,
+``A Decoder-Only Foundation Model for Time-Series Forecasting,''
+arXiv:2310.10688, 2023.
+
+\bibitem{timesfm3hf}
+Google Research, ``TimesFM 3.0 (PyTorch),'' Hugging Face,
+\url{https://huggingface.co/google/timesfm-3.0-pytorch}, 2025.
+Non-Commercial License v1.0.
+
+\bibitem{hanoiaq}
+NMAI Project, ``Air Quality Prediction 2026 --- PM2.5 H{\`a} N{\d{\^{o}}}i,''
+repository \texttt{Air-Quality-Prediction-2026}, 2026.
+\end{thebibliography}
+
+\appendix
+\section{Ánh xạ mã nguồn chính}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Vai trò & Đường dẫn \\
+\midrule
+Benchmark runner & \texttt{scripts/foundation\_ts/run\_benchmark.py} \\
+Adapters FM & \texttt{scripts/foundation\_ts/adapters.py} \\
+Protocol data & \texttt{scripts/foundation\_ts/data.py} \\
+Live infer FM & \texttt{services/mongo/foundation\_live.py} \\
+Multi-model dispatch & \texttt{services/mongo/infer\_dispatch.py} \\
+HTTP jobs & \texttt{services/jobs/app.py} \\
+Config env & \texttt{services/mongo/config.py} \\
+Deps live & \texttt{requirements-foundation-live.txt} \\
+Docs Atlas & \texttt{docs/atlas-schedulers.md} \\
+Docs benchmark & \texttt{docs/foundation-ts-benchmark.md} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Công thức metric}
+\begin{align}
+\mathrm{MAE} &= \frac{1}{n}\sum_{i=1}^{n}\lvert \hat{y}_i - y_i\rvert,\\
+\mathrm{RMSE} &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(\hat{y}_i - y_i)^2},\\
+\mathrm{skill} &= 1 - \frac{\mathrm{MAE}}{\mathrm{MAE}_{B_0}}.
+\end{align}
+
+\end{document}

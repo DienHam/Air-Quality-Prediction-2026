@@ -1,0 +1,7 @@
+-r requirements-mongo.txt
+fastapi>=0.115
+uvicorn[standard]>=0.32
+lightgbm>=4.5
+scikit-learn>=1.5
+# Optional Chronos-2 / TimesFM-3 live:
+# pip install -r requirements-foundation-live.txt

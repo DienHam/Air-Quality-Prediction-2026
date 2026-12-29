@@ -1,0 +1,7 @@
+pymongo>=4.8
+python-dotenv>=1.0
+apscheduler>=3.10
+pandas>=2.2
+pyarrow>=15
+requests>=2.32
+numpy>=1.26
